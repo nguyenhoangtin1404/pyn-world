@@ -82,7 +82,9 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   const skull = part(new THREE.SphereGeometry(R, 48, 32), faceMat);
   skull.scale.set(...species.head.scale);
   head.add(skull);
-  species.ears?.({ head, part, toon, col, R, taperedTube }); // ears, horns, beak: anything on the head
+  // ears, horns, beak: anything on the head. May return { mouth(open, expr) } for a mouth that moves in 3D
+  // (a beak) instead of the painted one (species.face.mouth = false).
+  const headParts = species.ears?.({ head, part, toon, col, R, taperedTube }) ?? {};
   group.add(head);
 
   // Accessories go on a slot: head, body, handL / handR (the paw; `rest.keep` = its rotation relative to
@@ -133,6 +135,7 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
     setFace(expr, open) {
       const t = faces.get(expr, open);
       if (faceMat.map !== t) faceMat.map = t;
+      headParts.mouth?.(open, expr);
     },
   };
 }

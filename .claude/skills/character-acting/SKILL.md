@@ -117,7 +117,7 @@ Nhân vật là của mình: đừng vẽ lại linh vật có bản quyền (Tr
    `ears({ head, part, toon, col, R, taperedTube })` — mọi thứ gắn trên đầu: tai, sừng (`taperedTube(điểm, r gốc,
    r ngọn)`: ống cong thon dần, xem `trau.js`, `saola.js`), mỏ (`parrot.js`). Màu riêng (sừng, mỏ) thêm vào
    `colors`. `tail`: `{ points, radius: r | [r gốc, r ngọn], color? }` hoặc đuôi bông `{ ball: r, at: [x, y, z] }`
-   (`rabbit.js`), `null` = không đuôi. `face.mouthY`: dời miệng xuống (dưới cái mỏ). Không mặc đồ: outfit `bare`
+   (`rabbit.js`), `null` = không đuôi. Miệng 3D thay miệng vẽ (mỏ vẹt): `face.mouth: false` và `ears()` trả `{ mouth(open, expr) }` — rig gọi mỗi khi đổi mặt (mỏ dưới há ra khi nói, há sẵn với `shock`/`laugh`…); `face.mouthY` chỉ dời miệng vẽ xuống. Xem gần bằng lookbook `"camera": [1.7, 0.72, 0.64]`. Không mặc đồ: outfit `bare`
    (thân màu lông, bụng màu `colors.belly` hoặc `muzzle`).
 2. Thêm vào `species/index.js`, vào `looks/species.json`; giọng vào `VOICES` (`audio/voices.py`).
    `tests/unit/video-species.test.js` soát đủ màu, đầu, giọng.

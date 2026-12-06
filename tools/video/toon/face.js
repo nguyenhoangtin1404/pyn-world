@@ -249,7 +249,7 @@ export function faceAtlas(species, colors) {
       c.strokeStyle = p.ink;
       c.save();
       c.translate(0, species.face?.mouthY ?? 0); // a beak pushes the mouth down
-      MOUTHS[e.mouth](c, p, open);
+      if (species.face?.mouth !== false) MOUTHS[e.mouth](c, p, open); // false: a 3D mouth (beak) instead
       c.restore();
       if (e.vein) vein(c);
       c.strokeStyle = p.ink;

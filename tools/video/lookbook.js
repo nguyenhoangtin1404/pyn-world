@@ -1,7 +1,7 @@
 // Lookbook: characters on a plain background, one cell each, without a world — to see an outfit, an
 // accessory, an expression or a pose in seconds. Open /tools/video/lookbook.html?spec=<url-encoded JSON>
 // or let tools/video/lookbook.mjs do it. Spec: { cols?, cell?: [w, h], cells: [{ species, outfit?,
-// accessories?, colors?, expr?, pose?, u? (seconds into the pose), open? (mouth), turn?, label? }] }.
+// accessories?, colors?, expr?, pose?, u? (seconds into the pose), open? (mouth), turn?, camera?: [distance, height, look-at height], label? }] }.
 import * as THREE from 'three';
 import { buildCharacter } from './toon/rig.js';
 import { animateStickers } from './toon/stickers.js';
@@ -52,8 +52,9 @@ for (const [i, cell] of spec.cells.entries()) {
   scene.add(c.group, c.blob);
 
   const camera = new THREE.PerspectiveCamera(30, cw / ch, 0.05, 20);
-  camera.position.set(0, 0.62, 3.1);
-  camera.lookAt(0, 0.5, 0);
+  const [dist, camY, lookY] = cell.camera ?? [3.1, 0.62, 0.5]; // close-up of a head: [1.2, 0.7, 0.66]
+  camera.position.set(0, camY, dist);
+  camera.lookAt(0, lookY, 0);
   const x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
   renderer.setViewport(x, (rows - 1 - Math.floor(i / cols)) * ch, cw, ch);
   renderer.setScissor(x, (rows - 1 - Math.floor(i / cols)) * ch, cw, ch);
