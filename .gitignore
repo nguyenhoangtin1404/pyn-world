@@ -11,3 +11,4 @@ all-blob-reports/
 docs/media/raw/
 .wrangler/
 
+__pycache__/
