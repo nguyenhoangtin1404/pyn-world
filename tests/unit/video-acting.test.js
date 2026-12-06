@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { POSES, beatIndex, cameraAt, checkScript, mouthOpen, poseAt, shakeAt } from '../../tools/video/acting.js';
+import { POSES, beatIndex, cameraAt, checkScript, entry, mouthOpen, poseAt, shakeAt } from '../../tools/video/acting.js';
 import meoNonLa from '../../tools/video/scenes/meo-non-la.json';
 import choMeo from '../../tools/video/scenes/cho-meo.json';
+import aoDai from '../../tools/video/scenes/ao-dai.json';
+import linhVat from '../../tools/video/scenes/linh-vat.json';
+import vetTho from '../../tools/video/scenes/vet-tho.json';
+import caoNgo from '../../tools/video/scenes/cao-ngo.json';
+import giaDinhMeo from '../../tools/video/scenes/gia-dinh-meo.json';
+import { resolveCast } from '../../tools/video/characters/index.js';
 
-const EXPRESSIONS = ['happy', 'love', 'smug', 'shock', 'angry', 'cry', 'dizzy'];
+const EXPRESSIONS = ['happy', 'love', 'smug', 'shock', 'angry', 'cry', 'dizzy', 'excited', 'laugh', 'shy', 'sleepy', 'sad', 'blank', 'cheeky'];
+const NAMES = { expressions: EXPRESSIONS, outfits: ['shirt', 'ao-dai', 'dungarees', 'bare', 'tee', 'office', 'student', 'doctor', 'chef', 'police', 'teacher', 'athlete', 'artist', 'scientist', 'cardigan', 'onesie'],
+  accessories: ['non-la', 'helmet', 'backpack', 'handbag', 'phone', 'glasses', 'goggles', 'chef-hat', 'police-cap', 'beret', 'headband', 'bow', 'pacifier', 'book', 'brush', 'flask', 'cane'],
+};
 const beats = [
   { t0: 0, t1: 2, who: 'a', expr: 'happy', pose: 'wave', line: 'Meo meo!' },
   { t0: 0, t1: 3, who: 'b', expr: 'smug', pose: 'hip', line: '' },
@@ -42,6 +51,16 @@ describe('video acting', () => {
     expect(cameraAt(keys, 5)).toEqual(keys[1]);
   });
 
+  it('gives every pose all its parts at any time', () => {
+    for (const [name, pose] of Object.entries(POSES)) {
+      for (const u of [0, 0.37, 1.9, 7.3]) {
+        const p = pose(u);
+        for (const k of ['L', 'R', 'H']) expect(p[k].every(Number.isFinite), `${name} ${k} at ${u}`).toBe(true);
+        expect(Number.isFinite(p.y) && Number.isFinite(p.z), name).toBe(true);
+      }
+    }
+  });
+
   it('shakes only inside a shake window', () => {
     expect(shakeAt([[1, 0.2, 0.1]], 0.5)).toBe(0);
     expect(Math.abs(shakeAt([[1, 0.2, 0.1]], 1.01))).toBeGreaterThan(0);
@@ -49,14 +68,22 @@ describe('video acting', () => {
   });
 
   it('accepts the scenes in tools/video/scenes', () => {
-    expect(checkScript(meoNonLa, { expressions: EXPRESSIONS })).toEqual([]);
-    expect(checkScript(choMeo, { expressions: EXPRESSIONS })).toEqual([]);
+    for (const s of [meoNonLa, choMeo, aoDai, linhVat, vetTho, caoNgo, giaDinhMeo]) expect(checkScript(resolveCast(s), NAMES)).toEqual([]);
+  });
+
+  it('looks up only the own entries of a table', () => {
+    expect(entry(POSES, 'wave', 'pose')).toBe(POSES.wave);
+    for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'moonwalk']) {
+      expect(() => entry(POSES, name, 'pose')).toThrow(`unknown pose "${name}"`);
+    }
+    const script = { end: 2, cast: [{ id: 'a' }], beats: [{ t0: 0, t1: 1, who: 'a', expr: 'happy', pose: 'constructor' }], camera: [[0, 0, 3, 0.5, 1]] };
+    expect(checkScript(script, NAMES).join('\n')).toContain('unknown pose "constructor"');
   });
 
   it('says what is wrong with a script', () => {
     const bad = {
       end: 3,
-      cast: [{ id: 'a' }],
+      cast: [{ id: 'a', outfit: { id: 'tuxedo' }, accessories: ['phone', { id: 'jetpack' }] }],
       beats: [
         { t0: 0, t1: 2, who: 'a', expr: 'grumpy', pose: 'moonwalk' },
         { t0: 1, t1: 4, who: 'z', expr: 'happy', pose: 'wave' },
@@ -64,7 +91,7 @@ describe('video acting', () => {
       ],
       camera: [[1, 0, 3, 0.5, 1]],
     };
-    const e = checkScript(bad, { expressions: EXPRESSIONS }).join('\n');
-    for (const m of ['unknown expression "grumpy"', 'unknown pose "moonwalk"', 'unknown character "z"', 'ends after the scene', 'starts before the previous beat of a', 'first key must be at t = 0']) expect(e).toContain(m);
+    const e = checkScript(bad, NAMES).join('\n');
+    for (const m of ['unknown outfit "tuxedo"', 'unknown accessory "jetpack"', 'unknown expression "grumpy"', 'unknown pose "moonwalk"', 'unknown character "z"', 'ends after the scene', 'starts before the previous beat of a', 'first key must be at t = 0']) expect(e).toContain(m);
   });
 });

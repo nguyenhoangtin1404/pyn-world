@@ -2,10 +2,14 @@
 // width on screen, parts = mesh + outline, canvas textures, a soft blob shadow, sticker shapes.
 // Runs in the page (served by Vite, so `three` is the app's own copy).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // The green-screen pass of the video renders only this camera layer: the character, its blob, the
 // lights. Nothing in the world is hidden for it (the sealed sign must never be hidden: world/seal.js).
 export const MASK_LAYER = 5;
+
+// The paw, under a character's shoulder pivot (toon/rig.js): where hand-held accessories sit.
+export const PAW_Y = -0.18;
 
 let ramp = null;
 export function toonRamp() {
@@ -75,11 +79,36 @@ export function blobShadow(w = 0.5, d = 0.42, strength = 0.8) {
   return blob;
 }
 
-const extrude = (shape, depth) => {
-  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 3, curveSegments: 16 });
+// A flat shape made solid with rounded edges (the outline stays whole), centred on its bounding box.
+export const extrude = (shape, depth, bevel = 0.08) => {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 16 });
   geo.center();
   return geo;
 };
+
+// A tube along a curve that narrows from r0 to r1 (horns, feathers, tails); ends closed with caps.
+export function taperedTube(points, r0, r1, segments = 24, radial = 10) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => (p.isVector3 ? p : new THREE.Vector3(...p))));
+  const geo = new THREE.TubeGeometry(curve, segments, 1, radial, false);
+  const pos = geo.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i <= segments; i++) {
+    const k = i / segments, r = r0 + (r1 - r0) * k;
+    curve.getPointAt(k, c);
+    for (let j = 0; j <= radial; j++) {
+      const n = i * (radial + 1) + j;
+      v.fromBufferAttribute(pos, n).sub(c).multiplyScalar(r).add(c);
+      pos.setXYZ(n, v.x, v.y, v.z);
+    }
+  }
+  geo.computeVertexNormals();
+  const cap = (k, r) => {
+    const b = new THREE.SphereGeometry(Math.max(r, 1e-4), radial, 8);
+    const p = curve.getPointAt(k);
+    b.translate(p.x, p.y, p.z);
+    return b;
+  };
+  return mergeGeometries([geo.index ? geo.toNonIndexed() : geo, cap(0, r0).toNonIndexed(), cap(1, r1).toNonIndexed()].map((g) => { g.deleteAttribute('uv'); return g; }));
+}
 
 export function heartGeometry() {
   const s = new THREE.Shape();

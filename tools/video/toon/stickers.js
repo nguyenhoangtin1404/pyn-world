@@ -1,8 +1,17 @@
 // 3D "manga" stickers around a character, outlined like the rest: hearts (love), stars orbiting the head
-// (dizzy), falling tears (cry), sweat drops (shock). animateStickers() shows the ones the expression asks
+// (dizzy), falling tears (cry), sweat drops (shock), twinkles (excited), Zzz (sleepy). animateStickers() shows the ones the expression asks
 // for; positions are in the character's own units (height ≈ 1, head centre at headY).
 import * as THREE from 'three';
-import { heartGeometry, part, starGeometry, toonMaterial } from './kit.js';
+import { extrude, heartGeometry, part, starGeometry, toonMaterial } from './kit.js';
+
+// A Z: three strokes as one flat shape.
+function zGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(-0.5, 0.5); s.lineTo(0.5, 0.5); s.lineTo(0.5, 0.3); s.lineTo(-0.15, -0.3); s.lineTo(0.5, -0.3);
+  s.lineTo(0.5, -0.5); s.lineTo(-0.5, -0.5); s.lineTo(-0.5, -0.3); s.lineTo(0.15, 0.3); s.lineTo(-0.5, 0.3);
+  s.closePath();
+  return extrude(s, 0.2, 0.04);
+}
 
 export function createStickers(group, head, { headY = 0.66, headR = 0.25 } = {}) {
   const fx = new THREE.Group();
@@ -19,11 +28,15 @@ export function createStickers(group, head, { headY = 0.66, headR = 0.25 } = {})
     head.add(d);
     return d;
   });
-  return { hearts, stars, tears, sweat, headY, headR };
+  const twinkle = starGeometry(4);
+  const twinkles = [0, 1, 2].map(() => fx.add(part(twinkle, toonMaterial('#fff6b0'))).children.at(-1));
+  const zGeo = zGeometry();
+  const zs = [0, 1, 2].map(() => fx.add(part(zGeo, toonMaterial('#9fb8ff'))).children.at(-1));
+  return { hearts, stars, tears, sweat, twinkles, zs, headY, headR };
 }
 
 // Which stickers each expression shows. Extend with STICKERS_FOR.myExpr = ['hearts'].
-export const STICKERS_FOR = { love: ['hearts'], dizzy: ['stars'], cry: ['tears'], shock: ['sweat'] };
+export const STICKERS_FOR = { love: ['hearts'], dizzy: ['stars'], cry: ['tears'], shock: ['sweat'], excited: ['twinkles'], sleepy: ['zs'] };
 
 // u: seconds since the expression started.
 export function animateStickers(st, expr, u) {
@@ -51,4 +64,18 @@ export function animateStickers(st, expr, u) {
     d.scale.set(1, 1.4, 1).multiplyScalar(max(0.001, 1 - ph * 0.6));
   });
   for (const d of st.sweat) d.visible = on.has('sweat');
+  st.twinkles.forEach((s, i) => { // pop in and out around the head, one after another
+    const ph = (u * 1.6 + i / 3) % 1, a = [-0.9, 0.75, 1.15][i];
+    s.visible = on.has('twinkles');
+    s.position.set(Math.sin(a) * st.headR * 1.45, st.headY + Math.cos(a) * st.headR * 1.1, 0.1);
+    s.scale.setScalar(0.06 * max(0.001, sin(PI * ph)));
+    s.rotation.set(0, 0, u * 2 + i);
+  });
+  st.zs.forEach((z, i) => { // Z, z, z drifting up and away to the side, growing
+    const ph = (u * 0.45 + i / 3) % 1;
+    z.visible = on.has('zs');
+    z.position.set(st.headR * (0.9 + ph * 0.9), top - 0.05 + ph * 0.38, 0.05);
+    z.scale.setScalar((0.035 + 0.05 * ph) * max(0.001, Math.min(1, (1 - ph) * 6)));
+    z.rotation.set(0, 0, 0.3 * sin(u * 2 + i));
+  });
 }

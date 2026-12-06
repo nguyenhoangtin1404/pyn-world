@@ -32,7 +32,7 @@ export default {
       hat.rotation.z += 0.3 * (1 - smooth((t - 12.9) / 0.7)); // lands crooked, straightens
     }
     const bonk = t >= hatBonk && t < hatBonk + 0.14 ? 1 - (t - hatBonk) / 0.14 : 0;
-    meo.head.scale.set(1 + 0.12 * bonk, 1 - 0.15 * bonk, 1);
+    meo.head.scale.set(1 + 0.12 * bonk, 1 - 0.15 * bonk, 1).multiplyScalar(meo.body.K);
     return {};
   },
 };

@@ -18,7 +18,9 @@ Máy không có GPU (container, CI): thêm `SOFTWARE=1`. Trình duyệt khác b�
 `CHROMIUM_PATH=/đường/dẫn/chromium`. Đã có dev server chạy sẵn: `BASE=http://localhost:5173`.
 Đo (SwiftShader, 4 CPU, 3 worker): ~4 s/khung (2 lượt vẽ) → 15 s video (462 khung) ≈ 12 phút; hậu kỳ ~1 s/khung/CPU.
 
-**Luôn xem trước bằng `--frames` (mỗi beat một khung) rồi mới dựng cả video**, và mở ảnh ra xem.
+**Luôn xem trước**: nhân vật mới (quần áo, phụ kiện, biểu cảm) bằng lookbook (`node tools/video/lookbook.mjs
+<spec.json> <out.png>`, ~20 s, skill **character-acting**), cả cảnh bằng `--frames` (mỗi beat một khung) rồi mới
+dựng cả video — và mở ảnh ra xem.
 
 ## Quy trình (make.mjs)
 
@@ -33,14 +35,16 @@ Máy không có GPU (container, CI): thêm `SOFTWARE=1`. Trình duyệt khác b�
 
 ## Viết một cảnh mới
 
-Tạo `tools/video/scenes/<id>.json` + `<id>.js` (chép từ `meo-non-la` hoặc `cho-meo`).
+Tạo `tools/video/scenes/<id>.json` + `<id>.js` (chép từ `meo-non-la` — một nhân vật, nón bay; `cho-meo` — hai
+nhân vật; `ao-dai` — quần áo, đồ cầm tay; `linh-vat` — trâu và sao la).
 
 ```jsonc
 {
   "id": "…", "world": "nghinhphong", "hour": 16.6,   // giờ trong ngày (16–17 h: nắng chiều vàng)
   "end": 15.4, "fps": 30, "size": 1.5,               // size: chiều cao nhân vật × world.scale.props
-  "cast": [{ "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "shirt": "#3f8fd9" },
-             "accessories": ["non-la"], "offset": [0, 0], "turn": 0.15 }],
+  "cast": [{ "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "id": "ao-dai", "color": "#d94f6b" },
+             "accessories": ["non-la", "handbag"], "offset": [0, 0], "turn": 0.15 },
+           { "id": "ong", "preset": "ong-meo", "offset": [-0.6, 0] }],   // preset: characters/ (skill character-acting)
   "beats": [{ "t0": 0, "t1": 2.4, "who": "meo", "expr": "happy", "pose": "wave", "line": "Meo meo!", "mood": 1.0 }],
   "camera": [[0, -0.22, 3.5, 0.62, 0.7], [15.4, 0.15, 3.1, 0.55, 0.62]],
   "shake": [[12.35, 0.25, 0.02]],                     // [t, dài, biên độ]

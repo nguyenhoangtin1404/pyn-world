@@ -26,11 +26,12 @@ def main(scene_path, out):
         track[i:i + len(sig)] += sig[: max(0, len(track) - i)] * gain
 
     voice_of = {c['id']: c.get('voice', c['species']) for c in scene['cast']}
+    pitch_of = {c['id']: c.get('pitch', 1.0) for c in scene['cast']}  # a baby higher, a grandparent lower
     syl = []
     for bi, b in enumerate(scene['beats']):
         t = b['t0'] + b.get('delay', 0.18)
         for wi, word in enumerate(b.get('line', '').split()):
-            d, sig, pause = syllable(word, voice_of[b['who']], b.get('mood', 1.0), rng)
+            d, sig, pause = syllable(word, voice_of[b['who']], b.get('mood', 1.0) * pitch_of[b['who']], rng)
             put(sig, t, 0.5)
             syl.append({'t': round(t, 4), 'd': round(d, 4), 'beat': bi, 'wi': wi})
             t += d + GAP + pause

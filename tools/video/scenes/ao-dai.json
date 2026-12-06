@@ -1,0 +1,26 @@
+{
+  "id": "ao-dai",
+  "title": "Mèo Cam mặc áo dài",
+  "world": "nghinhphong",
+  "hour": 16.6,
+  "end": 6.0,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "id": "ao-dai", "color": "#d94f6b" }, "accessories": ["non-la", "handbag"], "offset": [-0.42, 0], "turn": 0.45 },
+    { "id": "cho", "name": "Chó Vàng", "species": "dog", "outfit": { "id": "dungarees" }, "accessories": ["backpack", "phone"], "offset": [0.42, 0], "turn": -0.5 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.0, "who": "cho", "expr": "excited", "pose": "selfie", "line": "Gâu! Chụp hình nè!" },
+    { "t0": 0.0, "t1": 2.0, "who": "meo", "expr": "shy", "pose": "shy", "line": "" },
+    { "t0": 2.0, "t1": 4.0, "who": "meo", "expr": "shy", "pose": "shy", "line": "Ui, ngại quá à..." },
+    { "t0": 2.0, "t1": 4.0, "who": "cho", "expr": "laugh", "pose": "laugh", "line": "" },
+    { "t0": 4.0, "t1": 6.0, "who": "meo", "expr": "excited", "pose": "cheer", "line": "Meo! Đẹp hông?" },
+    { "t0": 4.0, "t1": 6.0, "who": "cho", "expr": "love", "pose": "phone", "line": "" }
+  ],
+  "camera": [[0, 0.1, 3.1, 0.6, 0.6], [6.0, -0.05, 3.0, 0.6, 0.6]],
+  "audio": {
+    "music": [{ "chord": "F", "t0": 0, "t1": 2 }, { "chord": "Dm", "t0": 2, "t1": 4 }, { "chord": "C", "t0": 4, "t1": 6 }],
+    "sfx": [{ "t": 1.2, "name": "pop" }, { "t": 4.05, "name": "sparkle" }]
+  }
+}

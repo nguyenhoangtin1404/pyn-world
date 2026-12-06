@@ -5,7 +5,9 @@
 // --frames: only these frames (previews: final/f_NNNN.png, no video). Output: .cache/video/<scene>/.
 // Needs python3 with numpy + Pillow, ffmpeg. SOFTWARE=1 / CHROMIUM_PATH: see render.mjs.
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { createServer } from 'vite';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolveCast } from './characters/index.js';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,9 +24,11 @@ if (!scene) {
 }
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(HERE, '../..');
-const sceneJson = join(HERE, 'scenes', `${scene}.json`);
-const script = JSON.parse(readFileSync(sceneJson, 'utf8'));
+const script = resolveCast(JSON.parse(readFileSync(join(HERE, 'scenes', `${scene}.json`), 'utf8')));
 const out = opt('out', join(ROOT, '.cache/video', scene));
+mkdirSync(out, { recursive: true });
+const sceneJson = join(out, 'scene.json'); // the cast's presets resolved (voice, pitch, name) for mix.py and post.py
+writeFileSync(sceneJson, JSON.stringify(script, null, 1));
 const workers = Number(opt('workers', 3));
 const only = opt('frames', null);
 const fps = script.fps ?? 30;
@@ -43,25 +47,17 @@ await run('python3', [join(HERE, 'audio/mix.py'), sceneJson, out]);
 let server = null;
 const env = {};
 if (!process.env.BASE) {
-  const port = 5299;
-  server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
-  env.BASE = `http://localhost:${port}`;
-  for (let i = 0; ; i++) {
-    try {
-      if ((await fetch(env.BASE)).ok) break;
-    } catch {
-      /* not up yet */
-    }
-    if (i > 120) throw new Error('vite did not start');
-    await new Promise((r) => setTimeout(r, 500));
-  }
+  // no live reload: editing a file during a render must not reload the page under the renderer
+  server = await createServer({ root: ROOT, server: { port: 5299, hmr: false, watch: null }, logLevel: 'error' });
+  await server.listen(); // the next free port if 5299 is taken
+  env.BASE = server.resolvedUrls.local[0].replace(/\/$/, '');
 }
 try {
   const render = join(HERE, 'render.mjs');
   if (only) await run('node', [render, scene, out, only], env);
   else await Promise.all(ranges(total, workers).map(([a, b]) => run('node', [render, scene, out, String(a), String(b)], env)));
 } finally {
-  server?.kill();
+  await server?.close();
 }
 
 const post = join(HERE, 'post.py');

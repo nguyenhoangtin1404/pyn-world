@@ -1,0 +1,38 @@
+{
+  "id": "gia-dinh-meo",
+  "title": "Gia đình Mèo đi chơi",
+  "world": "nghinhphong",
+  "hour": 16.4,
+  "end": 10,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "ong", "preset": "ong-meo", "offset": [-0.66, -0.05], "turn": 0.35 },
+    { "id": "bo", "preset": "bo-meo", "offset": [-0.22, 0.05], "turn": 0.15 },
+    { "id": "me", "preset": "me-meo", "offset": [0.22, 0.05], "turn": -0.15 },
+    { "id": "be", "preset": "em-be", "accessories": ["bow"], "offset": [0.62, 0.1], "turn": -0.35 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.4, "who": "bo", "expr": "happy", "pose": "wave", "line": "Cả nhà mình tới tháp rồi!" },
+    { "t0": 0.0, "t1": 2.4, "who": "me", "expr": "happy", "pose": "clasp", "line": "" },
+    { "t0": 0.0, "t1": 2.4, "who": "ong", "expr": "happy", "pose": "stand", "line": "" },
+    { "t0": 0.0, "t1": 2.4, "who": "be", "expr": "excited", "pose": "stand", "line": "" },
+    { "t0": 2.4, "t1": 4.6, "who": "ong", "expr": "smug", "pose": "hip", "line": "Hồi xưa ông đi bộ tới đây." },
+    { "t0": 2.4, "t1": 4.6, "who": "bo", "expr": "shock", "pose": "stand", "line": "" },
+    { "t0": 2.4, "t1": 4.6, "who": "me", "expr": "laugh", "pose": "stand", "line": "" },
+    { "t0": 2.4, "t1": 4.6, "who": "be", "expr": "blank", "pose": "stand", "line": "" },
+    { "t0": 4.6, "t1": 6.8, "who": "me", "expr": "love", "pose": "clasp", "line": "Chụp hình chung nha!" },
+    { "t0": 4.6, "t1": 6.8, "who": "bo", "expr": "excited", "pose": "selfie", "line": "" },
+    { "t0": 4.6, "t1": 6.8, "who": "ong", "expr": "happy", "pose": "stand", "line": "" },
+    { "t0": 4.6, "t1": 6.8, "who": "be", "expr": "cheeky", "pose": "wave", "line": "" },
+    { "t0": 6.8, "t1": 10, "who": "be", "expr": "laugh", "pose": "cheer", "line": "Meo! Meo meo!" },
+    { "t0": 6.8, "t1": 10, "who": "bo", "expr": "laugh", "pose": "cheer", "line": "" },
+    { "t0": 6.8, "t1": 10, "who": "me", "expr": "laugh", "pose": "cheer", "line": "" },
+    { "t0": 6.8, "t1": 10, "who": "ong", "expr": "laugh", "pose": "wave", "line": "" }
+  ],
+  "camera": [[0, 0.08, 4.6, 0.62, 0.55], [10, -0.06, 4.2, 0.62, 0.55]],
+  "audio": {
+    "music": [{ "chord": "C", "t0": 0, "t1": 2.4 }, { "chord": "Am", "t0": 2.4, "t1": 4.6 }, { "chord": "F", "t0": 4.6, "t1": 6.8 }, { "chord": "G", "t0": 6.8, "t1": 8.4 }, { "chord": "C", "t0": 8.4, "t1": 10 }],
+    "sfx": [{ "t": 2.45, "name": "sparkle" }, { "t": 6.85, "name": "cheer" }]
+  }
+}

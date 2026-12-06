@@ -1,0 +1,10 @@
+{ "cols": 4, "cells": [
+  { "species": "cat", "outfit": { "id": "ao-dai", "color": "#d94f6b" }, "accessories": ["non-la", "handbag"], "expr": "shy", "pose": "shy", "label": "áo dài + nón lá + túi xách · shy" },
+  { "species": "cat", "outfit": { "id": "ao-dai", "color": "#d94f6b" }, "accessories": ["non-la", "handbag"], "expr": "happy", "pose": "wave", "turn": 1.0, "label": "áo dài (nghiêng)" },
+  { "species": "cat", "outfit": { "id": "ao-dai", "color": "#f4f1ea", "accent": "#9cc7f0" }, "accessories": ["phone"], "expr": "excited", "pose": "phone", "label": "áo dài trắng + điện thoại · excited" },
+  { "species": "dog", "outfit": { "id": "dungarees" }, "accessories": ["backpack", "phone"], "expr": "laugh", "pose": "selfie", "turn": 0.4, "label": "yếm + ba lô + điện thoại · selfie" },
+  { "species": "dog", "outfit": { "id": "shirt", "color": "#e2574c" }, "accessories": ["backpack"], "expr": "sleepy", "pose": "sleepy", "u": 1.2, "turn": 2.6, "label": "ba lô (sau lưng) · sleepy" },
+  { "species": "cat", "expr": "laugh", "open": true, "pose": "laugh", "label": "laugh" },
+  { "species": "cat", "expr": "shy", "pose": "shy", "label": "shy" },
+  { "species": "cat", "expr": "sad", "label": "sad" }
+] }

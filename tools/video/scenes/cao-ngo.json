@@ -1,0 +1,29 @@
+{
+  "id": "cao-ngo",
+  "title": "Mèo Cam và Cáo Tây Tạng mặt ngơ",
+  "world": "nghinhphong",
+  "hour": 16.6,
+  "end": 7.2,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "shirt": "#3f8fd9" }, "accessories": ["non-la"], "offset": [-0.42, 0], "turn": 0.45 },
+    { "id": "cao", "name": "Cáo Tây Tạng", "species": "tibetan-fox", "outfit": { "id": "bare" }, "offset": [0.42, 0], "turn": 0.0 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.4, "who": "meo", "expr": "excited", "pose": "cheer", "line": "Cáo ơi! Nhìn tui nè!" },
+    { "t0": 0.0, "t1": 2.4, "who": "cao", "expr": "blank", "pose": "stare", "line": "" },
+    { "t0": 2.4, "t1": 4.2, "who": "cao", "expr": "blank", "pose": "stare", "line": "Ừ." },
+    { "t0": 2.4, "t1": 4.2, "who": "meo", "expr": "happy", "pose": "stand", "line": "" },
+    { "t0": 4.2, "t1": 5.8, "who": "meo", "expr": "shock", "pose": "shock", "line": "Ủa?! Vậy thôi hả?" },
+    { "t0": 4.2, "t1": 5.8, "who": "cao", "expr": "blank", "pose": "stare", "line": "" },
+    { "t0": 5.8, "t1": 7.2, "who": "cao", "expr": "blank", "pose": "stare", "line": "Ờ..." },
+    { "t0": 5.8, "t1": 7.2, "who": "meo", "expr": "dizzy", "pose": "dizzy", "line": "" }
+  ],
+  "camera": [[0, 0.05, 3.1, 0.6, 0.62], [5.8, -0.05, 3.0, 0.6, 0.62], [7.2, -0.2, 2.2, 0.62, 0.64]],
+  "shake": [[4.25, 0.25, 0.015]],
+  "audio": {
+    "music": [{ "chord": "C", "t0": 0, "t1": 2.4 }, { "chord": "Am", "t0": 2.4, "t1": 4.2, "amp": 0.5 }, { "chord": "Dm", "t0": 4.2, "t1": 5.8 }, { "chord": "G", "t0": 5.8, "t1": 7.2, "amp": 0.4 }],
+    "sfx": [{ "t": 0.05, "name": "sparkle" }, { "t": 4.25, "name": "boing" }, { "t": 5.85, "name": "whoosh" }]
+  }
+}

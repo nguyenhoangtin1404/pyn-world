@@ -4,10 +4,13 @@
 import * as THREE from 'three';
 import { MASK_LAYER } from './toon/kit.js';
 import { EXPRESSIONS } from './toon/face.js';
+import { OUTFITS } from './outfits/index.js';
+import { ACCESSORIES } from './accessories/index.js';
 import { animateStickers } from './toon/stickers.js';
 import { buildCharacter } from './toon/rig.js';
 import { SPECIES } from './species/index.js';
-import { cameraAt, checkScript, mouthOpen, poseAt, shakeAt } from './acting.js';
+import { resolveCast } from './characters/index.js';
+import { cameraAt, checkScript, entry, mouthOpen, poseAt, shakeAt } from './acting.js';
 
 // Ground height actually drawn at (x, z) (roads and squares sit above the terrain).
 function groundAt(W, camera, x, z) {
@@ -31,8 +34,8 @@ function quiet(W) {
 export async function prepare(sceneId, timeline) {
   const { W, state, rig, camera } = window.__pyn;
   const scene = (await import(`./scenes/${sceneId}.js`)).default;
-  const { script } = scene;
-  const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS) });
+  const script = resolveCast(scene.script); // "preset": a character from tools/video/characters/
+  const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS), outfits: Object.keys(OUTFITS), accessories: Object.keys(ACCESSORIES) });
   if (errors.length) throw new Error(errors.join('\n'));
   state.paused = true;
   state.clock = 'still';
@@ -47,7 +50,7 @@ export async function prepare(sceneId, timeline) {
   const S = (script.size ?? 1.5) * W.scale.props; // character height in world units
   const cast = {};
   for (const c of script.cast) {
-    const ch = buildCharacter(SPECIES[c.species], c);
+    const ch = buildCharacter(entry(SPECIES, c.species, 'species'), c);
     const [o1, o2] = c.offset ?? [0, 0]; // [to the right on screen, towards the camera] × S
     const x = ax + (side.x * o1 + dir.x * o2) * S, z = az + (side.y * o1 + dir.y * o2) * S;
     ch.home = { x, z, y: groundAt(W, camera, x, z), ry: Math.atan2(dir.x, dir.y) + (c.turn ?? 0) };
@@ -80,17 +83,13 @@ export async function prepare(sceneId, timeline) {
         ch.arms.L.rotation.set(...p.L);
         ch.arms.R.rotation.set(...p.R);
         ch.head.rotation.set(...p.H);
-        ch.head.scale.set(1, 1, 1);
+        ch.head.scale.setScalar(ch.body.K); // the build's head size (a scene may squash it after)
         ch.group.position.set(ch.home.x, ch.home.y + p.y * S, ch.home.z);
         ch.group.rotation.set(0, ch.home.ry, p.z);
         ch.group.scale.setScalar(S);
         ch.setFace(b?.expr ?? 'happy', b ? mouthOpen(syl, p.beat, t) : false);
         animateStickers(ch.stickers, b?.expr, b ? t - b.t0 : 0);
-        for (const a of Object.values(ch.props)) {
-          a.object.visible = true;
-          a.object.position.copy(a.rest.position);
-          a.object.rotation.copy(a.rest.rotation);
-        }
+        ch.resetProps(); // after the arms: a hand-held bag hangs from where the paw is now
         ch.blob.position.set(ch.home.x + 0.02 * S, ch.home.y + 0.004, ch.home.z);
         ch.blob.scale.setScalar(S * (1 - Math.min(0.5, p.y * 3)));
       }
