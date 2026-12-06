@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { MASK_LAYER } from './toon/kit.js';
 import { EXPRESSIONS } from './toon/face.js';
+import { OUTFITS } from './outfits/index.js';
+import { ACCESSORIES } from './accessories/index.js';
 import { animateStickers } from './toon/stickers.js';
 import { buildCharacter } from './toon/rig.js';
 import { SPECIES } from './species/index.js';
@@ -32,7 +34,7 @@ export async function prepare(sceneId, timeline) {
   const { W, state, rig, camera } = window.__pyn;
   const scene = (await import(`./scenes/${sceneId}.js`)).default;
   const { script } = scene;
-  const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS) });
+  const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS), outfits: Object.keys(OUTFITS), accessories: Object.keys(ACCESSORIES) });
   if (errors.length) throw new Error(errors.join('\n'));
   state.paused = true;
   state.clock = 'still';
@@ -86,11 +88,7 @@ export async function prepare(sceneId, timeline) {
         ch.group.scale.setScalar(S);
         ch.setFace(b?.expr ?? 'happy', b ? mouthOpen(syl, p.beat, t) : false);
         animateStickers(ch.stickers, b?.expr, b ? t - b.t0 : 0);
-        for (const a of Object.values(ch.props)) {
-          a.object.visible = true;
-          a.object.position.copy(a.rest.position);
-          a.object.rotation.copy(a.rest.rotation);
-        }
+        ch.resetProps(); // after the arms: a hand-held bag hangs from where the paw is now
         ch.blob.position.set(ch.home.x + 0.02 * S, ch.home.y + 0.004, ch.home.z);
         ch.blob.scale.setScalar(S * (1 - Math.min(0.5, p.y * 3)));
       }

@@ -1,14 +1,26 @@
 ---
 name: character-acting
-description: Direct the toon animal characters of tools/video — expressions (faces), poses and actions, babble voices that follow Vietnamese tones (Animal Crossing–like), lip sync, 3D stickers (hearts, stars, tears, sweat), accessories (nón lá, helmet), and adding a new animal species. Use when asked to change what a character feels, does or says, add an expression/pose/voice/animal (biểu cảm, hành động, giọng nói, thêm con vật) in this repository.
+description: Direct and dress the toon animal characters of tools/video — expressions (faces), poses and actions, outfits (áo dài, dungarees…), accessories (nón lá, backpack, handbag, phone…), babble voices that follow Vietnamese tones (Animal Crossing–like), lip sync, 3D stickers, and adding a new animal species; preview them in seconds with the lookbook. Use when asked to change what a character feels, does, says or wears, add an expression/pose/voice/outfit/accessory/animal (biểu cảm, hành động, giọng nói, quần áo, phụ kiện, thêm con vật) in this repository.
 ---
 
 # Diễn xuất nhân vật (`tools/video/`)
 
-Nhân vật = **thân dùng chung** (`toon/rig.js`: chân que, áo, tay xoay quanh vai, đầu cầu to) + **một file loài**
-(`species/<loài>.js`) + **phụ kiện** + **mặt vẽ** (`toon/face.js`) + **sticker 3D** (`toon/stickers.js`) +
-**giọng** (`audio/voices.py`). Kiểu hoạt hình: tô 3 mảng (`MeshToonMaterial` + ramp), viền đen = mặt sau đẩy ra
+Nhân vật = **thân dùng chung** (`toon/rig.js`: chân que, tay xoay quanh vai, đầu cầu to) + **một file loài**
+(`species/<loài>.js`) + **quần áo** (`outfits/`) + **phụ kiện** (`accessories/`) + **mặt vẽ** (`toon/face.js`) +
+**sticker 3D** (`toon/stickers.js`) + **giọng** (`audio/voices.py`). Thêm quần áo, phụ kiện, biểu cảm, tư thế, loài:
+mỗi thứ là **một mục trong một bảng** (`OUTFITS`, `ACCESSORIES`, `EXPRESSIONS`, `POSES`, `SPECIES`) — không sửa `rig.js`. Kiểu hoạt hình: tô 3 mảng (`MeshToonMaterial` + ramp), viền đen = mặt sau đẩy ra
 theo pháp tuyến (bề rộng không đổi trên màn hình). Cao ≈ 1 đơn vị trước khi scale; đầu ở `HEAD_Y` = 0,66.
+
+## Xem nhanh: lookbook
+
+```bash
+node tools/video/lookbook.mjs tools/video/looks/outfits.json /tmp/look.png   # ~20 s, nền trơn, không cần world
+```
+
+Mỗi ô: `{ species, outfit?, accessories?, colors?, expr?, pose?, u?, open?, turn?, label? }` (`turn` 1,0 = nhìn
+nghiêng, 3,1 = sau lưng). **Thêm hay sửa gì ở nhân vật thì xem lookbook trước** (thẳng, nghiêng, sau lưng), rồi mới
+dựng trong world bằng `make.mjs --frames`. Cũng chạy được trong trình duyệt: `npm run dev` →
+`/tools/video/lookbook.html?spec=<JSON đã encodeURIComponent>`.
 
 Trong kịch bản (skill **video-production** cho phần còn lại), mỗi beat:
 
@@ -30,18 +42,25 @@ Nhiều nhân vật: mỗi người một chuỗi beat riêng (`who`), được 
 | `angry` | `glare` + gân trán, mặt đỏ | `shout` | — |
 | `cry` | `tears` (nhắm, dòng nước mắt) | `wail` | nước mắt rơi |
 | `dizzy` | `spiral` | `wavy` | sao bay vòng |
+| `excited` | `sparkle` (mắt to long lanh) | `smile` | lấp lánh quanh đầu |
+| `laugh` | `squint` (> <) | `grin` (miệng D) | — |
+| `shy` | `down` (nhìn xuống, mày lo) | `tiny` | má đỏ đậm + gạch /// |
+| `sleepy` | `sleepy` (mí sụp) | `yawn` | Zzz bay lên |
+| `sad` | `sad` (mắt to ướt) | `frown` | — |
 
 Mỗi (biểu cảm × miệng mở/đóng) là một texture vẽ sẵn lúc dựng nhân vật; đổi bằng `setFace(expr, open)` —
 không tạo texture mỗi khung. **Thêm biểu cảm**: viết mắt/miệng mới trong `EYES`/`MOUTHS` (vẽ quanh (0,0) = tâm
 mặt, mắt ở x = ±`eyeX`, y ≈ −10; miệng y ≈ +60…+120) hoặc dùng lại, rồi thêm vào `EXPRESSIONS`
 (`{ eyes, mouth, blush?, tint?, vein? }`) **trước khi** dựng nhân vật; sticker kèm theo: `STICKERS_FOR[tên] = ['hearts']`.
-Thêm tên vào danh sách trong `tests/unit/video-acting.test.js`.
+Thêm tên vào `EXPRESSIONS`/`NAMES` trong `tests/unit/video-acting.test.js` (cả quần áo, phụ kiện mới).
 
 ## Tư thế, hành động (`pose`)
 
 `acting.js` `POSES`: hàm của `u` (giây từ đầu beat) → `{ L, R, H, y, z }`: xoay tay trái/phải `[x, y, z]` quanh vai
 (**x âm = đưa ra trước**, z = giơ sang ngang; tay ngắn 0,18 nên giơ thẳng lên sẽ bị đầu che), xoay đầu `H`,
-nhún/nhảy `y` (× chiều cao), nghiêng người `z`. Có sẵn: `stand wave clasp hip shock angry cry dizzy cheer`.
+nhún/nhảy `y` (× chiều cao), nghiêng người `z`. Có sẵn: `stand wave clasp hip shock angry cry dizzy cheer`
+`phone` (cúi nhìn điện thoại) `selfie` (giơ điện thoại lên cao) `shy` (hai tay trước bụng, lắc lư) `sleepy`
+(gật gù rồi giật mình) `laugh` (ôm bụng cười). Tay vào trong (về phía thân): L có `z` âm, R có `z` dương.
 0,15 s đầu mỗi beat tự chuyển êm từ tư thế trước (`poseAt`). Chuyển động theo thời gian → viết bằng `sin(u…)`
 trong hàm tư thế, không giữ trạng thái giữa các khung (khung được dựng song song, không theo thứ tự).
 
@@ -72,8 +91,44 @@ từ → hàm tạo âm). Nhân vật dùng giọng = `cast[].voice` hoặc tên
 3. Thử: một cảnh nhỏ như `scenes/cho-meo.json`, `node tools/video/make.mjs <cảnh> --frames …`, mở ảnh xem
    từ chính diện và nghiêng (mặt là texture trên cầu: nhìn nghiêng sẽ cong theo đầu — đúng như mong muốn).
 
-Phụ kiện: `accessories/index.js` (`non-la`, `helmet`) — `({ part, toon, R }) => { object, slot, rest }`; kích thước
-theo bán kính đầu `R` để vừa mọi loài.
+## Quần áo
+
+`"outfit": { "id": "ao-dai", "color": "#d94f6b", "accent": "#ffb3c4" }` — bỏ `id` là `shirt` (áo ngắn 2 cúc, như cũ:
+`{ "shirt": "#3f8fd9" }` vẫn chạy). Có sẵn:
+
+| id | Là gì | Tùy chọn |
+|---|---|---|
+| `shirt` | áo ngắn, 2 cúc | `color` (hay `shirt`), `buttons: false` |
+| `ao-dai` | áo dài: thân ôm, tay dài, hai tà trước/sau xẻ hông tới mắt cá, quần trắng | `color`, `accent` (màu hoa; `false` = trơn), `pants` |
+| `dungarees` | yếm jean + áo thun, quần đùi, 2 dây, 2 cúc vàng | `color` (jean), `shirt` |
+
+**Thêm bộ mới**: một hàm trong `outfits/index.js` `({ part, toon, col, o }) => { body, sleeve, pants? }` + tên trong
+`OUTFITS`. Kích thước thân (giống nhau mọi loài) ghi ở đầu file: thân y 0,195…0,465, vai (±0,115; 0,43), chân x ±0,06.
+`sleeve` = material của tay áo (`null` = tay trần), `pants` = `{ color, radius?, height? }` bọc chân từ hông xuống.
+Khối mỏng (tà áo) dùng `extrude(shape, dày, bevel)` của `kit.js` — cạnh bo tròn thì viền đen liền.
+
+## Phụ kiện
+
+`"accessories": ["non-la", { "id": "phone", "color": "#ff7eb6" }, { "id": "handbag", "slot": "handR" }]`.
+
+| id | Chỗ | Tùy chọn |
+|---|---|---|
+| `non-la` | đầu | — (cảnh `meo-non-la` thổi bay nó) |
+| `helmet` | đầu | `color` |
+| `backpack` (ba lô) | lưng; quai qua vai xuống ngực | `color` |
+| `handbag` (túi xách) | tay trái (`handL`), luôn thõng thẳng xuống dù tay vung | `color`, `slot` |
+| `phone` (điện thoại) | tay phải (`handR`), màn hình luôn quay về mặt chủ | `color` |
+
+**Thêm món mới**: hàm `({ part, toon, R, col, o }) => { object, slot, rest }` trong `accessories/index.js` + tên trong
+`ACCESSORIES`. `slot`: `head`, `body`, `handL`, `handR` (gốc ở vai, bàn tay ở `PAW_Y`). `rest`: `position`,
+`rotation`, và cho đồ cầm tay: `keep` (giữ hướng so với thân — túi thõng xuống) hoặc `aim: 'head'` (mặt +z quay về
+mặt chủ — màn hình). Kích thước theo bán kính đầu `R` cho đồ đội đầu. Sau khi đặt tay, `stage.js` gọi
+`ch.resetProps()` để đưa mọi phụ kiện về chỗ; cảnh muốn làm bay nón thì sửa sau lời gọi đó (`update()` của cảnh).
+
+## Sticker
+
+`STICKERS_FOR[biểu cảm] = ['hearts' | 'stars' | 'tears' | 'sweat' | 'twinkles' | 'zs']`. Loại mới: tạo mesh trong
+`createStickers()` (vài cái, dùng `part()`), cho chạy trong `animateStickers()` theo `u` (giây từ đầu beat).
 
 ## Luật
 

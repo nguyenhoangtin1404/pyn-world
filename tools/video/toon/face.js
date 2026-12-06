@@ -17,6 +17,16 @@ function heart(c, x, y, r, fill) {
   c.fill();
   c.stroke();
 }
+function star(c, x, y, r, fill) { // 4-point twinkle
+  c.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU, k = i % 2 ? 0.3 : 1;
+    c.lineTo(x + Math.sin(a) * r * k, y - Math.cos(a) * r * k);
+  }
+  c.closePath();
+  c.fillStyle = fill;
+  c.fill();
+}
 const line = (c, w, pts) => {
   c.lineWidth = w;
   c.beginPath();
@@ -89,6 +99,41 @@ export const EYES = {
       c.stroke();
     }
   },
+  sparkle(c, p) { // excited: big shiny eyes with star highlights
+    for (const s of [-1, 1]) {
+      oval(c, s * p.eyeX, -10, 38, 46, p.ink);
+      oval(c, s * p.eyeX - 12, -28, 13, 13, '#fff');
+      star(c, s * p.eyeX + 12, 6, 14, '#fff');
+    }
+  },
+  squint(c, p) { // laughing: > <
+    for (const s of [-1, 1]) line(c, 10, [[s * (p.eyeX + 30), -34], [s * (p.eyeX - 26), -10], [s * (p.eyeX + 30), 14]]);
+  },
+  down(c, p) { // shy: looking down and aside, worried brows
+    for (const s of [-1, 1]) {
+      oval(c, s * p.eyeX, -6, 36, 38, '#fff', 7);
+      oval(c, s * p.eyeX + 10, 12, 15, 15, p.ink);
+      line(c, 7, [[s * (p.eyeX - 34), -76], [s * (p.eyeX + 30), -62]]); // inner ends up: worried
+    }
+  },
+  sleepy(c, p) { // heavy lids: half-closed, drooping
+    for (const s of [-1, 1]) {
+      oval(c, s * p.eyeX, 0, 36, 24, '#fff', 7);
+      oval(c, s * p.eyeX, 8, 12, 10, p.ink);
+      c.beginPath(); c.ellipse(s * p.eyeX, -6, 42, 22, 0, Math.PI, 0); c.fillStyle = p.fur; c.fill();
+      line(c, 9, [[s * (p.eyeX - 40), -4], [s * (p.eyeX + 40), 0]]);
+    }
+  },
+  sad(c, p) { // big wet eyes, brows up in the middle
+    for (const s of [-1, 1]) {
+      oval(c, s * p.eyeX, -8, 34, 42, p.ink);
+      oval(c, s * p.eyeX - 10, -24, 11, 11, '#fff');
+      oval(c, s * p.eyeX + 10, 8, 6, 6, '#fff');
+      c.fillStyle = 'rgba(110,190,255,.85)';
+      c.beginPath(); c.ellipse(s * p.eyeX, 32, 30, 8, 0, 0, Math.PI); c.fill();
+      line(c, 8, [[s * (p.eyeX + 30), -60], [s * (p.eyeX - 38), -80]]);
+    }
+  },
 };
 
 // Mouths: (c, p, open). Around y ≈ +60…+120 (under the nose at +34).
@@ -126,6 +171,27 @@ export const MOUTHS = {
     if (open) return oval(c, 0, 86, 16, 20, '#8e2236', 6);
     line(c, 6, Array.from({ length: 17 }, (_, i) => [-32 + i * 4, 80 + Math.sin((-32 + i * 4) / 6) * 6]));
   },
+  grin(c, p, open) { // laughing D
+    c.lineWidth = 6;
+    c.fillStyle = '#c8384d';
+    c.beginPath(); c.moveTo(-46, 56); c.lineTo(46, 56); c.quadraticCurveTo(44, open ? 140 : 108, 0, open ? 140 : 108); c.quadraticCurveTo(-44, open ? 140 : 108, -46, 56); c.fill(); c.stroke();
+    oval(c, 0, open ? 116 : 94, 20, open ? 14 : 8, '#ff8fa0');
+    c.fillStyle = '#fff';
+    c.fillRect(-40, 58, 80, 10);
+  },
+  tiny(c, p, open) { // shy: a small wobbly line, a small o when speaking
+    if (open) return oval(c, 0, 76, 10, 12, '#8e2236', 5);
+    line(c, 5, [[-14, 76], [-5, 70], [5, 78], [14, 72]]);
+  },
+  yawn(c, p, open) {
+    oval(c, 0, 90, open ? 26 : 18, open ? 34 : 22, '#8e2236', 6);
+    oval(c, 0, open ? 112 : 102, 12, 6, '#ff8fa0');
+  },
+  frown(c, p, open) {
+    if (open) return oval(c, 0, 90, 20, 16, '#8e2236', 6);
+    c.lineWidth = 6;
+    c.beginPath(); c.moveTo(-26, 92); c.quadraticCurveTo(0, 66, 26, 92); c.stroke();
+  },
 };
 
 // Named expressions (what a script asks for). Add one with registerExpression().
@@ -137,6 +203,11 @@ export const EXPRESSIONS = {
   angry: { eyes: 'glare', mouth: 'shout', tint: 'rgba(220,40,40,.25)', vein: true },
   cry: { eyes: 'tears', mouth: 'wail' },
   dizzy: { eyes: 'spiral', mouth: 'wavy' },
+  excited: { eyes: 'sparkle', mouth: 'smile', blush: true },
+  laugh: { eyes: 'squint', mouth: 'grin', blush: true },
+  shy: { eyes: 'down', mouth: 'tiny', blush: 'strong' },
+  sleepy: { eyes: 'sleepy', mouth: 'yawn' },
+  sad: { eyes: 'sad', mouth: 'frown' },
 };
 export function registerExpression(name, spec) {
   if (!EYES[spec.eyes] || !MOUTHS[spec.mouth]) throw new Error(`expression ${name}: unknown eyes/mouth ${spec.eyes}/${spec.mouth}`);
@@ -172,7 +243,8 @@ export function faceAtlas(species, colors) {
       c.lineCap = c.lineJoin = 'round';
       c.strokeStyle = p.ink;
       if (e.tint) { c.fillStyle = e.tint; c.fillRect(-150, -170, 300, 110); }
-      if (e.blush) for (const s of [-1, 1]) oval(c, s * 100, 40, 28, 14, 'rgba(255,110,130,.45)');
+      if (e.blush) for (const s of [-1, 1]) oval(c, s * 100, 40, 28, 14, `rgba(255,110,130,${e.blush === 'strong' ? 0.75 : 0.45})`);
+      if (e.blush === 'strong') for (const s of [-1, 1]) for (const k of [-1, 0, 1]) line(c, 4, [[s * 100 + k * 14 - 6, 50], [s * 100 + k * 14 + 6, 30]]); // ///
       EYES[e.eyes](c, p);
       c.strokeStyle = p.ink;
       MOUTHS[e.mouth](c, p, open);

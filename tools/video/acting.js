@@ -18,6 +18,19 @@ export const POSES = {
   angry: (u) => ({ L: [0, 0, 0.2], R: [-0.75, 0, -2.3 + 0.28 * sin(u * PI * 10)], H: [-0.25, 0, sin(u * 60) * 0.015], y: abs(sin(u * PI * 2.4)) * 0.04, z: -0.04 }),
   cry: (u) => ({ L: [-2.0, 0, 0.45], R: [-2.0, 0, -0.45], H: [0.12, 0, 0.05 * sin(u * PI * 3)], y: abs(sin(u * PI * 4)) * 0.012, z: 0 }),
   dizzy: (u) => ({ L: [0, 0, 0.7 + 0.2 * sin(u * 8)], R: [0, 0, -0.7 - 0.2 * sin(u * 8 + 1)], H: [0, 0, 0.2 * sin(u * PI * 2.6 + 1)], y: 0, z: 0.12 * sin(u * PI * 2.6) }),
+  // looking down at a phone in the right paw (accessory "phone"), thumb tapping
+  phone: (u) => ({ L: [-0.5, 0, 0.25], R: [-1.25, 0.15, -0.3 + 0.03 * sin(u * 18)], H: [0.28, 0, 0.06 * sin(u * 1.3)], y: 0, z: 0 }),
+  // phone held up high in front, head tilted, a little bounce at the "click"
+  selfie: (u) => ({ L: [0.35, 0, 1.9 + 0.25 * sin(u * PI * 3)], R: [-1.85, 0, -1.05], H: [-0.15, 0, 0.18], y: abs(sin(u * PI * 1.5)) * 0.02, z: -0.06 }),
+  // paws together in front, swaying, looking down and away
+  shy: (u) => ({ L: [-0.75, 0, -0.3], R: [-0.75, 0, 0.3], H: [0.22, 0.25 + 0.06 * sin(u * 2.4), 0.1], y: 0, z: 0.05 * sin(u * 2.4) }),
+  // arms hanging, head nodding off and jerking back up
+  sleepy: (u) => {
+    const n = (u * 0.6) % 1, drop = n < 0.85 ? smooth(n / 0.85) : 1 - smooth((n - 0.85) / 0.15);
+    return { L: [0.1, 0, 0.12], R: [0.1, 0, -0.12], H: [0.42 * drop, 0, 0.12 * drop], y: 0, z: 0.03 * drop };
+  },
+  // holding the belly, shaking with laughter, head thrown back
+  laugh: (u) => ({ L: [-1.0, 0, 0.35 + 0.08 * sin(u * 26)], R: [-1.0, 0, -0.35 - 0.08 * sin(u * 26)], H: [-0.3, 0, 0.05 * sin(u * 13)], y: abs(sin(u * PI * 5)) * 0.03, z: 0.04 * sin(u * 6) }),
   cheer: (u) => ({ L: [-0.55, 0, 2.2 + 0.15 * sin(u * PI * 6)], R: [-0.55, 0, -2.2 - 0.15 * sin(u * PI * 6)], H: [-0.1, 0, 0], y: abs(sin(u * PI * 1.7)) * 0.09, z: 0 }),
 };
 
@@ -68,10 +81,19 @@ export function shakeAt(list, t) {
   return s;
 }
 
-// Problems in a script, as messages (empty = fine). `expressions` = names the face atlas knows.
-export function checkScript(script, { expressions, poses = POSES } = {}) {
+// Problems in a script, as messages (empty = fine). `expressions`, `outfits`, `accessories` = the names
+// tools/video knows (toon/face.js, outfits/, accessories/); a list left out is not checked.
+export function checkScript(script, { expressions, poses = POSES, outfits, accessories } = {}) {
   const errors = [];
   const cast = new Set((script.cast ?? []).map((c) => c.id));
+  for (const c of script.cast ?? []) {
+    const o = c.outfit?.id ?? 'shirt';
+    if (outfits && !outfits.includes(o)) errors.push(`cast ${c.id}: unknown outfit "${o}"`);
+    for (const a of c.accessories ?? []) {
+      const id = typeof a === 'string' ? a : a.id;
+      if (accessories && !accessories.includes(id)) errors.push(`cast ${c.id}: unknown accessory "${id}"`);
+    }
+  }
   const last = {};
   for (const [i, b] of (script.beats ?? []).entries()) {
     const at = `beat ${i} (${b.line ?? ''})`;

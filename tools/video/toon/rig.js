@@ -1,24 +1,37 @@
-// A toon character from a species file (tools/video/species/*.js): small biped body (stick legs, clothes,
-// arms on shoulder pivots), big round head with a painted face, species ears and tail, accessories,
-// stickers and a blob shadow. Height ≈ 1 unit before scaling: scale the group to place it in a world.
+// A toon character from a species file (tools/video/species/*.js): small biped body (stick legs, arms on
+// shoulder pivots), big round head with a painted face, species ears and tail, an outfit
+// (tools/video/outfits), accessories (tools/video/accessories), stickers and a blob shadow.
+// Height ≈ 1 unit before scaling: scale the group to place it in a world.
 import * as THREE from 'three';
-import { blobShadow, part, toonMaterial } from './kit.js';
+import { PAW_Y, blobShadow, part, toonMaterial } from './kit.js';
 import { faceAtlas } from './face.js';
 import { createStickers } from './stickers.js';
 import { ACCESSORIES } from '../accessories/index.js';
+import { OUTFITS } from '../outfits/index.js';
 
 export const HEAD_Y = 0.66;
+export { PAW_Y };
+
+// "accessories": ["non-la", { "id": "phone", "color": "#…" }] → [{ id, … }]
+const asSpec = (x) => (typeof x === 'string' ? { id: x } : x);
 
 /**
  * @param {object} species  a species module's default export
- * @param {{ colors?: object, outfit?: { shirt?: string, buttons?: boolean }, accessories?: string[] }} [opts]
+ * @param {{ colors?: object, outfit?: { id?: string, color?: string, [k: string]: any },
+ *           accessories?: (string | { id: string, [k: string]: any })[] }} [opts]
  */
 export function buildCharacter(species, { colors = {}, outfit = {}, accessories = [] } = {}) {
   const col = { ...species.colors, ...colors };
-  const shirt = outfit.shirt ?? '#3f8fd9';
   const group = new THREE.Group();
   const toon = (c, map) => toonMaterial(c, map);
+
+  const dress = OUTFITS[outfit.id ?? 'shirt'];
+  if (!dress) throw new Error(`unknown outfit ${outfit.id} (tools/video/outfits/index.js: ${Object.keys(OUTFITS).join(', ')})`);
+  const clothes = dress({ part, toon, col, o: outfit });
+  group.add(clothes.body);
+
   const legMat = toon(col.legs);
+  const pants = clothes.pants && toon(clothes.pants.color);
   for (const s of [-1, 1]) {
     const leg = part(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 10), legMat, { outline: false });
     leg.position.set(s * 0.06, 0.1, 0);
@@ -26,15 +39,11 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
     foot.scale.set(1, 0.55, 1.4);
     foot.position.set(s * 0.06, 0.02, 0.02);
     group.add(leg, foot);
-  }
-  const torso = part(new THREE.CylinderGeometry(0.105, 0.125, 0.27, 24), toon(shirt));
-  torso.position.y = 0.33;
-  group.add(torso);
-  if (outfit.buttons !== false) {
-    for (const y of [0.3, 0.37]) {
-      const b = part(new THREE.SphereGeometry(0.014, 10, 8), toon('#ffffff'), { outline: false });
-      b.position.set(0, y, 0.112);
-      group.add(b);
+    if (pants) { // trouser leg from the hip down `height`
+      const h = clothes.pants.height ?? 0.17, r = clothes.pants.radius ?? 0.032;
+      const p = part(new THREE.CylinderGeometry(r * 0.9, r, h, 14), pants);
+      p.position.set(s * 0.06, 0.21 - h / 2, 0);
+      group.add(p);
     }
   }
   let tail = null;
@@ -46,15 +55,15 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   const arm = (s) => {
     const pivot = new THREE.Group();
     pivot.position.set(s * 0.115, 0.43, 0);
-    const a = part(new THREE.CylinderGeometry(0.022, 0.022, 0.17, 10), toon(shirt));
+    const a = part(new THREE.CylinderGeometry(0.022, 0.022, 0.17, 10), clothes.sleeve ?? toon(col.fur));
     a.position.y = -0.085;
     const paw = part(new THREE.SphereGeometry(0.036, 16, 12), toon(col.paw));
-    paw.position.y = -0.18;
+    paw.position.y = PAW_Y;
     pivot.add(a, paw);
     group.add(pivot);
     return pivot;
   };
-  const arms = { L: arm(1), R: arm(-1) }; // L = the character's left (+x)
+  const arms = { L: arm(1), R: arm(-1) }; // L = the character's left (+x, the right of the screen)
 
   const head = new THREE.Group();
   head.position.y = HEAD_Y;
@@ -67,16 +76,37 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   species.ears?.({ head, part, toon, col, R });
   group.add(head);
 
+  // Accessories go on a slot: head, body, handL / handR (the paw; `rest.keep` = its rotation relative to
+  // the body whatever the arm does — a bag hangs straight down, a phone stays facing its owner).
+  const slots = { head, body: group, handL: arms.L, handR: arms.R };
   const props = {};
-  for (const name of accessories) {
-    const make = ACCESSORIES[name];
-    if (!make) throw new Error(`unknown accessory ${name} (tools/video/accessories/index.js)`);
-    const a = make({ part, toon, R });
-    a.object.position.copy(a.rest.position);
-    a.object.rotation.copy(a.rest.rotation);
-    (a.slot === 'body' ? group : head).add(a.object);
-    props[name] = a;
+  for (const spec of accessories.map(asSpec)) {
+    const make = ACCESSORIES[spec.id];
+    if (!make) throw new Error(`unknown accessory ${spec.id} (tools/video/accessories/index.js: ${Object.keys(ACCESSORIES).join(', ')})`);
+    const a = make({ part, toon, R, col, o: spec });
+    const slot = slots[spec.slot ?? a.slot ?? 'head'];
+    if (!slot) throw new Error(`accessory ${spec.id}: unknown slot ${spec.slot ?? a.slot} (${Object.keys(slots).join(', ')})`);
+    a.parent = slot;
+    slot.add(a.object);
+    props[spec.id] = a;
   }
+  const q = new THREE.Quaternion(), eyes = new THREE.Vector3();
+  const resetProps = () => { // back to where they sit (a scene may then move them: scenes/meo-non-la.js)
+    if (Object.values(props).some((a) => a.rest.aim)) group.updateMatrixWorld(true);
+    for (const a of Object.values(props)) {
+      a.object.visible = true;
+      a.object.position.copy(a.rest.position);
+      a.object.rotation.copy(a.rest.rotation);
+      if (a.rest.keep && a.parent !== head && a.parent !== group) {
+        a.object.quaternion.copy(q.copy(a.parent.quaternion).invert().multiply(new THREE.Quaternion().setFromEuler(a.rest.keep)));
+      }
+      if (a.rest.aim === 'head') {
+        a.object.updateMatrixWorld();
+        a.object.lookAt(head.localToWorld(eyes.set(0, 0, R * 0.8)));
+      }
+    }
+  };
+  resetProps();
 
   const stickers = createStickers(group, head, { headY: HEAD_Y, headR: R });
   const blob = blobShadow();
@@ -85,11 +115,12 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
     group,
     head,
     arms,
-    torso,
+    torso: clothes.body,
     tail,
     props,
     stickers,
     blob,
+    resetProps,
     setFace(expr, open) {
       const t = faces.get(expr, open);
       if (faceMat.map !== t) faceMat.map = t;

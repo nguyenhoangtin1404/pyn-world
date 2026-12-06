@@ -7,6 +7,9 @@ import * as THREE from 'three';
 // lights. Nothing in the world is hidden for it (the sealed sign must never be hidden: world/seal.js).
 export const MASK_LAYER = 5;
 
+// The paw, under a character's shoulder pivot (toon/rig.js): where hand-held accessories sit.
+export const PAW_Y = -0.18;
+
 let ramp = null;
 export function toonRamp() {
   if (ramp) return ramp;
@@ -75,8 +78,9 @@ export function blobShadow(w = 0.5, d = 0.42, strength = 0.8) {
   return blob;
 }
 
-const extrude = (shape, depth) => {
-  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 3, curveSegments: 16 });
+// A flat shape made solid with rounded edges (the outline stays whole), centred on its bounding box.
+export const extrude = (shape, depth, bevel = 0.08) => {
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 16 });
   geo.center();
   return geo;
 };
