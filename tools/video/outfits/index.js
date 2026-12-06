@@ -109,10 +109,30 @@ function dungarees({ part, toon, o }) {
   return { body, sleeve: tee, pants: { color: o.color ?? '#4f7fc4', radius: 0.036, height: 0.1 } };
 }
 
+// Leopard rosettes on the fur (a bengal cat's bare body: col.spot), wrapping round the torso.
+function rosettes(col) {
+  const { cv, c } = canvas2d(512, 192);
+  c.fillStyle = col.fur;
+  c.fillRect(0, 0, 512, 192);
+  let s = 11;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 34; i++) {
+    const x = rnd() * 512, y = rnd() * 192, r = 10 + rnd() * 8;
+    c.fillStyle = col.spot;
+    c.beginPath(); c.ellipse(x, y, r, r * 0.8, 0, 0, TAU); c.fill();
+    c.strokeStyle = col.furDark;
+    c.lineWidth = 5;
+    c.beginPath(); c.ellipse(x, y, r, r * 0.8, 0, 0.3, TAU - 0.6); c.stroke();
+  }
+  const t = canvasTexture(cv);
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
 // No clothes: the body in the species' fur with a lighter belly (birds, or a mascot look). { belly: false }
 function bare({ part, toon, col, o }) {
   const body = new THREE.Group();
-  const torso = part(new THREE.CylinderGeometry(0.105, 0.125, 0.27, 24), toon(col.fur));
+  const torso = part(new THREE.CylinderGeometry(0.105, 0.125, 0.27, 24), col.spot ? toon(null, rosettes(col)) : toon(col.fur));
   torso.position.y = 0.33;
   body.add(torso);
   if (o.belly !== false) {

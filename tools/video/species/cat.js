@@ -1,7 +1,7 @@
 // Cat: round head with pointed ears, whiskers, a tail. Its look is chosen per character with
 // "look" in a script's cast (or a preset in characters/cats.js), every field optional:
-//   coat: tabby (orange, the default) | grey | solid | black | white | tuxedo | calico | siamese
-//   fur:  short | long (a ruff, cheek tufts, a fluffy tail) | curly (curls on the head)
+//   coat: tabby (orange, the default) | grey | solid | black | white | tuxedo | calico | bengal | sphynx | siamese
+//   fur:  short | long (a ruff, cheek tufts, a fluffy tail) | curly (curls on the head) | none (hairless: wrinkles)
 //   ears: up | fold (folded forward) | big
 //   eyes: black (default) | blue | green | yellow | amber | copper | odd (blue + yellow) | "#hex" | [left, right]
 //   tail: long | short (a bobtail) | fluffy
@@ -14,7 +14,8 @@ import { FACE_CENTER, FACE_W } from '../toon/face.js';
 const TAU = Math.PI * 2;
 export const EYE_COLORS = { blue: '#4aa3ff', green: '#5cc46b', yellow: '#f2c94c', amber: '#e08a2e', copper: '#c8642c' };
 
-// Coats: colours, stripes, and what is painted on the face (mask, blaze, patches).
+// Coats: colours, stripes, and what is painted on the face (mask, blaze, patches, rosettes). bengal: leopard rosettes
+// (also on a bare body: col.spot, outfits/index.js); sphynx: hairless skin — fur 'none' and big ears by default.
 export const COATS = {
   tabby: { colors: { fur: '#f4a64a', furDark: '#d9802c', muzzle: '#fff6e8', inner: '#f6a6b2', paw: '#fff6e8', legs: '#1b1b1f' }, stripes: true },
   grey: { colors: { fur: '#a3abb5', furDark: '#6e7783', muzzle: '#f4f4f2', inner: '#f2a3b0', paw: '#f4f4f2', legs: '#1b1b1f' }, stripes: true },
@@ -23,6 +24,8 @@ export const COATS = {
   white: { colors: { fur: '#f8f6f1', furDark: '#e5e0d6', muzzle: '#ffffff', inner: '#f6a6b2', paw: '#ffffff', legs: '#cfc8bc' } },
   tuxedo: { colors: { fur: '#2c2c34', furDark: '#1e1e24', muzzle: '#ffffff', inner: '#e08a98', paw: '#ffffff', legs: '#141418', belly: '#ffffff' }, blaze: true },
   calico: { colors: { fur: '#fbf7f0', furDark: '#f0a050', patch: '#2c2c34', muzzle: '#ffffff', inner: '#f6a6b2', paw: '#ffffff', legs: '#cfc8bc' }, patches: true, tail: 'furDark' },
+  bengal: { colors: { fur: '#e9a85c', furDark: '#4a2e1c', spot: '#b8743a', muzzle: '#fbf0dc', inner: '#e99a8a', paw: '#fbf0dc', legs: '#2a1c14', belly: '#fbf0dc' }, rosettes: true, eyes: 'green' },
+  sphynx: { colors: { fur: '#ebc6b8', furDark: '#c99486', muzzle: '#f2d4c8', inner: '#e48f92', paw: '#ebc6b8', legs: '#c99486' }, hairless: true, ears: 'furDark', eyes: 'yellow' },
   siamese: { colors: { fur: '#f3e6cf', furDark: '#5a4034', mask: 'rgba(150, 110, 90, 0.75)', muzzle: '#f3e6cf', inner: '#c98f86', paw: '#5a4034', legs: '#3a2a22' }, mask: true, tail: 'furDark', ears: 'furDark', eyes: 'blue' },
 };
 
@@ -68,12 +71,13 @@ function variant(look = {}) {
   };
   const coat = pick(COATS, look.coat, 'coat') ?? COATS.tabby;
   const face = pick(FACES, look.face, 'face') ?? FACES.normal;
-  const fur = look.fur ?? 'short';
-  if (!['short', 'long', 'curly'].includes(fur)) throw new Error(`cat look: unknown fur "${fur}" (known: short, long, curly)`);
-  const ears = look.ears ?? 'up';
+  const fur = look.fur ?? (coat.hairless ? 'none' : 'short');
+  if (!['short', 'long', 'curly', 'none'].includes(fur)) throw new Error(`cat look: unknown fur "${fur}" (known: short, long, curly, none)`);
+  const ears = look.ears ?? (fur === 'none' ? 'big' : 'up');
   if (!['up', 'fold', 'big'].includes(ears)) throw new Error(`cat look: unknown ears "${ears}" (known: up, fold, big)`);
   const tailShape = pick(TAILS, look.tail ?? (fur === 'long' ? 'fluffy' : 'long'), 'tail');
   const tail = tailShape.ball ? { ...tailShape } : { ...tailShape, color: coat.tail };
+  if (fur === 'none' && !tail.ball) tail.radius = 0.012; // a hairless cat's thin "rat tail"
   if (tail.ball) tail.color = coat.tail;
 
   return {
@@ -109,6 +113,33 @@ function variant(look = {}) {
         c.beginPath(); c.ellipse(fx + 110, fy - 110, 80, 60, -0.3, 0, TAU); c.fill();
         c.beginPath(); c.ellipse(FACE_W * 0.88, 260, 80, 70, 0, 0, TAU); c.fill();
       }
+      if (coat.rosettes) { // bengal: rosettes (a dark broken ring round a warmer centre) over the head, an M on the forehead
+        let seed = 5;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 46; i++) {
+          const x = rnd() * FACE_W, y = 20 + rnd() * 300, r = 13 + rnd() * 10;
+          if (Math.abs(x - fx) < 150 && y > fy - 120) continue; // keep the face clear
+          c.fillStyle = col.spot;
+          c.beginPath(); c.ellipse(x, y, r, r * 0.8, rnd(), 0, TAU); c.fill();
+          c.strokeStyle = col.furDark;
+          c.lineWidth = 6;
+          c.beginPath(); c.ellipse(x, y, r, r * 0.8, 0, 0.3, TAU - 0.6); c.stroke();
+        }
+        c.strokeStyle = col.furDark;
+        c.lineWidth = 9;
+        c.lineCap = 'round';
+        c.beginPath(); c.moveTo(fx - 40, fy - 95); c.lineTo(fx - 22, fy - 140); c.lineTo(fx, fy - 105); c.lineTo(fx + 22, fy - 140); c.lineTo(fx + 40, fy - 95); c.stroke();
+        for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(fx + sx * 100, fy - 20); c.quadraticCurveTo(fx + sx * 140, fy + 5, fx + sx * 175, fy - 5); c.stroke(); }
+      }
+      if (fur === 'none') { // hairless: wrinkles on the forehead and the cheeks
+        c.strokeStyle = col.furDark;
+        c.lineWidth = 5;
+        c.lineCap = 'round';
+        for (const [dy, w] of [[-150, 70], [-128, 90], [-106, 60]]) {
+          c.beginPath(); c.moveTo(fx - w, fy + dy + 8); c.quadraticCurveTo(fx, fy + dy - 8, fx + w, fy + dy + 8); c.stroke();
+        }
+        for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(fx + sx * 120, fy + 40); c.quadraticCurveTo(fx + sx * 140, fy + 75, fx + sx * 125, fy + 110); c.stroke(); }
+      }
       c.fillStyle = col.muzzle;
       c.beginPath();
       c.ellipse(fx, fy + (face.flat ? 62 : 70), face.flat ? 135 : 120, face.flat ? 70 : 62, 0, 0, TAU);
@@ -135,7 +166,9 @@ function variant(look = {}) {
       c.lineWidth = 3; // whiskers (light on a dark coat)
       if (col.fur === COATS.black.colors.fur || coat.blaze) c.strokeStyle = '#e8e8ee';
       for (const s of [-1, 1]) for (const kk of [-1, 0, 1]) {
-        c.beginPath(); c.moveTo(s * 105, 62 + kk * 14); c.lineTo(s * 175, 58 + kk * 24); c.stroke();
+        const len = fur === 'none' ? 0.35 : 1; // a hairless cat: short, sparse whiskers
+        if (fur === 'none' && kk) continue;
+        c.beginPath(); c.moveTo(s * 105, 62 + kk * 14); c.lineTo(s * (105 + 70 * len), 58 + kk * 24); c.stroke();
       }
     },
 
@@ -165,9 +198,9 @@ function variant(look = {}) {
         }
       }
       if (fur === 'long') { // a ruff round the sides and back of the neck, tufts on the cheeks
-        for (let i = 0; i < 9; i++) {
-          const a = Math.PI * (0.42 + (1.16 * i) / 8); // from one cheek round the back to the other
-          puff(head, part, toon, col.fur, 0.06, Math.sin(a) * R * 0.78, -R * 0.62, Math.cos(a) * R * 0.78);
+        for (let i = 0; i < 12; i++) { // all round the neck, lower under the chin (a bib) so the mouth shows
+          const a = (i / 12) * TAU, front = Math.max(0, Math.cos(a));
+          puff(head, part, toon, i % 2 ? col.fur : col.muzzle, 0.068, Math.sin(a) * R * 0.86, -R * (0.62 + 0.22 * front), Math.cos(a) * R * (0.86 - 0.12 * front));
         }
         for (const s of [-1, 1]) {
           const t = part(new THREE.ConeGeometry(0.035, 0.09, 8), toon(col.fur));

@@ -13,5 +13,9 @@
 {"preset":"meo-hoa-si","expr":"shock"},
 {"preset":"meo-khoa-hoc","expr":"shock","pose":"shock"},
 {"preset":"meo-van-phong","expr":"sad"},
-{"preset":"meo-thuong-ngay","expr":"cheeky","pose":"wave"}
+{"preset":"meo-thuong-ngay","expr":"cheeky","pose":"wave"},
+{"preset":"meo-anh-long-ngan","expr":"smug"},
+{"preset":"meo-anh-long-dai","expr":"excited"},
+{"preset":"meo-van-bao","expr":"smug","pose":"hip"},
+{"preset":"meo-ai-cap","expr":"shock"}
 ]}

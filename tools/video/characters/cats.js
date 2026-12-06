@@ -43,4 +43,14 @@ export const CATS = {
     look: { coat: 'tuxedo', eyes: 'green' }, outfit: { id: 'office', color: '#5a6b7d', tie: '#2f6fd1' }, accessories: ['phone'] },
   'meo-thuong-ngay': { name: 'Mèo Cam', species: 'cat', body: 'petite', pitch: 1.05,
     look: { coat: 'tabby', fur: 'long', eyes: 'amber' }, outfit: { id: 'tee' }, accessories: [] },
+
+  // Giống mèo (breeds), bare so their coat shows — dress them with "outfit" in the cast
+  'meo-anh-long-ngan': { name: 'Mèo Anh lông ngắn', species: 'cat', body: 'chubby', pitch: 0.95,
+    look: { coat: 'solid', face: 'round', eyes: 'copper', ears: 'up' }, outfit: { id: 'bare' }, accessories: [] },
+  'meo-anh-long-dai': { name: 'Mèo Anh lông dài', species: 'cat', body: 'chubby', pitch: 0.98,
+    look: { coat: 'solid', fur: 'long', face: 'round', eyes: 'copper' }, outfit: { id: 'bare' }, accessories: [] },
+  'meo-van-bao': { name: 'Mèo Vân Báo', species: 'cat', body: 'slim', pitch: 1,
+    look: { coat: 'bengal', face: 'long', eyes: 'green' }, outfit: { id: 'bare' }, accessories: [] },
+  'meo-ai-cap': { name: 'Mèo Ai Cập không lông', species: 'cat', body: 'slim', pitch: 1.04,
+    look: { coat: 'sphynx', face: 'long', eyes: 'yellow' }, outfit: { id: 'bare' }, accessories: [] },
 };

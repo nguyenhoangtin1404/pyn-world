@@ -128,6 +128,7 @@ cảnh mẫu: `scenes/gia-dinh-meo.json`.
 | `me-meo` | Mẹ Mèo | `slim` | tam thể, mắt xanh lá, mặt dài | áo dài xanh, túi |
 | `anh-meo` | Anh Mèo | `child` | mèo mun cổ trắng (tuxedo) | `student`, ba lô |
 | `em-be` | Bé Mèo | `baby` | xám lông xoăn, mắt hai màu, đuôi cụt | `onesie`, núm vú, nơ |
+| `meo-anh-long-ngan`, `meo-anh-long-dai`, `meo-van-bao` (Bengal), `meo-ai-cap` (Sphynx không lông) | giống mèo, để `bare` cho thấy bộ lông | | | |
 | `meo-bac-si`, `meo-dau-bep`, `meo-canh-sat`, `meo-giao-vien`, `meo-van-dong-vien`, `meo-hoa-si`, `meo-khoa-hoc`, `meo-van-phong`, `meo-thuong-ngay` | nghề nghiệp, thường ngày | | | |
 
 **Thêm nhân vật**: một mục trong `characters/cats.js` (hay file mới cho loài khác, gộp vào `CHARACTERS`), dòng vào
@@ -148,9 +149,10 @@ Thân dựng ở cỡ chuẩn rồi co giãn theo phần (`hips` → `trunk`, ta
 trường tùy chọn (`species/cat.js` `variant()`; không `look` = Mèo Cam y như cũ):
 
 - `coat`: `tabby` (mướp cam), `grey` (mướp xám), `solid` (xám xanh Anh), `black`, `white`, `tuxedo` (đen cổ trắng,
-  sọc trắng sống mũi), `calico` (tam thể), `siamese` (Xiêm: mặt nạ quanh mõm, tai/đuôi/chân sẫm, mắt xanh). `colors`
+  sọc trắng sống mũi), `calico` (tam thể), `bengal` (vân báo: đốm hoa thị trên đầu và thân trần `bare`, chữ M trên trán), `sphynx` (da
+  hồng không lông, mặc định `fur: none` + tai lớn), `siamese` (Xiêm: mặt nạ quanh mõm, tai/đuôi/chân sẫm, mắt xanh). `colors`
   của cast vẫn đè được từng màu.
-- `fur`: `short`, `long` (bờm quanh cổ, chỏm lông ở tai, đuôi xù), `curly` (lọn xoăn trên đầu).
+- `fur`: `short`, `long` (bờm quanh cổ, chỏm lông ở tai, đuôi xù), `curly` (lọn xoăn trên đầu), `none` (không lông: nếp nhăn trán, ria ngắn, đuôi mảnh).
 - `ears`: `up`, `fold` (cụp về trước), `big`.
 - `eyes`: `blue`, `green`, `yellow`, `amber`, `copper`, `odd` (xanh + vàng), `"#hex"` hay `[trái màn hình, phải]`.
   Màu mắt là tròng quanh con ngươi (`face.iris`, `toon/face.js`) — chỉ thấy ở biểu cảm mắt mở (`shock`, `excited`,
