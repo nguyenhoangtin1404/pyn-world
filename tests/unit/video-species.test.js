@@ -6,7 +6,8 @@ const voices = readFileSync(new URL('../../tools/video/audio/voices.py', import.
 
 describe('video species', () => {
   it('gives every species what toon/rig.js and the voice need', () => {
-    for (const [id, s] of Object.entries(SPECIES)) {
+    for (const [id, sp] of Object.entries(SPECIES)) {
+      const s = sp.variant ? sp.variant({}) : sp; // a cat: its default look
       expect(s.id, id).toBe(id);
       for (const k of ['fur', 'furDark', 'muzzle', 'inner', 'paw', 'legs']) expect(s.colors[k], `${id}.colors.${k}`).toMatch(/^#[0-9a-f]{6}$/i);
       expect(s.head.radius, id).toBeGreaterThan(0.15);

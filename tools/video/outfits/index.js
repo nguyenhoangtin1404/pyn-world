@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { canvas2d, canvasTexture, extrude } from '../toon/kit.js';
+import { WEAR } from './wear.js';
 
 const TAU = Math.PI * 2;
 
@@ -123,4 +124,5 @@ function bare({ part, toon, col, o }) {
   return { body, sleeve: null };
 }
 
-export const OUTFITS = { shirt, 'ao-dai': aoDai, dungarees, bare };
+// wear.js: tee, office, student, doctor, chef, police, teacher, athlete, artist, scientist, cardigan, onesie.
+export const OUTFITS = { shirt, 'ao-dai': aoDai, dungarees, bare, ...WEAR };

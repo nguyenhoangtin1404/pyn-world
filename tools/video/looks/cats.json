@@ -1,0 +1,17 @@
+{"cols":5,"cell":[260,400],"cells":[
+{"preset":"ong-meo","expr":"happy"},
+{"preset":"ba-meo","expr":"happy"},
+{"preset":"bo-meo","expr":"excited","pose":"phone"},
+{"preset":"me-meo","expr":"love"},
+{"preset":"anh-meo","expr":"cheeky","pose":"wave"},
+{"preset":"em-be","expr":"shock"},
+{"preset":"meo-bac-si","expr":"smug","pose":"hip"},
+{"preset":"meo-dau-bep","expr":"laugh"},
+{"preset":"meo-canh-sat","expr":"angry","pose":"hip"},
+{"preset":"meo-giao-vien","expr":"happy"},
+{"preset":"meo-van-dong-vien","expr":"excited","pose":"cheer"},
+{"preset":"meo-hoa-si","expr":"shock"},
+{"preset":"meo-khoa-hoc","expr":"shock","pose":"shock"},
+{"preset":"meo-van-phong","expr":"sad"},
+{"preset":"meo-thuong-ngay","expr":"cheeky","pose":"wave"}
+]}

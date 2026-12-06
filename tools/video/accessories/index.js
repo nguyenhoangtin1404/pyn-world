@@ -1,14 +1,15 @@
 // Accessories a character can wear or hold: id → ({ part, toon, R, col, o }) => { object, slot, rest }.
 // R = the head radius (sizes follow it, so one hat fits every species); `o` = the script's entry
 // ({ "id": "phone", "color": "#…" } — a bare "phone" gives {}).
-// slot: 'head' (default), 'body', 'handL' / 'handR' (at the paw, PAW_Y under the shoulder; L = the
+// slot: 'head' (default), 'body', 'handL' / 'handR' (positions from the paw; L = the
 // character's left = the right of the screen). `rest` = { position, rotation, keep? } is where it sits;
 // a scene can animate it away and put it back (the nón lá blown off in scenes/meo-non-la.js). For a hand,
 // `keep` holds the rotation relative to the body whatever the arm does (a bag hangs straight down);
 // `aim: 'head'` turns its +z side to the owner's face (a phone screen).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { PAW_Y, canvas2d, canvasTexture, toonRamp } from '../toon/kit.js';
+import { canvas2d, canvasTexture, toonRamp } from '../toon/kit.js';
+import { GEAR } from './gear.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const E = (x, y, z) => new THREE.Euler(x, y, z);
@@ -67,7 +68,7 @@ function handbag({ part, toon, o }) {
   const clasp = part(new THREE.SphereGeometry(0.01, 10, 8), toon('#f2c94c'), { outline: false });
   clasp.position.set(0, -0.07, 0.027);
   g.add(handle, bag, clasp);
-  return { object: g, slot: 'handL', rest: { position: V(0, PAW_Y + 0.03, 0), rotation: E(0, 0, 0), keep: E(0, 0, 0) } };
+  return { object: g, slot: 'handL', rest: { position: V(0, 0.03, 0), rotation: E(0, 0, 0), keep: E(0, 0, 0) } };
 }
 
 // Điện thoại (phone) in a paw, its screen turned to its owner's face whatever the pose (`aim: 'head'`):
@@ -91,7 +92,8 @@ function phone({ part, toon, o }) {
   lens.rotation.x = Math.PI / 2;
   lens.position.set(0.015, 0.035, -0.007);
   g.add(body, screen, lens);
-  return { object: g, slot: 'handR', rest: { position: V(0, PAW_Y - 0.01, 0.03), rotation: E(0, 0, 0), aim: 'head' } };
+  return { object: g, slot: 'handR', rest: { position: V(0, -0.01, 0.03), rotation: E(0, 0, 0), aim: 'head' } };
 }
 
-export const ACCESSORIES = { 'non-la': nonLa, helmet, backpack, handbag, phone };
+// gear.js: glasses, goggles, chef-hat, police-cap, beret, headband, bow, pacifier, book, brush, flask, cane.
+export const ACCESSORIES = { 'non-la': nonLa, helmet, backpack, handbag, phone, ...GEAR };

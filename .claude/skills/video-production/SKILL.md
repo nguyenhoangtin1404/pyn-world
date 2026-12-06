@@ -43,7 +43,8 @@ nhân vật; `ao-dai` — quần áo, đồ cầm tay; `linh-vat` — trâu và 
   "id": "…", "world": "nghinhphong", "hour": 16.6,   // giờ trong ngày (16–17 h: nắng chiều vàng)
   "end": 15.4, "fps": 30, "size": 1.5,               // size: chiều cao nhân vật × world.scale.props
   "cast": [{ "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "id": "ao-dai", "color": "#d94f6b" },
-             "accessories": ["non-la", "handbag"], "offset": [0, 0], "turn": 0.15 }],
+             "accessories": ["non-la", "handbag"], "offset": [0, 0], "turn": 0.15 },
+           { "id": "ong", "preset": "ong-meo", "offset": [-0.6, 0] }],   // preset: characters/ (skill character-acting)
   "beats": [{ "t0": 0, "t1": 2.4, "who": "meo", "expr": "happy", "pose": "wave", "line": "Meo meo!", "mood": 1.0 }],
   "camera": [[0, -0.22, 3.5, 0.62, 0.7], [15.4, 0.15, 3.1, 0.55, 0.62]],
   "shake": [[12.35, 0.25, 0.02]],                     // [t, dài, biên độ]

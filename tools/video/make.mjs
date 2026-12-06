@@ -6,7 +6,8 @@
 // Needs python3 with numpy + Pillow, ffmpeg. SOFTWARE=1 / CHROMIUM_PATH: see render.mjs.
 import { spawn } from 'node:child_process';
 import { createServer } from 'vite';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolveCast } from './characters/index.js';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,9 +24,11 @@ if (!scene) {
 }
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(HERE, '../..');
-const sceneJson = join(HERE, 'scenes', `${scene}.json`);
-const script = JSON.parse(readFileSync(sceneJson, 'utf8'));
+const script = resolveCast(JSON.parse(readFileSync(join(HERE, 'scenes', `${scene}.json`), 'utf8')));
 const out = opt('out', join(ROOT, '.cache/video', scene));
+mkdirSync(out, { recursive: true });
+const sceneJson = join(out, 'scene.json'); // the cast's presets resolved (voice, pitch, name) for mix.py and post.py
+writeFileSync(sceneJson, JSON.stringify(script, null, 1));
 const workers = Number(opt('workers', 3));
 const only = opt('frames', null);
 const fps = script.fps ?? 30;

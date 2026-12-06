@@ -9,6 +9,7 @@ import { ACCESSORIES } from './accessories/index.js';
 import { animateStickers } from './toon/stickers.js';
 import { buildCharacter } from './toon/rig.js';
 import { SPECIES } from './species/index.js';
+import { resolveCast } from './characters/index.js';
 import { cameraAt, checkScript, entry, mouthOpen, poseAt, shakeAt } from './acting.js';
 
 // Ground height actually drawn at (x, z) (roads and squares sit above the terrain).
@@ -33,7 +34,7 @@ function quiet(W) {
 export async function prepare(sceneId, timeline) {
   const { W, state, rig, camera } = window.__pyn;
   const scene = (await import(`./scenes/${sceneId}.js`)).default;
-  const { script } = scene;
+  const script = resolveCast(scene.script); // "preset": a character from tools/video/characters/
   const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS), outfits: Object.keys(OUTFITS), accessories: Object.keys(ACCESSORIES) });
   if (errors.length) throw new Error(errors.join('\n'));
   state.paused = true;
@@ -82,7 +83,7 @@ export async function prepare(sceneId, timeline) {
         ch.arms.L.rotation.set(...p.L);
         ch.arms.R.rotation.set(...p.R);
         ch.head.rotation.set(...p.H);
-        ch.head.scale.set(1, 1, 1);
+        ch.head.scale.setScalar(ch.body.K); // the build's head size (a scene may squash it after)
         ch.group.position.set(ch.home.x, ch.home.y + p.y * S, ch.home.z);
         ch.group.rotation.set(0, ch.home.ry, p.z);
         ch.group.scale.setScalar(S);

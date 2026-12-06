@@ -44,7 +44,26 @@ const oval = (c, x, y, rx, ry, fill, w = 0) => {
   }
 };
 
-// Eyes: (c, p) with p = palette { ink, fur, eyeX }. Both eyes at x = ±eyeX, y ≈ -10.
+// Eye colour: p.iris = a colour, or [left eye on the picture, right eye] (odd eyes); none = black eyes.
+const irisOf = (p, s) => (Array.isArray(p.iris) ? p.iris[s < 0 ? 0 : 1] : p.iris);
+function pupil(c, p, s, x, y, r) { // a pupil of radius r, in a coloured iris if the character has one
+  const iris = irisOf(p, s);
+  if (iris) {
+    oval(c, x, y, r * 2.1, r * 2.1, iris);
+    oval(c, x, y, r * 0.95, r * 1.25, p.ink);
+    oval(c, x - r * 0.7, y - r * 0.8, r * 0.45, r * 0.45, '#fff');
+  } else oval(c, x, y, r, r, p.ink);
+}
+function bigEye(c, p, s, x, y, rx, ry) { // a big shiny eye: all iris with a slit of pupil, or all black
+  const iris = irisOf(p, s);
+  if (!iris) return oval(c, x, y, rx, ry, p.ink);
+  oval(c, x, y, rx, ry, iris);
+  c.lineWidth = 6;
+  c.stroke();
+  oval(c, x, y + 2, rx * 0.42, ry * 0.75, p.ink);
+}
+
+// Eyes: (c, p) with p = palette { ink, fur, eyeX, iris? }. Both eyes at x = ±eyeX, y ≈ -10.
 export const EYES = {
   arc(c, p) { // ^ ^ closed happy
     c.lineWidth = 10;
@@ -59,21 +78,21 @@ export const EYES = {
     c.lineWidth = 10;
     c.beginPath(); c.arc(-p.eyeX, -8, 30, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
     oval(c, p.eyeX, -8, 42, 34, '#fff', 7);
-    oval(c, p.eyeX + 6, -2, 14, 14, p.ink);
+    pupil(c, p, 1, p.eyeX + 6, -2, 14);
     c.beginPath(); c.ellipse(p.eyeX, -30, 48, 24, 0, Math.PI, 0); c.fillStyle = p.fur; c.fill();
     line(c, 9, [[p.eyeX - 44, -26], [p.eyeX + 46, -26]]);
   },
   wide(c, p) { // shocked: big whites, tiny pupils, brows up
     for (const s of [-1, 1]) {
       oval(c, s * p.eyeX, -12, 46, 52, '#fff', 7);
-      oval(c, s * p.eyeX, -10, 9, 9, p.ink);
+      pupil(c, p, s, s * p.eyeX, -10, 9);
       line(c, 8, [[s * (p.eyeX - 39), -78], [s * (p.eyeX + 41), -90]]);
     }
   },
   glare(c, p) { // angry
     for (const s of [-1, 1]) {
       oval(c, s * p.eyeX, -6, 40, 32, '#fff', 7);
-      oval(c, s * (p.eyeX - 4), -2, 13, 13, p.ink);
+      pupil(c, p, s, s * (p.eyeX - 4), -2, 13);
       line(c, 12, [[s * (p.eyeX - 44), -34], [s * (p.eyeX + 44), -66]]);
     }
   },
@@ -101,7 +120,7 @@ export const EYES = {
   },
   sparkle(c, p) { // excited: big shiny eyes with star highlights
     for (const s of [-1, 1]) {
-      oval(c, s * p.eyeX, -10, 38, 46, p.ink);
+      bigEye(c, p, s, s * p.eyeX, -10, 38, 46);
       oval(c, s * p.eyeX - 12, -28, 13, 13, '#fff');
       star(c, s * p.eyeX + 12, 6, 14, '#fff');
     }
@@ -112,14 +131,14 @@ export const EYES = {
   down(c, p) { // shy: looking down and aside, worried brows
     for (const s of [-1, 1]) {
       oval(c, s * p.eyeX, -6, 36, 38, '#fff', 7);
-      oval(c, s * p.eyeX + 10, 12, 15, 15, p.ink);
+      pupil(c, p, s, s * p.eyeX + 10, 12, 15);
       line(c, 7, [[s * (p.eyeX - 34), -76], [s * (p.eyeX + 30), -62]]); // inner ends up: worried
     }
   },
   sleepy(c, p) { // heavy lids: half-closed, drooping
     for (const s of [-1, 1]) {
       oval(c, s * p.eyeX, 0, 36, 24, '#fff', 7);
-      oval(c, s * p.eyeX, 8, 12, 10, p.ink);
+      pupil(c, p, s, s * p.eyeX, 8, 11);
       c.beginPath(); c.ellipse(s * p.eyeX, -6, 42, 22, 0, Math.PI, 0); c.fillStyle = p.fur; c.fill();
       line(c, 9, [[s * (p.eyeX - 40), -4], [s * (p.eyeX + 40), 0]]);
     }
@@ -127,7 +146,7 @@ export const EYES = {
   flat(c, p) { // blank stare: small eyes under heavy, perfectly flat lids
     for (const s of [-1, 1]) {
       oval(c, s * p.eyeX, -4, 30, 20, '#fff', 6);
-      oval(c, s * p.eyeX, 0, 9, 9, p.ink);
+      pupil(c, p, s, s * p.eyeX, 0, 9);
       c.fillStyle = p.fur;
       c.fillRect(s * p.eyeX - 38, -34, 76, 28);
       line(c, 9, [[s * p.eyeX - 36, -6], [s * p.eyeX + 36, -6]]);
@@ -135,7 +154,7 @@ export const EYES = {
   },
   sad(c, p) { // big wet eyes, brows up in the middle
     for (const s of [-1, 1]) {
-      oval(c, s * p.eyeX, -8, 34, 42, p.ink);
+      bigEye(c, p, s, s * p.eyeX, -8, 34, 42);
       oval(c, s * p.eyeX - 10, -24, 11, 11, '#fff');
       oval(c, s * p.eyeX + 10, 8, 6, 6, '#fff');
       c.fillStyle = 'rgba(110,190,255,.85)';
@@ -200,6 +219,13 @@ export const MOUTHS = {
     if (open) return c.strokeRect(-12, 66, 24, 16);
     line(c, 6, [[-26, 74], [26, 74]]);
   },
+  tongue(c, p, open) { // cheeky: a grin with the tongue out at the side
+    c.lineWidth = 6;
+    c.beginPath(); c.moveTo(-30, 64); c.quadraticCurveTo(0, open ? 100 : 84, 30, 64); c.stroke();
+    c.fillStyle = '#ff7f95';
+    c.beginPath(); c.ellipse(12, open ? 92 : 84, 13, 17, -0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+    line(c, 3, [[12, open ? 82 : 74], [14, open ? 98 : 90]]);
+  },
   frown(c, p, open) {
     if (open) return oval(c, 0, 90, 20, 16, '#8e2236', 6);
     c.lineWidth = 6;
@@ -221,7 +247,8 @@ export const EXPRESSIONS = {
   shy: { eyes: 'down', mouth: 'tiny', blush: 'strong' },
   sleepy: { eyes: 'sleepy', mouth: 'yawn' },
   sad: { eyes: 'sad', mouth: 'frown' },
-  blank: { eyes: 'flat', mouth: 'flat' }, // mặt ngơ: deadpan, nothing moves
+  blank: { eyes: 'flat', mouth: 'flat' },
+  cheeky: { eyes: 'wink', mouth: 'tongue', blush: true }, // tinh nghịch // mặt ngơ: deadpan, nothing moves
 };
 export function registerExpression(name, spec) {
   if (!EYES[spec.eyes] || !MOUTHS[spec.mouth]) throw new Error(`expression ${name}: unknown eyes/mouth ${spec.eyes}/${spec.mouth}`);
@@ -245,7 +272,7 @@ function vein(c) { // 💢-like mark, top right of the forehead
 // the whole texture (absolute pixels, FACE_CENTER is the face); `species.paintDetails(c, colors)` adds
 // nose, whiskers… around (0, 0) on top of eyes and mouth.
 export function faceAtlas(species, colors) {
-  const p = { ink: '#18181c', fur: colors[species.face?.lid] ?? colors.fur, eyeX: species.face?.eyeX ?? 64 }; // fur: the eyelids' colour
+  const p = { ink: '#18181c', fur: colors[species.face?.lid] ?? colors.fur, eyeX: species.face?.eyeX ?? 64, iris: species.face?.iris }; // fur: the eyelids' colour
   const base = canvas2d(FACE_W, FACE_H);
   species.paintBase(base.c, colors);
   const textures = {};

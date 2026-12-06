@@ -9,7 +9,7 @@ if (!specPath || !out) {
   console.error('usage: node tools/video/lookbook.mjs <spec.json> <out.png>');
   process.exit(1);
 }
-const spec = readFileSync(specPath, 'utf8');
+const spec = JSON.stringify(JSON.parse(readFileSync(specPath, 'utf8'))); // compact: it goes in the URL
 let base = process.env.BASE, server = null;
 if (!base) {
   server = await createServer({ server: { port: 5298, strictPort: false, hmr: false, watch: null }, logLevel: 'error' });
