@@ -20,7 +20,7 @@ export default {
     c.beginPath(); c.moveTo(fx - 24, 0); c.lineTo(fx + 24, 0); c.lineTo(fx + 30, fy + 20); c.lineTo(fx - 30, fy + 20); c.fill();
     c.fillStyle = col.muzzle; // white stripes above the eyes and on the cheeks, white muzzle
     for (const s of [-1, 1]) {
-      c.beginPath(); c.ellipse(fx + s * 70, fy - 80, 46, 12, s * -0.25, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(fx + s * 78, fy - 112, 40, 11, s * 0.3, 0, Math.PI * 2); c.fill(); // tilted up outwards: reads as raised brows, not a frown
       c.beginPath(); c.ellipse(fx + s * 120, fy + 40, 34, 70, s * 0.35, 0, Math.PI * 2); c.fill();
     }
     c.beginPath(); c.ellipse(fx, fy + 80, 105, 58, 0, 0, Math.PI * 2); c.fill();
