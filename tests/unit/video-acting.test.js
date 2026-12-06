@@ -4,6 +4,7 @@ import meoNonLa from '../../tools/video/scenes/meo-non-la.json';
 import choMeo from '../../tools/video/scenes/cho-meo.json';
 import aoDai from '../../tools/video/scenes/ao-dai.json';
 import linhVat from '../../tools/video/scenes/linh-vat.json';
+import vetTho from '../../tools/video/scenes/vet-tho.json';
 
 const EXPRESSIONS = ['happy', 'love', 'smug', 'shock', 'angry', 'cry', 'dizzy', 'excited', 'laugh', 'shy', 'sleepy', 'sad'];
 const NAMES = { expressions: EXPRESSIONS, outfits: ['shirt', 'ao-dai', 'dungarees', 'bare'], accessories: ['non-la', 'helmet', 'backpack', 'handbag', 'phone'] };
@@ -62,7 +63,7 @@ describe('video acting', () => {
   });
 
   it('accepts the scenes in tools/video/scenes', () => {
-    for (const s of [meoNonLa, choMeo, aoDai, linhVat]) expect(checkScript(s, NAMES)).toEqual([]);
+    for (const s of [meoNonLa, choMeo, aoDai, linhVat, vetTho]) expect(checkScript(s, NAMES)).toEqual([]);
   });
 
   it('says what is wrong with a script', () => {

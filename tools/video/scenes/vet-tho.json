@@ -1,0 +1,28 @@
+{
+  "id": "vet-tho",
+  "title": "Vẹt Xanh và Thỏ Hồng",
+  "world": "nghinhphong",
+  "hour": 16.6,
+  "end": 8.4,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "vet", "name": "Vẹt Xanh", "species": "parrot", "outfit": { "id": "bare" }, "accessories": ["backpack"], "offset": [-0.42, 0], "turn": 0.45 },
+    { "id": "tho", "name": "Thỏ Hồng", "species": "rabbit", "outfit": { "id": "dungarees", "color": "#e98bb0" }, "accessories": ["handbag"], "offset": [0.42, 0], "turn": -0.45 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.2, "who": "vet", "expr": "happy", "pose": "wave", "line": "Chíp chíp! Chào Thỏ!" },
+    { "t0": 0.0, "t1": 2.2, "who": "tho", "expr": "shy", "pose": "shy", "line": "" },
+    { "t0": 2.2, "t1": 4.6, "who": "tho", "expr": "excited", "pose": "clasp", "line": "Vẹt ơi, đi ngắm biển hông?" },
+    { "t0": 2.2, "t1": 4.6, "who": "vet", "expr": "love", "pose": "stand", "line": "" },
+    { "t0": 4.6, "t1": 6.6, "who": "vet", "expr": "laugh", "pose": "cheer", "line": "Đi luôn! Chíp chíp!" },
+    { "t0": 4.6, "t1": 6.6, "who": "tho", "expr": "happy", "pose": "cheer", "line": "" },
+    { "t0": 6.6, "t1": 8.4, "who": "tho", "expr": "happy", "pose": "wave", "line": "Hẹn gặp lại nha!" },
+    { "t0": 6.6, "t1": 8.4, "who": "vet", "expr": "excited", "pose": "wave", "line": "" }
+  ],
+  "camera": [[0, 0.1, 3.1, 0.6, 0.62], [8.4, -0.08, 2.9, 0.6, 0.62]],
+  "audio": {
+    "music": [{ "chord": "C", "t0": 0, "t1": 2.2 }, { "chord": "F", "t0": 2.2, "t1": 4.6 }, { "chord": "G", "t0": 4.6, "t1": 6.6 }, { "chord": "C", "t0": 6.6, "t1": 8.4 }],
+    "sfx": [{ "t": 0.05, "name": "tweets" }, { "t": 2.25, "name": "sparkle" }, { "t": 4.65, "name": "cheer" }]
+  }
+}
