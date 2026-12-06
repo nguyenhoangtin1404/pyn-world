@@ -108,4 +108,19 @@ function dungarees({ part, toon, o }) {
   return { body, sleeve: tee, pants: { color: o.color ?? '#4f7fc4', radius: 0.036, height: 0.1 } };
 }
 
-export const OUTFITS = { shirt, 'ao-dai': aoDai, dungarees };
+// No clothes: the body in the species' fur with a lighter belly (birds, or a mascot look). { belly: false }
+function bare({ part, toon, col, o }) {
+  const body = new THREE.Group();
+  const torso = part(new THREE.CylinderGeometry(0.105, 0.125, 0.27, 24), toon(col.fur));
+  torso.position.y = 0.33;
+  body.add(torso);
+  if (o.belly !== false) {
+    const belly = part(new THREE.SphereGeometry(0.1, 20, 14), toon(col.belly ?? col.muzzle), { outline: false });
+    belly.scale.set(0.85, 1.1, 0.35);
+    belly.position.set(0, 0.31, 0.088);
+    body.add(belly);
+  }
+  return { body, sleeve: null };
+}
+
+export const OUTFITS = { shirt, 'ao-dai': aoDai, dungarees, bare };

@@ -247,7 +247,10 @@ export function faceAtlas(species, colors) {
       if (e.blush === 'strong') for (const s of [-1, 1]) for (const k of [-1, 0, 1]) line(c, 4, [[s * 100 + k * 14 - 6, 50], [s * 100 + k * 14 + 6, 30]]); // ///
       EYES[e.eyes](c, p);
       c.strokeStyle = p.ink;
+      c.save();
+      c.translate(0, species.face?.mouthY ?? 0); // a beak pushes the mouth down
       MOUTHS[e.mouth](c, p, open);
+      c.restore();
       if (e.vein) vein(c);
       c.strokeStyle = p.ink;
       species.paintDetails?.(c, colors);

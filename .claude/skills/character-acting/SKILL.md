@@ -1,6 +1,6 @@
 ---
 name: character-acting
-description: Direct and dress the toon animal characters of tools/video — expressions (faces), poses and actions, outfits (áo dài, dungarees…), accessories (nón lá, backpack, handbag, phone…), babble voices that follow Vietnamese tones (Animal Crossing–like), lip sync, 3D stickers, and adding a new animal species; preview them in seconds with the lookbook. Use when asked to change what a character feels, does, says or wears, add an expression/pose/voice/outfit/accessory/animal (biểu cảm, hành động, giọng nói, quần áo, phụ kiện, thêm con vật) in this repository.
+description: Direct and dress the toon animal characters of tools/video — expressions (faces), poses and actions, outfits (áo dài, dungarees…), accessories (nón lá, backpack, handbag, phone…), babble voices that follow Vietnamese tones (Animal Crossing–like), lip sync, 3D stickers, and the animal species (cat, dog, buffalo, saola, rabbit, hamster, parrot) or adding a new one; preview them in seconds with the lookbook. Use when asked to change what a character feels, does, says or wears, add an expression/pose/voice/outfit/accessory/animal (biểu cảm, hành động, giọng nói, quần áo, phụ kiện, thêm con vật) in this repository.
 ---
 
 # Diễn xuất nhân vật (`tools/video/`)
@@ -78,18 +78,51 @@ trong `scenes/<id>.js`, cộng thêm vào vị trí nghỉ của phụ kiện (`
 Miệng mở trong 80 % mỗi âm tiết (cả âm dài như "meo") — `mouthOpen()`, từ `timeline.json` do `mix.py` ghi.
 Chữ trong khung thoại hiện theo từng âm tiết. Câu quá dài cho beat → `mix.py` báo lỗi: tách câu hoặc kéo dài beat.
 
-**Thêm giọng**: một mục trong `VOICES` (`f0` cao độ gốc Hz — mèo 560, chó 380; `fs` nhân formant; `special`
-từ → hàm tạo âm). Nhân vật dùng giọng = `cast[].voice` hoặc tên loài.
+**Thêm giọng**: một mục trong `VOICES` (`f0` cao độ gốc Hz, `fs` nhân formant, `special` từ → hàm tạo âm). Nhân vật
+dùng giọng = `cast[].voice` hoặc tên loài. Từ đặc biệt: khóa ngắn (< 3 chữ, như `o`) phải là cả từ; khóa dài khớp
+đầu từ ("meo" trong "meooo"); khóa có dấu (`chít`) khớp đúng chữ viết.
+
+| Giọng | f0 | Từ đặc biệt |
+|---|---|---|
+| `cat` | 560 | "meo" → tiếng meo |
+| `dog` | 380 | "gâu" → sủa |
+| `trau` | 230 (formant thấp) | "ò" / "ọ" → rống ò… dài |
+| `saola` | 470 | — |
+| `rabbit` | 640 | — |
+| `hamster` | 760 | "chít" → kêu chít |
+| `parrot` | 820 | "chíp", "chiếp" → hai tiếng hót |
+
+Không nghe thử được trong container: **người dùng phải nghe** bản mix mới (`audio.wav`) trước khi coi là xong.
+
+## Các loài có sẵn
+
+| `species` | Là gì | Nét riêng | Hợp với |
+|---|---|---|---|
+| `cat` | mèo | tai nhọn, vằn, ria | mọi bộ |
+| `dog` | chó | tai cụp, mảng lông mắt, mũi to | mọi bộ |
+| `trau` | trâu — linh vật nông thôn Việt Nam | sừng cong lưỡi liềm, mõm to có lỗ mũi, đuôi mảnh | `shirt` đỏ, nón lá |
+| `saola` | sao la — loài quý hiếm chỉ có ở Trường Sơn | lông nâu hạt dẻ, sọc trắng trên mặt, 2 sừng dài thẳng | áo dài |
+| `rabbit` | thỏ | tai dài hồng, răng cửa, đuôi bông | yếm hồng |
+| `hamster` | chuột hamster | tròn, má trắng, tai tròn, chân hồng, không đuôi | mọi bộ |
+| `parrot` | vẹt yến phụng | mặt vàng, chấm má xanh, mỏ 3D, sọc sau đầu, đuôi dài | `bare` (tay là cánh) |
+
+Nhân vật là của mình: đừng vẽ lại linh vật có bản quyền (Trâu Vàng SEA Games 22, Sao La SEA Games 31…) — chỉ lấy con vật.
 
 ## Thêm một con vật
 
+0. Xem `looks/species.json` (mọi loài, thẳng, nghiêng, sau lưng) để so: con mới phải cùng cỡ, cùng kiểu.
 1. Chép `species/cat.js` → `species/<loài>.js`: `colors` (fur, furDark, muzzle, inner, paw, legs), `head`
    (`radius`, `scale`), `face.eyeX`, `tail` (điểm của đường cong + bán kính, hoặc `null`), `paintBase(c, col)`
    (lông + mõm trên cả texture; tâm mặt `FACE_CENTER`), `paintDetails(c, col)` (mũi, ria… quanh (0,0)),
-   `ears({ head, part, toon, col, R })`. `species/dog.js` là ví dụ thứ hai (tai cụp, mảng lông, mũi to).
-2. Thêm vào `species/index.js`; giọng vào `VOICES` (`audio/voices.py`).
-3. Thử: một cảnh nhỏ như `scenes/cho-meo.json`, `node tools/video/make.mjs <cảnh> --frames …`, mở ảnh xem
-   từ chính diện và nghiêng (mặt là texture trên cầu: nhìn nghiêng sẽ cong theo đầu — đúng như mong muốn).
+   `ears({ head, part, toon, col, R, taperedTube })` — mọi thứ gắn trên đầu: tai, sừng (`taperedTube(điểm, r gốc,
+   r ngọn)`: ống cong thon dần, xem `trau.js`, `saola.js`), mỏ (`parrot.js`). Màu riêng (sừng, mỏ) thêm vào
+   `colors`. `tail`: `{ points, radius: r | [r gốc, r ngọn], color? }` hoặc đuôi bông `{ ball: r, at: [x, y, z] }`
+   (`rabbit.js`), `null` = không đuôi. `face.mouthY`: dời miệng xuống (dưới cái mỏ). Không mặc đồ: outfit `bare`
+   (thân màu lông, bụng màu `colors.belly` hoặc `muzzle`).
+2. Thêm vào `species/index.js`, vào `looks/species.json`; giọng vào `VOICES` (`audio/voices.py`).
+   `tests/unit/video-species.test.js` soát đủ màu, đầu, giọng.
+3. Thử: lookbook (thẳng, nghiêng `turn` 1, sau lưng `turn` 2,4), rồi một cảnh nhỏ (`scenes/linh-vat.json`) với
+   `make.mjs --frames …`. Mặt là texture trên cầu: nhìn nghiêng sẽ cong theo đầu — đúng như mong muốn.
 
 ## Quần áo
 
@@ -101,6 +134,7 @@ từ → hàm tạo âm). Nhân vật dùng giọng = `cast[].voice` hoặc tên
 | `shirt` | áo ngắn, 2 cúc | `color` (hay `shirt`), `buttons: false` |
 | `ao-dai` | áo dài: thân ôm, tay dài, hai tà trước/sau xẻ hông tới mắt cá, quần trắng | `color`, `accent` (màu hoa; `false` = trơn), `pants` |
 | `dungarees` | yếm jean + áo thun, quần đùi, 2 dây, 2 cúc vàng | `color` (jean), `shirt` |
+| `bare` | không mặc gì: thân màu lông, bụng sáng | `belly: false` |
 
 **Thêm bộ mới**: một hàm trong `outfits/index.js` `({ part, toon, col, o }) => { body, sleeve, pants? }` + tên trong
 `OUTFITS`. Kích thước thân (giống nhau mọi loài) ghi ở đầu file: thân y 0,195…0,465, vai (±0,115; 0,43), chân x ±0,06.

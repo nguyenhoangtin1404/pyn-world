@@ -3,9 +3,10 @@ import { POSES, beatIndex, cameraAt, checkScript, mouthOpen, poseAt, shakeAt } f
 import meoNonLa from '../../tools/video/scenes/meo-non-la.json';
 import choMeo from '../../tools/video/scenes/cho-meo.json';
 import aoDai from '../../tools/video/scenes/ao-dai.json';
+import linhVat from '../../tools/video/scenes/linh-vat.json';
 
 const EXPRESSIONS = ['happy', 'love', 'smug', 'shock', 'angry', 'cry', 'dizzy', 'excited', 'laugh', 'shy', 'sleepy', 'sad'];
-const NAMES = { expressions: EXPRESSIONS, outfits: ['shirt', 'ao-dai', 'dungarees'], accessories: ['non-la', 'helmet', 'backpack', 'handbag', 'phone'] };
+const NAMES = { expressions: EXPRESSIONS, outfits: ['shirt', 'ao-dai', 'dungarees', 'bare'], accessories: ['non-la', 'helmet', 'backpack', 'handbag', 'phone'] };
 const beats = [
   { t0: 0, t1: 2, who: 'a', expr: 'happy', pose: 'wave', line: 'Meo meo!' },
   { t0: 0, t1: 3, who: 'b', expr: 'smug', pose: 'hip', line: '' },
@@ -61,7 +62,7 @@ describe('video acting', () => {
   });
 
   it('accepts the scenes in tools/video/scenes', () => {
-    for (const s of [meoNonLa, choMeo, aoDai]) expect(checkScript(s, NAMES)).toEqual([]);
+    for (const s of [meoNonLa, choMeo, aoDai, linhVat]) expect(checkScript(s, NAMES)).toEqual([]);
   });
 
   it('says what is wrong with a script', () => {

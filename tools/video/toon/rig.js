@@ -3,7 +3,7 @@
 // (tools/video/outfits), accessories (tools/video/accessories), stickers and a blob shadow.
 // Height ≈ 1 unit before scaling: scale the group to place it in a world.
 import * as THREE from 'three';
-import { PAW_Y, blobShadow, part, toonMaterial } from './kit.js';
+import { PAW_Y, blobShadow, part, taperedTube, toonMaterial } from './kit.js';
 import { faceAtlas } from './face.js';
 import { createStickers } from './stickers.js';
 import { ACCESSORIES } from '../accessories/index.js';
@@ -46,10 +46,19 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
       group.add(p);
     }
   }
+  // tail: { points, radius: r | [r at the root, r at the tip], color?: colour key or hex } — a curved tube;
+  // or { ball: r, at: [x, y, z], color? } — a pompom (rabbit). Colour: col.fur unless given.
   let tail = null;
-  if (species.tail) {
-    const curve = new THREE.CatmullRomCurve3(species.tail.points.map((p) => new THREE.Vector3(...p)));
-    tail = part(new THREE.TubeGeometry(curve, 40, species.tail.radius, 8), toon(col.fur));
+  const t = species.tail;
+  if (t) {
+    const mat = toon(col[t.color] ?? t.color ?? col.fur);
+    if (t.ball) {
+      tail = part(new THREE.SphereGeometry(t.ball, 20, 14), mat);
+      tail.position.set(...t.at);
+    } else {
+      const [r0, r1] = Array.isArray(t.radius) ? t.radius : [t.radius, t.radius];
+      tail = part(taperedTube(t.points, r0, r1, 40, 8), mat);
+    }
     group.add(tail);
   }
   const arm = (s) => {
@@ -73,7 +82,7 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   const skull = part(new THREE.SphereGeometry(R, 48, 32), faceMat);
   skull.scale.set(...species.head.scale);
   head.add(skull);
-  species.ears?.({ head, part, toon, col, R });
+  species.ears?.({ head, part, toon, col, R, taperedTube }); // ears, horns, beak: anything on the head
   group.add(head);
 
   // Accessories go on a slot: head, body, handL / handR (the paw; `rest.keep` = its rotation relative to

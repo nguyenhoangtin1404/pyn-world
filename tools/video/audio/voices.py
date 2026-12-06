@@ -49,10 +49,34 @@ def bark(f_base, fs, rng):
     return 0.2, blip(0.2, f0, fmt, 1.3, noisy=0.03, rng=rng, vibrato=0.04)
 
 
+def moo(f_base, fs, rng):  # buffalo: a long low "ò…"
+    f0 = lambda x: f_base * np.interp(x, [0, 0.25, 0.8, 1], [0.9, 1.08, 0.95, 0.7])
+    fmt = lambda x: (np.interp(x, [0, 0.5, 1], [450, 620, 400]) * fs, np.interp(x, [0, 0.5, 1], [800, 1050, 760]) * fs)
+    return 0.5, blip(0.5, f0, fmt, 0.45, nasal=True, rng=rng, vibrato=0.02)  # low notes are loud: same level as a meow
+
+
+def squeak(f_base, fs, rng):  # hamster: a short "chít!" up high
+    f0 = lambda x: f_base * np.interp(x, [0, 0.5, 1], [1.0, 1.5, 1.3])
+    fmt = lambda x: (np.full_like(x, 600 * fs), np.full_like(x, 3000 * fs))
+    return 0.09, blip(0.09, f0, fmt, 0.9, rng=rng, vibrato=0.0)
+
+
+def chirp(f_base, fs, rng):  # bird: two quick rising whistles
+    one = lambda: blip(0.07, lambda x: f_base * (1 + 0.6 * x), lambda x: (np.full_like(x, 900 * fs), np.full_like(x, 2600 * fs)), 0.9, rng=rng, vibrato=0.0)
+    gap = np.zeros(int(0.03 * SR))
+    sig = np.concatenate([one(), gap, one()])
+    return len(sig) / SR, sig
+
+
 VOICES = {
     # base pitch (Hz), formant scale, special words → sound
     'cat': {'f0': 560, 'fs': 1.0, 'special': {'meo': meow}},
     'dog': {'f0': 380, 'fs': 0.9, 'special': {'gâu': bark}},
+    'trau': {'f0': 230, 'fs': 0.8, 'special': {'o': moo}},  # "ò", "ọ" (alone) is a moo
+    'saola': {'f0': 470, 'fs': 1.05, 'special': {}},
+    'rabbit': {'f0': 640, 'fs': 1.1, 'special': {}},
+    'hamster': {'f0': 760, 'fs': 1.2, 'special': {'chít': squeak}},
+    'parrot': {'f0': 820, 'fs': 1.25, 'special': {'chíp': chirp, 'chiếp': chirp}},
     'default': {'f0': 450, 'fs': 1.0, 'special': {}},
 }
 
@@ -62,8 +86,10 @@ def syllable(word, voice, mood, rng):
     v = VOICES.get(voice, VOICES['default'])
     s = parse(word)
     f_base = v['f0'] * mood * rng.uniform(0.94, 1.08)
+    word_base, plain = s['base'], word.lower().strip('!?.,…')
     for key, make in v['special'].items():
-        if s['base'].startswith(key):
+        # a short key ("o") must be the whole word; a longer one may start it ("meo" in "meooo")
+        if word_base == key or (len(key) >= 3 and word_base.startswith(key)) or plain == key:
             d, sig = make(f_base, v['fs'], rng)
             return d, sig, s['pause']
     d = 0.13 * (0.75 if s['tone'] == 'nang' else 1) * rng.uniform(0.92, 1.1)

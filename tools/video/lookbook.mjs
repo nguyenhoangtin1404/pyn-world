@@ -12,7 +12,7 @@ if (!specPath || !out) {
 const spec = readFileSync(specPath, 'utf8');
 let base = process.env.BASE, server = null;
 if (!base) {
-  server = await createServer({ server: { port: 5298, strictPort: false }, logLevel: 'error' });
+  server = await createServer({ server: { port: 5298, strictPort: false, hmr: false, watch: null }, logLevel: 'error' });
   await server.listen();
   base = server.resolvedUrls.local[0].replace(/\/$/, '');
 }

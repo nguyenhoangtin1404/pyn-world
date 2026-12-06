@@ -1,0 +1,26 @@
+{
+  "id": "linh-vat",
+  "title": "Trâu và Sao La ở tháp Nghinh Phong",
+  "world": "nghinhphong",
+  "hour": 16.6,
+  "end": 6.5,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "trau", "name": "Trâu Vàng", "species": "trau", "outfit": { "id": "shirt", "color": "#c8372d" }, "accessories": ["non-la"], "offset": [-0.45, 0], "turn": 0.45 },
+    { "id": "saola", "name": "Sao La", "species": "saola", "outfit": { "id": "ao-dai", "color": "#2e8b57", "accent": "#bfe6c8" }, "accessories": ["handbag"], "offset": [0.45, 0], "turn": -0.45 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.2, "who": "trau", "expr": "happy", "pose": "wave", "line": "Ò! Chào Sao La!" },
+    { "t0": 0.0, "t1": 2.2, "who": "saola", "expr": "shy", "pose": "shy", "line": "" },
+    { "t0": 2.2, "t1": 4.4, "who": "saola", "expr": "excited", "pose": "clasp", "line": "Tháp đẹp quá trời!" },
+    { "t0": 2.2, "t1": 4.4, "who": "trau", "expr": "smug", "pose": "hip", "line": "" },
+    { "t0": 4.4, "t1": 6.5, "who": "trau", "expr": "laugh", "pose": "cheer", "line": "Đi chụp hình nha!" },
+    { "t0": 4.4, "t1": 6.5, "who": "saola", "expr": "happy", "pose": "cheer", "line": "" }
+  ],
+  "camera": [[0, 0.1, 3.2, 0.6, 0.62], [6.5, -0.05, 3.0, 0.6, 0.62]],
+  "audio": {
+    "music": [{ "chord": "C", "t0": 0, "t1": 2.2 }, { "chord": "Am", "t0": 2.2, "t1": 4.4 }, { "chord": "F", "t0": 4.4, "t1": 5.4 }, { "chord": "G", "t0": 5.4, "t1": 6.5 }],
+    "sfx": [{ "t": 2.25, "name": "sparkle" }, { "t": 4.45, "name": "cheer" }]
+  }
+}

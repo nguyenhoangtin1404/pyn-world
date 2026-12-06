@@ -36,7 +36,7 @@ dựng cả video — và mở ảnh ra xem.
 ## Viết một cảnh mới
 
 Tạo `tools/video/scenes/<id>.json` + `<id>.js` (chép từ `meo-non-la` — một nhân vật, nón bay; `cho-meo` — hai
-nhân vật; `ao-dai` — quần áo, đồ cầm tay).
+nhân vật; `ao-dai` — quần áo, đồ cầm tay; `linh-vat` — trâu và sao la).
 
 ```jsonc
 {
