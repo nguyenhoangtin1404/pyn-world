@@ -271,3 +271,12 @@ và việc còn lại: **`docs/performance.md`**.
 - `docs/vehicles.md` — đường, giao thông, đèn, chắn tàu, máy bay.
 - `docs/performance.md` — số đo hiệu năng theo thời gian, việc còn lại.
 - `docs/i18n.md` — bản tiếng Anh: chọn ngôn ngữ, thêm chữ, thuyết minh, trang SEO `/en/`.
+
+## Video ngắn (`tools/video/`)
+
+Dựng clip dọc (TikTok/Reels) nhân vật thú hoạt hình trong world: kịch bản `tools/video/scenes/<id>.json`,
+`node tools/video/make.mjs <id>` → `.cache/video/<id>/<id>.mp4`. Thân, mặt, sticker, phụ kiện dùng chung cho mọi
+loài (`toon/`, `accessories/`); mỗi loài một file `species/<loài>.js`; giọng bập bẹ theo thanh điệu `audio/`.
+Hai skill: **`video-production`** (quy trình dựng, kịch bản, camera, hậu kỳ) và **`character-acting`** (biểu cảm,
+tư thế, giọng, thêm con vật) trong `.claude/skills/`. Mặt nạ nhân vật dùng camera layer — **đừng ẩn gì trong world**
+(niêm phong). Test: `tests/unit/video-acting.test.js`.
