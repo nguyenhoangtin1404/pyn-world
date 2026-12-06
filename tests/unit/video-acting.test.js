@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POSES, beatIndex, cameraAt, checkScript, mouthOpen, poseAt, shakeAt } from '../../tools/video/acting.js';
+import { POSES, beatIndex, cameraAt, checkScript, entry, mouthOpen, poseAt, shakeAt } from '../../tools/video/acting.js';
 import meoNonLa from '../../tools/video/scenes/meo-non-la.json';
 import choMeo from '../../tools/video/scenes/cho-meo.json';
 import aoDai from '../../tools/video/scenes/ao-dai.json';
@@ -64,6 +64,15 @@ describe('video acting', () => {
 
   it('accepts the scenes in tools/video/scenes', () => {
     for (const s of [meoNonLa, choMeo, aoDai, linhVat, vetTho]) expect(checkScript(s, NAMES)).toEqual([]);
+  });
+
+  it('looks up only the own entries of a table', () => {
+    expect(entry(POSES, 'wave', 'pose')).toBe(POSES.wave);
+    for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'moonwalk']) {
+      expect(() => entry(POSES, name, 'pose')).toThrow(`unknown pose "${name}"`);
+    }
+    const script = { end: 2, cast: [{ id: 'a' }], beats: [{ t0: 0, t1: 1, who: 'a', expr: 'happy', pose: 'constructor' }], camera: [[0, 0, 3, 0.5, 1]] };
+    expect(checkScript(script, NAMES).join('\n')).toContain('unknown pose "constructor"');
   });
 
   it('says what is wrong with a script', () => {

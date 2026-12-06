@@ -34,6 +34,15 @@ export const POSES = {
   cheer: (u) => ({ L: [-0.55, 0, 2.2 + 0.15 * sin(u * PI * 6)], R: [-0.55, 0, -2.2 - 0.15 * sin(u * PI * 6)], H: [-0.1, 0, 0], y: abs(sin(u * PI * 1.7)) * 0.09, z: 0 }),
 };
 
+// The entry `name` of a lookup table (poses, outfits, accessories, species…), or an error naming what
+// exists. Only the table's own entries: a name from a script or a URL ("constructor", "toString"…) never
+// reaches a built-in of Object.
+export function entry(table, name, what) {
+  if (Object.hasOwn(table, name) && table[name] != null) return table[name];
+  throw new Error(`unknown ${what} "${name}" (known: ${Object.keys(table).join(', ')})`);
+}
+export const has = (table, name) => Object.hasOwn(table, name);
+
 const mixPose = (a, b, k) => {
   const v = (x, y) => x.map((n, i) => lerp(n, y[i], k));
   return { L: v(a.L, b.L), R: v(a.R, b.R), H: v(a.H, b.H), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) };
@@ -54,9 +63,9 @@ export function poseAt(beats, t, who, blend = 0.15) {
   if (i < 0) return { beat: -1, ...POSES.stand(0) };
   const b = beats[i];
   const u = t - b.t0;
-  let p = POSES[b.pose](u);
+  let p = entry(POSES, b.pose, 'pose')(u);
   const prev = beatIndex(beats, b.t0 - 1e-6, who);
-  if (prev >= 0 && u < blend) p = mixPose(POSES[beats[prev].pose](t - beats[prev].t0), p, smooth(u / blend));
+  if (prev >= 0 && u < blend) p = mixPose(entry(POSES, beats[prev].pose, 'pose')(t - beats[prev].t0), p, smooth(u / blend));
   return { beat: i, ...p };
 }
 
@@ -101,7 +110,7 @@ export function checkScript(script, { expressions, poses = POSES, outfits, acces
     if (last[b.who] != null && b.t0 < last[b.who] - 1e-9) errors.push(`${at}: starts before the previous beat of ${b.who} ends`);
     last[b.who] = b.t1;
     if (!cast.has(b.who)) errors.push(`${at}: unknown character "${b.who}"`);
-    if (!poses[b.pose]) errors.push(`${at}: unknown pose "${b.pose}"`);
+    if (!has(poses, b.pose)) errors.push(`${at}: unknown pose "${b.pose}"`);
     if (expressions && !expressions.includes(b.expr)) errors.push(`${at}: unknown expression "${b.expr}"`);
     if (b.t1 > script.end + 1e-9) errors.push(`${at}: ends after the scene (${script.end} s)`);
   }

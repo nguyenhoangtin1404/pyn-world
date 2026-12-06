@@ -9,7 +9,7 @@ import { ACCESSORIES } from './accessories/index.js';
 import { animateStickers } from './toon/stickers.js';
 import { buildCharacter } from './toon/rig.js';
 import { SPECIES } from './species/index.js';
-import { cameraAt, checkScript, mouthOpen, poseAt, shakeAt } from './acting.js';
+import { cameraAt, checkScript, entry, mouthOpen, poseAt, shakeAt } from './acting.js';
 
 // Ground height actually drawn at (x, z) (roads and squares sit above the terrain).
 function groundAt(W, camera, x, z) {
@@ -49,7 +49,7 @@ export async function prepare(sceneId, timeline) {
   const S = (script.size ?? 1.5) * W.scale.props; // character height in world units
   const cast = {};
   for (const c of script.cast) {
-    const ch = buildCharacter(SPECIES[c.species], c);
+    const ch = buildCharacter(entry(SPECIES, c.species, 'species'), c);
     const [o1, o2] = c.offset ?? [0, 0]; // [to the right on screen, towards the camera] × S
     const x = ax + (side.x * o1 + dir.x * o2) * S, z = az + (side.y * o1 + dir.y * o2) * S;
     ch.home = { x, z, y: groundAt(W, camera, x, z), ry: Math.atan2(dir.x, dir.y) + (c.turn ?? 0) };

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { buildCharacter } from './toon/rig.js';
 import { animateStickers } from './toon/stickers.js';
 import { SPECIES } from './species/index.js';
-import { POSES } from './acting.js';
+import { POSES, entry } from './acting.js';
 
 const spec = JSON.parse(new URLSearchParams(location.search).get('spec') ?? '{"cells":[{"species":"cat"}]}');
 const cols = spec.cols ?? Math.min(4, spec.cells.length);
@@ -38,8 +38,10 @@ for (const [i, cell] of spec.cells.entries()) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const c = buildCharacter(SPECIES[cell.species ?? 'cat'], cell);
-  const p = POSES[cell.pose ?? 'stand'](cell.u ?? 0.5);
+  const c = buildCharacter(entry(SPECIES, cell.species ?? 'cat', 'species'), cell);
+  const pose = entry(POSES, cell.pose ?? 'stand', 'pose');
+  if (typeof pose !== 'function') throw new Error(`pose ${cell.pose} is not a function`);
+  const p = pose(cell.u ?? 0.5);
   c.arms.L.rotation.set(...p.L);
   c.arms.R.rotation.set(...p.R);
   c.head.rotation.set(...p.H);

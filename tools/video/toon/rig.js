@@ -8,6 +8,7 @@ import { faceAtlas } from './face.js';
 import { createStickers } from './stickers.js';
 import { ACCESSORIES } from '../accessories/index.js';
 import { OUTFITS } from '../outfits/index.js';
+import { entry } from '../acting.js';
 
 export const HEAD_Y = 0.66;
 export { PAW_Y };
@@ -25,8 +26,8 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   const group = new THREE.Group();
   const toon = (c, map) => toonMaterial(c, map);
 
-  const dress = OUTFITS[outfit.id ?? 'shirt'];
-  if (!dress) throw new Error(`unknown outfit ${outfit.id} (tools/video/outfits/index.js: ${Object.keys(OUTFITS).join(', ')})`);
+  const dress = entry(OUTFITS, outfit.id ?? 'shirt', 'outfit (tools/video/outfits/index.js)');
+  if (typeof dress !== 'function') throw new Error(`outfit ${outfit.id} is not a builder`);
   const clothes = dress({ part, toon, col, o: outfit });
   group.add(clothes.body);
 
@@ -92,11 +93,10 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   const slots = { head, body: group, handL: arms.L, handR: arms.R };
   const props = {};
   for (const spec of accessories.map(asSpec)) {
-    const make = ACCESSORIES[spec.id];
-    if (!make) throw new Error(`unknown accessory ${spec.id} (tools/video/accessories/index.js: ${Object.keys(ACCESSORIES).join(', ')})`);
+    const make = entry(ACCESSORIES, spec.id, 'accessory (tools/video/accessories/index.js)');
+    if (typeof make !== 'function') throw new Error(`accessory ${spec.id} is not a builder`);
     const a = make({ part, toon, R, col, o: spec });
-    const slot = slots[spec.slot ?? a.slot ?? 'head'];
-    if (!slot) throw new Error(`accessory ${spec.id}: unknown slot ${spec.slot ?? a.slot} (${Object.keys(slots).join(', ')})`);
+    const slot = entry(slots, spec.slot ?? a.slot ?? 'head', `slot for accessory ${spec.id}`);
     a.parent = slot;
     slot.add(a.object);
     props[spec.id] = a;
