@@ -1,0 +1,48 @@
+{
+  "id": "meo-non-la",
+  "title": "Mèo Cam và cái nón lá",
+  "world": "nghinhphong",
+  "hour": 16.6,
+  "end": 15.4,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "shirt": "#3f8fd9" }, "accessories": ["non-la"], "turn": 0.15 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.4, "who": "meo", "expr": "happy", "pose": "wave", "line": "Meo meo! Chào cả nhà nha!", "mood": 1.0 },
+    { "t0": 2.4, "t1": 4.8, "who": "meo", "expr": "love", "pose": "clasp", "line": "Tháp Nghinh Phong đẹp quá trời!", "mood": 1.06 },
+    { "t0": 4.8, "t1": 6.8, "who": "meo", "expr": "smug", "pose": "hip", "line": "Nón lá tui đẹp hông?", "mood": 0.97 },
+    { "t0": 6.8, "t1": 8.2, "who": "meo", "expr": "shock", "pose": "shock", "line": "Ơ! Cái nón!", "mood": 1.18 },
+    { "t0": 8.2, "t1": 10.2, "who": "meo", "expr": "angry", "pose": "angry", "line": "Gió kia! Trả nón đây!", "mood": 0.9 },
+    { "t0": 10.2, "t1": 12.2, "who": "meo", "expr": "cry", "pose": "cry", "line": "Hu hu... nón của tui...", "mood": 1.04 },
+    { "t0": 12.2, "t1": 13.6, "who": "meo", "expr": "dizzy", "pose": "dizzy", "line": "Meo...?", "mood": 0.95 },
+    { "t0": 13.6, "t1": 15.4, "who": "meo", "expr": "happy", "pose": "cheer", "line": "Meo! Về rồi nè!", "mood": 1.08 }
+  ],
+  "camera": [
+    [0, -0.22, 3.5, 0.62, 0.7], [2.4, -0.1, 2.9, 0.62, 0.58], [4.8, 0.05, 2.5, 0.6, 0.52], [6.8, 0.1, 2.9, 0.55, 0.65],
+    [7.6, 0.1, 3.4, 0.45, 1.3], [8.2, 0.0, 3.0, 0.5, 0.7], [10.2, -0.05, 2.1, 0.62, 0.48], [12.2, 0.0, 2.6, 0.58, 0.62],
+    [13.6, 0.08, 2.9, 0.55, 0.62], [15.4, 0.15, 3.1, 0.55, 0.62]
+  ],
+  "shake": [[6.8, 0.3, 0.012], [8.25, 0.15, 0.008], [8.55, 0.15, 0.008], [9.4, 0.15, 0.008], [9.7, 0.15, 0.008], [12.35, 0.25, 0.02]],
+  "events": { "hatOff": 7.0, "hatBonk": 12.35 },
+  "audio": {
+    "music": [
+      { "chord": "C", "t0": 0.0, "t1": 1.2 }, { "chord": "G", "t0": 1.2, "t1": 2.4 },
+      { "chord": "F", "t0": 2.4, "t1": 3.6 }, { "chord": "C", "t0": 3.6, "t1": 4.8 },
+      { "chord": "G", "t0": 4.8, "t1": 6.8, "step": 0.3 },
+      { "chord": "Dm", "t0": 8.2, "t1": 10.2, "step": 0.2, "amp": 0.13, "pattern": [0, 0, 1, 0] },
+      { "chord": "Am", "t0": 10.2, "t1": 12.2, "step": 0.45, "amp": 0.12 }, { "chord": "Em", "t0": 11.2, "t1": 12.2, "step": 0.45, "amp": 0.1 },
+      { "chord": "C", "t0": 13.6, "t1": 14.4, "step": 0.14 }, { "chord": "G", "t0": 14.4, "t1": 15.0, "step": 0.14 }, { "chord": "C", "t0": 15.0, "t1": 15.4, "step": 0.14 }
+    ],
+    "sfx": [
+      { "t": 2.45, "name": "sparkle" },
+      { "t": 6.75, "name": "whoosh" },
+      { "t": 7.0, "name": "pop" },
+      { "t": 8.25, "name": "stomp" }, { "t": 8.55, "name": "stomp" }, { "t": 9.4, "name": "stomp" }, { "t": 9.7, "name": "stomp" },
+      { "t": 12.35, "name": "boing" },
+      { "t": 12.55, "name": "tweets" },
+      { "t": 13.62, "name": "cheer" }
+    ]
+  }
+}
