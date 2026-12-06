@@ -47,7 +47,7 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
       group.add(p);
     }
   }
-  // tail: { points, radius: r | [r at the root, r at the tip], color?: colour key or hex } — a curved tube;
+  // tail: { points, radius: r | [r at the root, r at the tip], color?: colour key or hex, tip? } — a curved tube;
   // or { ball: r, at: [x, y, z], color? } — a pompom (rabbit). Colour: col.fur unless given.
   let tail = null;
   const t = species.tail;
@@ -59,6 +59,11 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
     } else {
       const [r0, r1] = Array.isArray(t.radius) ? t.radius : [t.radius, t.radius];
       tail = part(taperedTube(t.points, r0, r1, 40, 8), mat);
+      if (t.tip) { // a tip of another colour (a fox's white tail end): { color, size? (× the end radius) }
+        const tip = part(new THREE.SphereGeometry(r1 * (t.tip.size ?? 1.25), 16, 12), toon(col[t.tip.color] ?? t.tip.color));
+        tip.position.set(...t.points.at(-1));
+        tail.add(tip);
+      }
     }
     group.add(tail);
   }

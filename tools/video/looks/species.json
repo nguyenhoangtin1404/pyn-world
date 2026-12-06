@@ -1,10 +1,75 @@
-{ "cols": 4, "cells": [
-  { "species": "trau", "outfit": { "id": "shirt", "color": "#c8372d" }, "accessories": ["non-la"], "expr": "happy", "pose": "wave", "label": "Trâu" },
-  { "species": "saola", "outfit": { "id": "shirt", "color": "#2e8b57" }, "expr": "shy", "pose": "shy", "label": "Sao la" },
-  { "species": "rabbit", "outfit": { "id": "dungarees", "color": "#e98bb0" }, "accessories": ["handbag"], "expr": "excited", "pose": "stand", "label": "Thỏ" },
-  { "species": "hamster", "outfit": { "id": "shirt", "color": "#f2c94c" }, "accessories": ["backpack"], "expr": "laugh", "pose": "laugh", "label": "Hamster" },
-  { "species": "parrot", "outfit": { "id": "bare" }, "expr": "happy", "pose": "cheer", "label": "Vẹt" },
-  { "species": "trau", "outfit": { "id": "bare" }, "expr": "smug", "pose": "hip", "turn": 0.9, "label": "Trâu (nghiêng)" },
-  { "species": "saola", "outfit": { "id": "ao-dai", "color": "#f4f1ea", "accent": "#9cc7f0" }, "expr": "happy", "turn": 1.1, "label": "Sao la (nghiêng)" },
-  { "species": "parrot", "outfit": { "id": "bare" }, "expr": "love", "turn": 2.4, "label": "Vẹt (sau lưng)" }
-] }
+{
+"cols": 4,
+"cells": [{
+"species": "trau",
+"outfit": {
+"id": "shirt",
+"color": "#c8372d"},
+"accessories": [
+"non-la"
+],
+"expr": "happy",
+"pose": "wave",
+"label": "Trâu"},{
+"species": "saola",
+"outfit": {
+"id": "shirt",
+"color": "#2e8b57"},
+"expr": "shy",
+"pose": "shy",
+"label": "Sao la"},{
+"species": "rabbit",
+"outfit": {
+"id": "dungarees",
+"color": "#e98bb0"},
+"accessories": [
+"handbag"
+],
+"expr": "excited",
+"pose": "stand",
+"label": "Thỏ"},{
+"species": "hamster",
+"outfit": {
+"id": "shirt",
+"color": "#f2c94c"},
+"accessories": [
+"backpack"
+],
+"expr": "laugh",
+"pose": "laugh",
+"label": "Hamster"},{
+"species": "parrot",
+"outfit": {
+"id": "bare"},
+"expr": "happy",
+"pose": "cheer",
+"label": "Vẹt"},{
+"species": "trau",
+"outfit": {
+"id": "bare"},
+"expr": "smug",
+"pose": "hip",
+"turn": 0.9,
+"label": "Trâu (nghiêng)"},{
+"species": "saola",
+"outfit": {
+"id": "ao-dai",
+"color": "#f4f1ea",
+"accent": "#9cc7f0"},
+"expr": "happy",
+"turn": 1.1,
+"label": "Sao la (nghiêng)"},{
+"species": "parrot",
+"outfit": {
+"id": "bare"},
+"expr": "love",
+"turn": 2.4,
+"label": "Vẹt (sau lưng)"},{
+"species": "tibetan-fox",
+"outfit": {
+"id": "bare"},
+"expr": "blank",
+"pose": "stare",
+"u": 2,
+"label": "Cáo Tây Tạng"}
+]}

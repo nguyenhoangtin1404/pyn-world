@@ -76,6 +76,7 @@ VOICES = {
     'saola': {'f0': 470, 'fs': 1.05, 'special': {}},
     'rabbit': {'f0': 640, 'fs': 1.1, 'special': {}},
     'hamster': {'f0': 760, 'fs': 1.2, 'special': {'chít': squeak}},
+    'tibetan-fox': {'f0': 300, 'fs': 0.9, 'special': {}, 'flat': True},  # low and flat: tones barely move
     'parrot': {'f0': 820, 'fs': 1.25, 'special': {'chíp': chirp, 'chiếp': chirp}},
     'default': {'f0': 450, 'fs': 1.0, 'special': {}},
 }
@@ -94,6 +95,7 @@ def syllable(word, voice, mood, rng):
             return d, sig, s['pause']
     d = 0.13 * (0.75 if s['tone'] == 'nang' else 1) * rng.uniform(0.92, 1.1)
     F1, F2 = FORMANTS[s['nucleus']]
-    sig = blip(d, lambda x: f_base * contour(s['tone'], x), lambda x: (np.full_like(x, F1 * v['fs']), np.full_like(x, F2 * v['fs'])),
+    k = 0.35 if v.get('flat') else 1.0  # a deadpan voice: a third of the tone's pitch movement
+    sig = blip(d, lambda x: f_base * (1 + k * (contour(s['tone'], x) - 1)), lambda x: (np.full_like(x, F1 * v['fs']), np.full_like(x, F2 * v['fs'])),
                nasal=s['onset'] == 'nasal', noisy={'noisy': 0.03, 'plosive': 0.012}.get(s['onset']), dip=s['tone'] == 'nga', rng=rng)
     return d, sig, s['pause']

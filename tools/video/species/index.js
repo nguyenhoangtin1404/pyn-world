@@ -6,5 +6,6 @@ import saola from './saola.js';
 import rabbit from './rabbit.js';
 import hamster from './hamster.js';
 import parrot from './parrot.js';
+import tibetanFox from './tibetan-fox.js';
 
-export const SPECIES = { cat, dog, trau, saola, rabbit, hamster, parrot };
+export const SPECIES = { cat, dog, trau, saola, rabbit, hamster, parrot, 'tibetan-fox': tibetanFox };

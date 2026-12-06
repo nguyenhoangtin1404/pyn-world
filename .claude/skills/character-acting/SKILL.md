@@ -47,6 +47,7 @@ Nhiều nhân vật: mỗi người một chuỗi beat riêng (`who`), được 
 | `shy` | `down` (nhìn xuống, mày lo) | `tiny` | má đỏ đậm + gạch /// |
 | `sleepy` | `sleepy` (mí sụp) | `yawn` | Zzz bay lên |
 | `sad` | `sad` (mắt to ướt) | `frown` | — |
+| `blank` (mặt ngơ) | `flat` (mí dày phẳng lì) | `flat` (gạch ngang) | — |
 
 Mỗi (biểu cảm × miệng mở/đóng) là một texture vẽ sẵn lúc dựng nhân vật; đổi bằng `setFace(expr, open)` —
 không tạo texture mỗi khung. **Thêm biểu cảm**: viết mắt/miệng mới trong `EYES`/`MOUTHS` (vẽ quanh (0,0) = tâm
@@ -60,7 +61,7 @@ Thêm tên vào `EXPRESSIONS`/`NAMES` trong `tests/unit/video-acting.test.js` (c
 (**x âm = đưa ra trước**, z = giơ sang ngang; tay ngắn 0,18 nên giơ thẳng lên sẽ bị đầu che), xoay đầu `H`,
 nhún/nhảy `y` (× chiều cao), nghiêng người `z`. Có sẵn: `stand wave clasp hip shock angry cry dizzy cheer`
 `phone` (cúi nhìn điện thoại) `selfie` (giơ điện thoại lên cao) `shy` (hai tay trước bụng, lắc lư) `sleepy`
-(gật gù rồi giật mình) `laugh` (ôm bụng cười). Tay vào trong (về phía thân): L có `z` âm, R có `z` dương.
+(gật gù rồi giật mình) `laugh` (ôm bụng cười) `stare` (đứng im, quay đầu chậm nhìn — đi với `blank`). Tay vào trong (về phía thân): L có `z` âm, R có `z` dương.
 0,15 s đầu mỗi beat tự chuyển êm từ tư thế trước (`poseAt`). Chuyển động theo thời gian → viết bằng `sin(u…)`
 trong hàm tư thế, không giữ trạng thái giữa các khung (khung được dựng song song, không theo thứ tự).
 
@@ -91,6 +92,7 @@ dùng giọng = `cast[].voice` hoặc tên loài. Từ đặc biệt: khóa ng�
 | `rabbit` | 640 | — |
 | `hamster` | 760 | "chít" → kêu chít |
 | `parrot` | 820 | "chíp", "chiếp" → hai tiếng hót |
+| `tibetan-fox` | 300, `flat` (thanh điệu chỉ lên xuống 1/3: giọng đều đều) | — |
 
 Không nghe thử được trong container: **người dùng phải nghe** bản mix mới (`audio.wav`) trước khi coi là xong.
 
@@ -105,6 +107,7 @@ Không nghe thử được trong container: **người dùng phải nghe** bản
 | `rabbit` | thỏ | tai dài hồng, răng cửa, đuôi bông | yếm hồng |
 | `hamster` | chuột hamster | tròn, má trắng, tai tròn, chân hồng, không đuôi | mọi bộ |
 | `parrot` | vẹt yến phụng | mặt vàng, chấm má xanh, mỏ 3D, sọc sau đầu, đuôi dài | `bare` (tay là cánh) |
+| `tibetan-fox` | cáo Tây Tạng | đầu rộng dẹt mặt vuông, má xám, cằm trắng, mắt nhỏ, đuôi bông chóp trắng | `bare`, `blank` + `stare` |
 
 Nhân vật là của mình: đừng vẽ lại linh vật có bản quyền (Trâu Vàng SEA Games 22, Sao La SEA Games 31…) — chỉ lấy con vật.
 
@@ -117,7 +120,7 @@ Nhân vật là của mình: đừng vẽ lại linh vật có bản quyền (Tr
    `ears({ head, part, toon, col, R, taperedTube })` — mọi thứ gắn trên đầu: tai, sừng (`taperedTube(điểm, r gốc,
    r ngọn)`: ống cong thon dần, xem `trau.js`, `saola.js`), mỏ (`parrot.js`). Màu riêng (sừng, mỏ) thêm vào
    `colors`. `tail`: `{ points, radius: r | [r gốc, r ngọn], color? }` hoặc đuôi bông `{ ball: r, at: [x, y, z] }`
-   (`rabbit.js`), `null` = không đuôi. Miệng 3D thay miệng vẽ (mỏ vẹt): `face.mouth: false` và `ears()` trả `{ mouth(open, expr) }` — rig gọi mỗi khi đổi mặt (mỏ dưới há ra khi nói, há sẵn với `shock`/`laugh`…); `face.mouthY` chỉ dời miệng vẽ xuống. Xem gần bằng lookbook `"camera": [1.7, 0.72, 0.64]`. Không mặc đồ: outfit `bare`
+   (`rabbit.js`), `null` = không đuôi; `tip: { color, size }` = chóp đuôi khác màu (`tibetan-fox.js`). `face.lid`: màu mí mắt (khóa trong `colors`) khi quanh mắt không phải màu `fur`. Miệng 3D thay miệng vẽ (mỏ vẹt): `face.mouth: false` và `ears()` trả `{ mouth(open, expr) }` — rig gọi mỗi khi đổi mặt (mỏ dưới há ra khi nói, há sẵn với `shock`/`laugh`…); `face.mouthY` chỉ dời miệng vẽ xuống. Xem gần bằng lookbook `"camera": [1.7, 0.72, 0.64]`. Không mặc đồ: outfit `bare`
    (thân màu lông, bụng màu `colors.belly` hoặc `muzzle`).
 2. Thêm vào `species/index.js`, vào `looks/species.json`; giọng vào `VOICES` (`audio/voices.py`).
    `tests/unit/video-species.test.js` soát đủ màu, đầu, giọng.

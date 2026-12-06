@@ -31,6 +31,8 @@ export const POSES = {
   },
   // holding the belly, shaking with laughter, head thrown back
   laugh: (u) => ({ L: [-1.0, 0, 0.35 + 0.08 * sin(u * 26)], R: [-1.0, 0, -0.35 - 0.08 * sin(u * 26)], H: [-0.3, 0, 0.05 * sin(u * 13)], y: abs(sin(u * PI * 5)) * 0.03, z: 0.04 * sin(u * 6) }),
+  // deadpan: arms down, not a twitch, the head turning slowly to look at you
+  stare: (u) => ({ L: [0, 0, 0.08], R: [0, 0, -0.08], H: [0.04, -0.35 * smooth(u / 1.2), 0], y: 0, z: 0 }),
   cheer: (u) => ({ L: [-0.55, 0, 2.2 + 0.15 * sin(u * PI * 6)], R: [-0.55, 0, -2.2 - 0.15 * sin(u * PI * 6)], H: [-0.1, 0, 0], y: abs(sin(u * PI * 1.7)) * 0.09, z: 0 }),
 };
 

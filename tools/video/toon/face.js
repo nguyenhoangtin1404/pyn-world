@@ -124,6 +124,15 @@ export const EYES = {
       line(c, 9, [[s * (p.eyeX - 40), -4], [s * (p.eyeX + 40), 0]]);
     }
   },
+  flat(c, p) { // blank stare: small eyes under heavy, perfectly flat lids
+    for (const s of [-1, 1]) {
+      oval(c, s * p.eyeX, -4, 30, 20, '#fff', 6);
+      oval(c, s * p.eyeX, 0, 9, 9, p.ink);
+      c.fillStyle = p.fur;
+      c.fillRect(s * p.eyeX - 38, -34, 76, 28);
+      line(c, 9, [[s * p.eyeX - 36, -6], [s * p.eyeX + 36, -6]]);
+    }
+  },
   sad(c, p) { // big wet eyes, brows up in the middle
     for (const s of [-1, 1]) {
       oval(c, s * p.eyeX, -8, 34, 42, p.ink);
@@ -187,6 +196,10 @@ export const MOUTHS = {
     oval(c, 0, 90, open ? 26 : 18, open ? 34 : 22, '#8e2236', 6);
     oval(c, 0, open ? 112 : 102, 12, 6, '#ff8fa0');
   },
+  flat(c, p, open) { // a straight line; speaking: a small square
+    if (open) return c.strokeRect(-12, 66, 24, 16);
+    line(c, 6, [[-26, 74], [26, 74]]);
+  },
   frown(c, p, open) {
     if (open) return oval(c, 0, 90, 20, 16, '#8e2236', 6);
     c.lineWidth = 6;
@@ -208,6 +221,7 @@ export const EXPRESSIONS = {
   shy: { eyes: 'down', mouth: 'tiny', blush: 'strong' },
   sleepy: { eyes: 'sleepy', mouth: 'yawn' },
   sad: { eyes: 'sad', mouth: 'frown' },
+  blank: { eyes: 'flat', mouth: 'flat' }, // mặt ngơ: deadpan, nothing moves
 };
 export function registerExpression(name, spec) {
   if (!EYES[spec.eyes] || !MOUTHS[spec.mouth]) throw new Error(`expression ${name}: unknown eyes/mouth ${spec.eyes}/${spec.mouth}`);
@@ -231,7 +245,7 @@ function vein(c) { // 💢-like mark, top right of the forehead
 // the whole texture (absolute pixels, FACE_CENTER is the face); `species.paintDetails(c, colors)` adds
 // nose, whiskers… around (0, 0) on top of eyes and mouth.
 export function faceAtlas(species, colors) {
-  const p = { ink: '#18181c', fur: colors.fur, eyeX: species.face?.eyeX ?? 64 };
+  const p = { ink: '#18181c', fur: colors[species.face?.lid] ?? colors.fur, eyeX: species.face?.eyeX ?? 64 }; // fur: the eyelids' colour
   const base = canvas2d(FACE_W, FACE_H);
   species.paintBase(base.c, colors);
   const textures = {};
