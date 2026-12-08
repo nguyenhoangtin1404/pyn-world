@@ -118,8 +118,9 @@ function headphones({ part, toon, R, o }) {
   return HEAD(g, V(0, R * 0.05, -R * 0.06), E(0, 0, 0));
 }
 
-// Kính râm (sunglasses): dark lenses, a thin frame. { color (frame), lens, shape: 'round' | 'square' }
-function sunglasses({ part, toon, R, o }) {
+// Kính râm (sunglasses): dark lenses, a thin frame. { color (frame), lens, shape: 'round' | 'square', up }
+// `up` pushes them onto the forehead; a bird (its beak is the mouth) gets that by default so they don't cover it.
+function sunglasses({ part, toon, R, o, species }) {
   const frame = toon(o.color ?? '#15151a'), lens = toon(o.lens ?? '#1a1a22'), g = new THREE.Group();
   for (const s of [-1, 1]) {
     const l = part(new THREE.CylinderGeometry(R * 0.27, R * 0.27, R * 0.04, o.shape === 'square' ? 4 : 28), lens);
@@ -132,7 +133,8 @@ function sunglasses({ part, toon, R, o }) {
     g.add(at(arm, s * R * 0.74, R * 0.02, -R * 0.33));
   }
   g.add(at(part(new THREE.BoxGeometry(R * 0.2, R * 0.05, R * 0.04), frame, { outline: false }), 0, R * 0.05, 0));
-  return HEAD(g, V(0, -R * 0.08, R * 0.99), E(-0.06, 0, 0));
+  const up = o.up ?? species?.face?.mouth === false;
+  return up ? HEAD(g, V(0, R * 0.46, R * 0.9), E(-0.5, 0, 0)) : HEAD(g, V(0, -R * 0.08, R * 0.99), E(-0.06, 0, 0));
 }
 
 // Vòng hoa (flower crown): a green ring set with flowers. { color (flowers: one or a list) }
@@ -210,12 +212,14 @@ function shoulderBag({ part, toon, o }) {
 // Đồng hồ (a wristwatch) round the arm above the paw. { color (strap), face, slot }
 function watch({ part, toon, o }) {
   const g = new THREE.Group();
-  const band = part(new THREE.TorusGeometry(0.027, 0.007, 8, 18), toon(o.color ?? '#3b3b44'), { outline: false });
+  const band = part(new THREE.TorusGeometry(0.028, 0.011, 8, 18), toon(o.color ?? '#3b3b44'), { outline: false });
   band.rotation.x = Math.PI / 2;
   g.add(band);
-  const face = part(new THREE.CylinderGeometry(0.014, 0.014, 0.01, 16), toon(o.face ?? '#e8e8ee'));
+  const face = part(new THREE.CylinderGeometry(0.024, 0.024, 0.014, 18), toon(o.face ?? '#e8e8ee'));
   face.rotation.x = Math.PI / 2;
-  g.add(at(face, 0, 0, 0.03));
+  g.add(at(face, 0, 0, 0.034));
+  g.add(at(part(new THREE.BoxGeometry(0.004, 0.016, 0.004), toon('#222228'), { outline: false }), 0, 0.004, 0.043)); // hands
+  g.add(at(part(new THREE.BoxGeometry(0.012, 0.004, 0.004), toon('#222228'), { outline: false }), 0.004, 0, 0.043));
   return { object: g, slot: 'handL', rest: { position: V(0, 0.05, 0), rotation: E(0, 0, 0) } };
 }
 

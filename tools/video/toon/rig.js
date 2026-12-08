@@ -142,7 +142,7 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
   for (const spec of accessories.map(asSpec)) {
     const make = entry(ACCESSORIES, spec.id, 'accessory (tools/video/accessories/index.js)');
     if (typeof make !== 'function') throw new Error(`accessory ${spec.id} is not a builder`);
-    const a = make({ part, toon, R, col, o: spec });
+    const a = make({ part, toon, R, col, o: spec, species });
     const name = spec.slot ?? a.slot ?? 'head';
     const slot = entry(slots, name, `slot for accessory ${spec.id}`);
     a.parent = slot;
