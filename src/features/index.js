@@ -46,6 +46,7 @@ const LAZY = {
   road: () => import('./road.js'),
   traffic: () => import('./traffic.js'),
   aircraft: () => import('./aircraft.js'),
+  props: () => import('./props.js'),
 };
 
 /** Every feature's id. */

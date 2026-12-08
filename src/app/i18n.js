@@ -435,6 +435,8 @@ export const PHRASES = {
   'Tháp Nhạn': 'Nhạn Tower',
   'PHƯỜNG TUY HÒA': 'TUY HÒA WARD',
   'SA BÀN ĐƯỜNG SẮT': 'RAILWAY DIORAMA',
+  'PHIM TRƯỜNG': 'FILM STAGE',
+  'Đang bày đồ vật': 'SETTING OBJECTS OUT',
   'TỪ BẢN ĐỒ THẬT': 'FROM A REAL MAP',
   'Xin chào! Quét mã để xem portfolio của mình 👋': 'Hello! Scan the code to see my portfolio 👋',
   // what the cameras follow (followed by a number, or a landmark's name and a number)

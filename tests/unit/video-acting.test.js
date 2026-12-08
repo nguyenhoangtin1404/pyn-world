@@ -7,6 +7,7 @@ import linhVat from '../../tools/video/scenes/linh-vat.json';
 import vetTho from '../../tools/video/scenes/vet-tho.json';
 import caoNgo from '../../tools/video/scenes/cao-ngo.json';
 import giaDinhMeo from '../../tools/video/scenes/gia-dinh-meo.json';
+import studioCho from '../../tools/video/scenes/studio-cho.json';
 import { resolveCast } from '../../tools/video/characters/index.js';
 
 const EXPRESSIONS = ['happy', 'love', 'smug', 'shock', 'angry', 'cry', 'dizzy', 'excited', 'laugh', 'shy', 'sleepy', 'sad', 'blank', 'cheeky'];
@@ -68,7 +69,7 @@ describe('video acting', () => {
   });
 
   it('accepts the scenes in tools/video/scenes', () => {
-    for (const s of [meoNonLa, choMeo, aoDai, linhVat, vetTho, caoNgo, giaDinhMeo]) expect(checkScript(resolveCast(s), NAMES)).toEqual([]);
+    for (const s of [meoNonLa, choMeo, aoDai, linhVat, vetTho, caoNgo, giaDinhMeo, studioCho]) expect(checkScript(resolveCast(s), NAMES)).toEqual([]);
   });
 
   it('looks up only the own entries of a table', () => {

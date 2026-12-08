@@ -24,11 +24,14 @@ const glslFloat = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
  * @returns {import('../types').WorldConfig}
  */
 export function defineWorld(cfg) {
+  // No river, no railway (a stage for film: worlds/studio.js): the water shader has no current to follow, no train runs.
+  if (!cfg.river) return { ...cfg, track: cfg.track ?? null, riverX: null, riverGLSL: NO_RIVER_GLSL };
   const { x0, waves } = cfg.river;
   const riverX = (z) => waves.reduce((x, [a, f, p]) => x + a * Math.sin(z * f + p), x0);
   const terms = waves.map(([a, f, p]) => ` + (${glslFloat(a)}) * sin(z * ${glslFloat(f)} + (${glslFloat(p)}))`).join('');
   return {
     ...cfg,
+    track: cfg.track ?? null,
     riverX,
     riverGLSL: `float riverX(float z) { return ${glslFloat(x0)}${terms}; }`,
   };

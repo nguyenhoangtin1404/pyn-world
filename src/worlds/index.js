@@ -14,6 +14,7 @@ const LOADERS = {
   maple: () => import('./maple.js'),
   tuyhoa: () => import('./tuyhoa.js'),
   nghinhphong: async () => ({ default: nghinhphong }),
+  studio: () => import('./studio.js'),
 };
 
 /** Every world's id, hidden ones too. */

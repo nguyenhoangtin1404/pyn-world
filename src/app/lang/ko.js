@@ -218,6 +218,8 @@ export const phrases = {
   'Tháp Nhạn': '냔 탑',
   'PHƯỜNG TUY HÒA': '뚜이호아 동',
   'SA BÀN ĐƯỜNG SẮT': '철도 디오라마',
+  'PHIM TRƯỜNG': '촬영 스튜디오',
+  'Đang bày đồ vật': '소품 배치 중',
   'TỪ BẢN ĐỒ THẬT': '실제 지도로 만든',
   'Xin chào! Quét mã để xem portfolio của mình 👋': '안녕하세요! 코드를 스캔하면 제 포트폴리오를 볼 수 있어요 👋',
   'Người đi dạo': '산책하는 사람',

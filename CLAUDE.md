@@ -106,6 +106,7 @@ sách feature**).
   `halt` nhận `{ stop: id }` (mặc định: điểm dừng đầu tiên chưa dựng), `halt` chỉ có khu phố khi điểm
   dừng có `zone`, `village` mặc định thuộc ga vừa dựng trước nó. Tàu dừng theo thứ tự `world.stations`.
   Hầm: bỏ `cfg.tunnel` là không có hầm.
+- (Đồ vật tĩnh để dựng bối cảnh: mục "Đồ vật và world STUDIO" bên dưới.)
 - **Mọi thứ chuyển động là một system**: `{ group?, update?(f), lateUpdate?(f), finish?(), dispose?() }`.
   `update` chạy trước khi camera đi theo, `lateUpdate` sau camera + bầu trời (có `f.lights`,
   `f.overcast`, `f.snow`). `f` là 1 object dùng lại mỗi frame (`World.frame`) — đừng giữ tham chiếu
@@ -271,6 +272,12 @@ và việc còn lại: **`docs/performance.md`**.
 - `docs/vehicles.md` — đường, giao thông, đèn, chắn tàu, máy bay.
 - `docs/performance.md` — số đo hiệu năng theo thời gian, việc còn lại.
 - `docs/i18n.md` — bản tiếng Anh: chọn ngôn ngữ, thêm chữ, thuyết minh, trang SEO `/en/`.
+
+## Đồ vật (`props`) và world STUDIO cho video
+
+- **Thêm đồ vật = một mục trong `src/world/props/kinds.js`** (`PROPS`: ghế, cột đèn, hàng rào, quầy chợ, lều, đài phun nước, giếng, cổng vòm, dây cờ…; dựng bằng mét, đáy ở y = 0, mặt trước về +z, kiểu `along` có chiều dài theo x). Feature `props` (`features/props.js`) bày chúng theo `items`: `at` / `row` / `ring` / `scatter`, vào `world.batch` (tĩnh), chừa chỗ cho cây (`site.obstacles`) và người (`colliders`); `clear` chừa bãi trống. Muốn ghi vào bài kiểm tra tỉ lệ thì khai `size` (thêm loại vào `SIZES`).
+- **Mục có `id` thành chỗ có tên trong `world.anchors`** (`{ x, y, z, ry }`, `ry` = hướng nhìn về phía camera). Cảnh phim hỏi chỗ theo tên (`scenes/studio-cho.js`) nên dời bối cảnh là dời cả cảnh.
+- **World `studio`** (`worlds/studio.js`, ẩn, mở bằng `?world=studio`): sân khấu quay phim — bãi cỏ phẳng (`pads`), không bản đồ, không ray, không sông (`defineWorld` bỏ `river`/`track` được), không người/xe/chim; năm bối cảnh: quảng trường (`plaza`), chợ (`market`), trại (`camp`), vườn (`garden`), nông trại (`farm`). Thêm bối cảnh: thêm `items` + một `id`. Golden `tests/e2e/golden/studio.json`. Cảnh mẫu: `node tools/video/make.mjs studio-cho`.
 
 ## Video ngắn (`tools/video/`)
 
