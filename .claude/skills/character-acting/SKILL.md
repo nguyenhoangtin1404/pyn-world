@@ -199,6 +199,10 @@ Loài khác muốn có biến thể: thêm `variant(look)` trả về một spec
 | `cardigan` | áo len đan có cúc (ông bà) | `color`, `pants`, `skirt` |
 | `onesie` | áo liền quần em bé, yếm hình chân mèo | `color` |
 
+Thêm trong `outfits/fashion.js`: `hoodie` (áo nỉ có mũ, túi kangaroo), `jacket` (áo khoác khóa kéo), `sweater` (áo len cổ lọ), `raincoat` (áo mưa vàng), `pajamas` (đồ ngủ), `tuxedo` (`lapel`, `bow`), `waiter` (`vest`, `bow`), `apron` (`apron`; barista/bán hàng), `hotel` (nhân viên khách sạn), `farmer` (nông dân), `ao-ba-ba` (áo bà ba đen + khăn rằn: `scarfA`, `scarfB`), `sundress` (đầm có hoa; `skirt` đổi màu váy), `swimwear` (đồ bơi, `stripe`).
+
+**Giày dép** không phải bộ đồ mà là một trường của nó: `"outfit": { "id": "tee", "shoes": "sneakers" }` hay `"shoes": { "id": "boots", "color": "#6b4a2f" }`. Bảng `SHOES` trong `outfits/shoes.js`: `sneakers` (giày thể thao; `color`, `sole`), `boots`, `rain-boots` (ủng cao su), `heels` (cao gót), `sandals` (dép quai hậu; `color`, `sole`), `flip-flops` (dép tông), `loafers` (giày lười), `slippers` (dép lông). Không có `shoes` = bàn chân trần. Thêm giày: một hàm `({ part, toon, o, f }) => Group` cho MỘT bàn chân (gốc dưới mắt cá, +z là mũi giày).
+
 Mọi bộ trong `outfits/wear.js` nhận thêm `skirt: '#màu'` (váy thay quần), `pants`, `color`.
 
 **Thêm bộ áo vẽ** (cách nhanh nhất): một mục trong `DRESS` (`outfits/wear.js`): `base` (màu), `paint(c, o)` vẽ mặt
@@ -225,6 +229,8 @@ Khối mỏng (tà áo) dùng `extrude(shape, dày, bevel)` của `kit.js` — c
 | `pacifier` (núm vú giả) | miệng — em bé nói thì bỏ đi | `color` |
 | `book` (sách) | tay trái | `color`, `slot` |
 | `brush` (cọ), `flask` (bình thí nghiệm), `cane` (gậy chống) | tay phải | `color`, `slot` |
+
+Thời trang (`accessories/fashion.js`): mũ `cap` (`peak`, `backwards`), `beanie` (`cuff`, `pompom: false`), `straw-hat` (nón rơm), `top-hat`, `crown` (`jewel`), `cowboy-hat`, `bucket-hat`, `party-hat`, `flower-crown`; mặt/đầu `headphones`, `sunglasses` (`lens`, `shape`); cổ/thân `scarf`, `khan-ran` (khăn rằn), `bowtie`, `necklace` (`gem`), `shoulder-bag`; tay `watch` (trái), `umbrella` (phải). Xem cả bộ: `looks/fashion.json`.
 
 **Thêm món mới**: hàm `({ part, toon, R, col, o }) => { object, slot, rest }` trong `accessories/gear.js` (`GEAR`) hay
 `accessories/index.js` (`ACCESSORIES`). Mắt vẽ ở (±0,44 R; −0,08 R; 0,95 R), miệng (0; −0,5 R; 0,86 R). `slot`: `head`, `body`, `handL`, `handR` (gốc ở vai, bàn tay ở `PAW_Y`). `rest`: `position`,

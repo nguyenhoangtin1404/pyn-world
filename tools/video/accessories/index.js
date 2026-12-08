@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { canvas2d, canvasTexture, toonRamp } from '../toon/kit.js';
 import { GEAR } from './gear.js';
+import { FASHION } from './fashion.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const E = (x, y, z) => new THREE.Euler(x, y, z);
@@ -96,4 +97,6 @@ function phone({ part, toon, o }) {
 }
 
 // gear.js: glasses, goggles, chef-hat, police-cap, beret, headband, bow, pacifier, book, brush, flask, cane.
-export const ACCESSORIES = { 'non-la': nonLa, helmet, backpack, handbag, phone, ...GEAR };
+// fashion.js: cap, beanie, straw-hat, top-hat, crown, cowboy-hat, bucket-hat, party-hat, headphones, sunglasses,
+// flower-crown, scarf, khan-ran, bowtie, necklace, shoulder-bag, watch, umbrella.
+export const ACCESSORIES = { 'non-la': nonLa, helmet, backpack, handbag, phone, ...GEAR, ...FASHION };

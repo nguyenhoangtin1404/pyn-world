@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { canvas2d, canvasTexture, extrude } from '../toon/kit.js';
 import { WEAR } from './wear.js';
+import { FASHION_WEAR } from './fashion.js';
 
 const TAU = Math.PI * 2;
 
@@ -125,4 +126,6 @@ function bare({ part, toon, col, o }) {
 }
 
 // wear.js: tee, office, student, doctor, chef, police, teacher, athlete, artist, scientist, cardigan, onesie.
-export const OUTFITS = { shirt, 'ao-dai': aoDai, dungarees, bare, ...WEAR };
+// fashion.js: hoodie, jacket, sweater, raincoat, pajamas, tuxedo, waiter, apron, hotel, farmer, ao-ba-ba, sundress, swimwear.
+// Shoes are not an outfit: "outfit": { …, "shoes": "sneakers" } (shoes.js).
+export const OUTFITS = { shirt, 'ao-dai': aoDai, dungarees, bare, ...WEAR, ...FASHION_WEAR };

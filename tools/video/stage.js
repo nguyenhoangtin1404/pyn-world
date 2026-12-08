@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { MASK_LAYER } from './toon/kit.js';
 import { EXPRESSIONS } from './toon/face.js';
 import { OUTFITS } from './outfits/index.js';
+import { SHOES } from './outfits/shoes.js';
 import { ACCESSORIES } from './accessories/index.js';
 import { animateStickers } from './toon/stickers.js';
 import { buildCharacter } from './toon/rig.js';
@@ -35,7 +36,7 @@ export async function prepare(sceneId, timeline) {
   const { W, state, rig, camera } = window.__pyn;
   const scene = (await import(`./scenes/${sceneId}.js`)).default;
   const script = resolveCast(scene.script); // "preset": a character from tools/video/characters/
-  const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS), outfits: Object.keys(OUTFITS), accessories: Object.keys(ACCESSORIES) });
+  const errors = checkScript(script, { expressions: Object.keys(EXPRESSIONS), outfits: Object.keys(OUTFITS), shoes: Object.keys(SHOES), accessories: Object.keys(ACCESSORIES) });
   if (errors.length) throw new Error(errors.join('\n'));
   state.paused = true;
   state.clock = 'still';
