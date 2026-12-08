@@ -1,0 +1,39 @@
+{
+  "meshes": 32,
+  "geometry": {
+    "total": "81b3d9bd",
+    "by": {
+      "terrain": "8:5a28d7f4",
+      "trees": "5:94809041",
+      "sheep": "3:ce8db07c",
+      "clouds": "14:7161f310",
+      "sky": "1:f37756a1",
+      "finish": "1:de0f5557"
+    }
+  },
+  "instances": {
+    "total": "f730e9b0",
+    "by": {
+      "trees": "5:f730e9b0"
+    }
+  },
+  "colliders": 309,
+  "stations": [],
+  "people": 0,
+  "followables": [
+    0,
+    0
+  ],
+  "spots": {
+    "courting": [
+      -58.31,
+      -51.45
+    ],
+    "bridgeSheep": [
+      -58.31,
+      -51.45
+    ]
+  },
+  "drawCalls": 41,
+  "programs": 20
+}

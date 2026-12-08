@@ -279,6 +279,16 @@ và việc còn lại: **`docs/performance.md`**.
 - **Mục có `id` thành chỗ có tên trong `world.anchors`** (`{ x, y, z, ry }`, `ry` = hướng nhìn về phía camera). Cảnh phim hỏi chỗ theo tên (`scenes/studio-cho.js`) nên dời bối cảnh là dời cả cảnh.
 - **World `studio`** (`worlds/studio.js`, ẩn, mở bằng `?world=studio`): sân khấu quay phim — bãi cỏ phẳng (`pads`), không bản đồ, không ray, không sông (`defineWorld` bỏ `river`/`track` được), không người/xe/chim; năm bối cảnh: quảng trường (`plaza`), chợ (`market`), trại (`camp`), vườn (`garden`), nông trại (`farm`). Thêm bối cảnh: thêm `items` + một `id`. Golden `tests/e2e/golden/studio.json`. Cảnh mẫu: `node tools/video/make.mjs studio-cho`.
 
+### Thêm các world và địa điểm cho video
+
+Tất cả đều ẩn (mở bằng `?world=<id>`), dựng bằng `defineWorld` (`heights` + `rivers` tự vẽ, không `river`/`track`) và feature `props`; golden `tests/e2e/golden/<id>.json`.
+- **`mientay`** — miền Tây sông nước: sông Tiền rộng + kênh, nhà sàn, cầu khỉ, bến, xuồng, ghe chợ nổi, dừa, dừa nước, ruộng lúa. Chỗ: `ben-song`, `cho-noi` (trên ghe), `nha-san`.
+- **`thanhpho`** — thành phố 5 × 5 khối phố 60 m (`cityblock`: đường, vỉa hè, 4 tòa nhà, đèn, cây; giữa phố cao hơn, tâm là `park`). Khối (1, 0) có ngân hàng, văn phòng, khách sạn, nhà hàng; khối (−1, 0) có cửa hàng. Chỗ: `ngan-hang`, `van-phong`, `khach-san`, `nha-hang`, `cua-hang`, `cong-vien`.
+- **`nongthon`** — làng quê: nhà ngói, kho thóc, giếng, đường đất, ruộng lúa, rơm, tre, chuối, cừu, đồi cây. Chỗ: `nha-nong`, `gieng`, `canh-dong`.
+- **`noithat`** — năm phòng quay trong nhà (sàn + ba tường, hở mặt trước và trên): văn phòng, ngân hàng (quầy giao dịch, két, ATM), nhà hàng, phòng khách sạn, cửa hàng. Chỗ cùng tên với `thanhpho` (`van-phong`, `ngan-hang`, `nha-hang`, `khach-san`, `cua-hang`). Phòng mới = một mục `room-…` trong `world/props/interior.js` + một dòng trong `worlds/noithat.js`.
+- **Đồ vật mới** (`world/props/`): `buildings.js` (văn phòng, nhà chọc trời, ngân hàng, nhà hàng, khách sạn, cửa hàng, nhà phố, `cityblock`, `park`), `rural.js` (đồ miền Tây + nông thôn), `interior.js` (bàn, ghế, tủ, quầy, ATM, giường… và các `room-…`), `common.js` (`put`: dời bộ phận dựng sẵn vào khung riêng; `hash`: biến thể theo số, không dùng rng). `props` đặt thêm được: `row.path` (theo đường cong, `offset`, `face`), `on: 'land' | 'water'`, `y` (độ cao riêng: mực nước của ghe, mặt cầu), và scatter tránh đồ đã có. Đồ vật khai `size: [[loại, mét], …]` cho bài kiểm tra tỉ lệ (`SIZES` có thêm `door`, `desk`, `chair`, `boat`).
+- Cảnh mẫu: `studio-cho` (chợ, `studio`), `van-phong` (`noithat`), `cho-noi` (`mientay`); cảnh đặt theo tên chỗ qua `tools/video/scenes/anchor.js` (`atAnchor(script)`). **Xem trước bằng `--frames` nhớ xóa `.cache/video/<cảnh>`** nếu đã sửa world, không thì ảnh cũ.
+
 ## Video ngắn (`tools/video/`)
 
 Dựng clip dọc (TikTok/Reels) nhân vật thú hoạt hình trong world: kịch bản `tools/video/scenes/<id>.json`,

@@ -40,13 +40,17 @@ export interface WorldRecipe {
   track?(): [number, number][];
   /** riverX(z) = x0 + Σ amp·sin(z·freq + phase). */
   river?: { x0: number; waves: [amp: number, freq: number, phase: number][] };
-  terrain: {
+  terrain?: {
     hills: number;
     rim: [from: number, to: number];
     mountains: [base: number, noise: number];
     offset: [x: number, z: number];
   };
   stops: StopConfig[];
+  /** The ground's height at (x, z), for a world with no noise terrain (a flat plain, a city): replaces `terrain`. */
+  heights?: (x: number, z: number) => number;
+  /** Rivers and canals as polylines with a width in units (as in a world from map data), for a world with no `river`. */
+  rivers?: { id: string; name: string; width: number; points: [number, number][] }[];
   /** Flat ground under a set (a circle of radius r at height h, blended out over 10): for a world with no map. */
   pads?: { x: number; z: number; r: number; h: number }[];
   /** The hill with the tunnel; leave out for none. */

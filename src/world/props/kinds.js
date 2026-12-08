@@ -1,5 +1,8 @@
 // @ts-check
 import { ball, box, cone, cyl } from '../lowpoly.js';
+import { BLOCKS, BUILDINGS } from './buildings.js';
+import { INTERIOR } from './interior.js';
+import { RURAL } from './rural.js';
 
 // The props a world can be dressed with (features/props.js): benches, lamp posts, fences, market stalls, a
 // fountain… Each is modelled in metres, base at y = 0, its front towards +z (an `along` one — a fence, a
@@ -8,20 +11,20 @@ import { ball, box, cone, cyl } from '../lowpoly.js';
 // `radius`: metres of ground it takes (trees keep off, people walk round it); `along`: it is a stretch of
 // `o.length` metres that rows (features/props.js) lay end to end; `build(o)`: its parts (the helpers of
 // world/lowpoly.js), `o` being the item's options ({ color, accent, length, … }); `box: [w, d]`: collide as
-// a box (w along x) rather than a circle; `size: [kind, metres]`: its height for the scale audit (world/scale.js SIZES). Everything is static: it all goes into the world's batch.
+// a box (w along x) rather than a circle; `size: [[kind, metres], …]`: what it measures, for the scale audit (world/scale.js SIZES). Everything is static: it all goes into the world's batch.
 
 /**
  * @typedef {{ color?: string, accent?: string, length: number, [option: string]: any }} PropOptions
- * @typedef {{ name: string, radius: number, along?: boolean, size?: [kind: 'lamp' | 'bench', metres: number], box?: (o: PropOptions) => [number, number], build(o: PropOptions): any[] }} PropKind
+ * @typedef {{ name: string, radius: number, along?: boolean, size?: [kind: import('../scale.js').SizeKind, metres: number][], box?: (o: PropOptions) => [number, number], build(o: PropOptions): any[] }} PropKind
  */
 
 const WOOD = '#9a6b43', DARK_WOOD = '#6e4a2e', STONE = '#b8b2a6', LEAF = '#5f9e4a';
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /** @type {Record<string, PropKind>} */
-export const PROPS = {
+const BASE = {
   bench: {
-    name: 'Ghế dài', radius: 1.1, size: ['bench', 0.95],
+    name: 'Ghế dài', radius: 1.1, size: [['bench', 0.95]],
     build: ({ color = WOOD }) => [
       box(1.6, 0.08, 0.5, color, [0, 0.46, 0]),
       box(1.6, 0.45, 0.06, color, [0, 0.78, -0.22], { rx: -0.12 }),
@@ -30,7 +33,7 @@ export const PROPS = {
     ],
   },
   lamp: {
-    name: 'Cột đèn', radius: 0.4, size: ['lamp', 3.7],
+    name: 'Cột đèn', radius: 0.4, size: [['lamp', 3.7]],
     build: ({ color = '#3d4650', accent = '#fff2c0' }) => [
       cyl(0.09, 0.12, 0.25, color, [0, 0.12, 0]),
       cyl(0.04, 0.07, 3.4, color, [0, 1.9, 0], undefined, 6),
@@ -188,6 +191,9 @@ export const PROPS = {
     build: ({ color = '#a79d90' }) => [ball(0.85, color, [0, 0.4, 0], { sy: 0.65, sx: 1.2 }, 0), ball(0.45, '#978d80', [0.7, 0.2, 0.3], { sy: 0.7 }, 0)],
   },
 };
+
+/** Every prop there is: the garden and street furniture above, buildings and city blocks (buildings.js), the countryside and the Mekong delta (rural.js), furniture and rooms (interior.js). */
+export const PROPS = { ...BASE, ...BUILDINGS, ...BLOCKS, ...RURAL, ...INTERIOR };
 
 /** Every prop kind's id. */
 export const PROP_IDS = Object.keys(PROPS);

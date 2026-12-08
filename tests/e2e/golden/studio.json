@@ -1,13 +1,13 @@
 {
   "meshes": 25,
   "geometry": {
-    "total": "ea6a835a",
+    "total": "1c4adacc",
     "by": {
       "terrain": "8:a625ddfd",
       "trees": "5:94809041",
       "clouds": "10:21543f10",
       "sky": "1:f37756a1",
-      "finish": "1:8bb4d59b"
+      "finish": "1:f4686ee9"
     }
   },
   "instances": {
@@ -16,7 +16,7 @@
       "trees": "5:eacaeba5"
     }
   },
-  "colliders": 221,
+  "colliders": 205,
   "stations": [],
   "people": 0,
   "followables": [

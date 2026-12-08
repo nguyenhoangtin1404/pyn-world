@@ -1,0 +1,26 @@
+{
+  "meshes": 18,
+  "geometry": {
+    "total": "d83819ce",
+    "by": {
+      "terrain": "8:f316cacc",
+      "clouds": "8:38974627",
+      "sky": "1:f37756a1",
+      "finish": "1:3c6b1440"
+    }
+  },
+  "instances": {
+    "total": "0",
+    "by": {}
+  },
+  "colliders": 5,
+  "stations": [],
+  "people": 0,
+  "followables": [
+    0,
+    0
+  ],
+  "spots": {},
+  "drawCalls": 12,
+  "programs": 14
+}
