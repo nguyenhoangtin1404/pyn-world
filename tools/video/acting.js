@@ -94,12 +94,14 @@ export function shakeAt(list, t) {
 
 // Problems in a script, as messages (empty = fine). `expressions`, `outfits`, `accessories` = the names
 // tools/video knows (toon/face.js, outfits/, accessories/); a list left out is not checked.
-export function checkScript(script, { expressions, poses = POSES, outfits, accessories } = {}) {
+export function checkScript(script, { expressions, poses = POSES, outfits, accessories, shoes } = {}) {
   const errors = [];
   const cast = new Set((script.cast ?? []).map((c) => c.id));
   for (const c of script.cast ?? []) {
     const o = c.outfit?.id ?? 'shirt';
     if (outfits && !outfits.includes(o)) errors.push(`cast ${c.id}: unknown outfit "${o}"`);
+    const sh = typeof c.outfit?.shoes === 'string' ? c.outfit.shoes : c.outfit?.shoes?.id;
+    if (shoes && sh && !shoes.includes(sh)) errors.push(`cast ${c.id}: unknown shoes "${sh}"`);
     for (const a of c.accessories ?? []) {
       const id = typeof a === 'string' ? a : a.id;
       if (accessories && !accessories.includes(id)) errors.push(`cast ${c.id}: unknown accessory "${id}"`);

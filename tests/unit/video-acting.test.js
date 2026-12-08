@@ -13,14 +13,29 @@ import choNoi from '../../tools/video/scenes/cho-noi.json';
 import { resolveCast } from '../../tools/video/characters/index.js';
 
 const EXPRESSIONS = ['happy', 'love', 'smug', 'shock', 'angry', 'cry', 'dizzy', 'excited', 'laugh', 'shy', 'sleepy', 'sad', 'blank', 'cheeky'];
-const NAMES = { expressions: EXPRESSIONS, outfits: ['shirt', 'ao-dai', 'dungarees', 'bare', 'tee', 'office', 'student', 'doctor', 'chef', 'police', 'teacher', 'athlete', 'artist', 'scientist', 'cardigan', 'onesie'],
-  accessories: ['non-la', 'helmet', 'backpack', 'handbag', 'phone', 'glasses', 'goggles', 'chef-hat', 'police-cap', 'beret', 'headband', 'bow', 'pacifier', 'book', 'brush', 'flask', 'cane'],
+const NAMES = { expressions: EXPRESSIONS, outfits: ['shirt', 'ao-dai', 'dungarees', 'bare', 'tee', 'office', 'student', 'doctor', 'chef', 'police', 'teacher', 'athlete', 'artist', 'scientist', 'cardigan', 'onesie', 'hoodie', 'jacket', 'sweater', 'raincoat', 'pajamas', 'tuxedo', 'waiter', 'apron', 'hotel', 'farmer', 'ao-ba-ba', 'sundress', 'swimwear'],
+  shoes: ['sneakers', 'boots', 'rain-boots', 'heels', 'sandals', 'flip-flops', 'loafers', 'slippers'],
+  accessories: ['non-la', 'helmet', 'backpack', 'handbag', 'phone', 'glasses', 'goggles', 'chef-hat', 'police-cap', 'beret', 'headband', 'bow', 'pacifier', 'book', 'brush', 'flask', 'cane',
+    'cap', 'beanie', 'straw-hat', 'top-hat', 'crown', 'cowboy-hat', 'bucket-hat', 'party-hat', 'headphones', 'sunglasses', 'flower-crown', 'scarf', 'khan-ran', 'bowtie', 'necklace', 'shoulder-bag', 'watch', 'umbrella'],
 };
 const beats = [
   { t0: 0, t1: 2, who: 'a', expr: 'happy', pose: 'wave', line: 'Meo meo!' },
   { t0: 0, t1: 3, who: 'b', expr: 'smug', pose: 'hip', line: '' },
   { t0: 2, t1: 4, who: 'a', expr: 'shock', pose: 'shock', line: 'Ơ!' },
 ];
+
+describe('video wardrobe', () => {
+  it('lists every shoe, outfit and accessory the tests know', async () => {
+    const { SHOES } = await import('../../tools/video/outfits/shoes.js');
+    const { OUTFITS } = await import('../../tools/video/outfits/index.js');
+    const { ACCESSORIES } = await import('../../tools/video/accessories/index.js');
+    expect(Object.keys(SHOES).sort()).toEqual([...NAMES.shoes].sort());
+    expect(Object.keys(OUTFITS).sort()).toEqual([...NAMES.outfits].sort());
+    expect(Object.keys(ACCESSORIES).sort()).toEqual([...NAMES.accessories].sort());
+    const script = { cast: [{ id: 'a', outfit: { id: 'hoodie', shoes: 'clogs' } }], beats: [] };
+    expect(checkScript(script, NAMES).join('\n')).toContain('unknown shoes "clogs"');
+  });
+});
 
 describe('video acting', () => {
   it('finds the beat of each character', () => {
@@ -86,7 +101,7 @@ describe('video acting', () => {
   it('says what is wrong with a script', () => {
     const bad = {
       end: 3,
-      cast: [{ id: 'a', outfit: { id: 'tuxedo' }, accessories: ['phone', { id: 'jetpack' }] }],
+      cast: [{ id: 'a', outfit: { id: 'spacesuit' }, accessories: ['phone', { id: 'jetpack' }] }],
       beats: [
         { t0: 0, t1: 2, who: 'a', expr: 'grumpy', pose: 'moonwalk' },
         { t0: 1, t1: 4, who: 'z', expr: 'happy', pose: 'wave' },
@@ -95,6 +110,6 @@ describe('video acting', () => {
       camera: [[1, 0, 3, 0.5, 1]],
     };
     const e = checkScript(bad, NAMES).join('\n');
-    for (const m of ['unknown outfit "tuxedo"', 'unknown accessory "jetpack"', 'unknown expression "grumpy"', 'unknown pose "moonwalk"', 'unknown character "z"', 'ends after the scene', 'starts before the previous beat of a', 'first key must be at t = 0']) expect(e).toContain(m);
+    for (const m of ['unknown outfit "spacesuit"', 'unknown accessory "jetpack"', 'unknown expression "grumpy"', 'unknown pose "moonwalk"', 'unknown character "z"', 'ends after the scene', 'starts before the previous beat of a', 'first key must be at t = 0']) expect(e).toContain(m);
   });
 });

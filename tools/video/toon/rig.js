@@ -8,6 +8,7 @@ import { faceAtlas } from './face.js';
 import { createStickers } from './stickers.js';
 import { ACCESSORIES } from '../accessories/index.js';
 import { OUTFITS } from '../outfits/index.js';
+import { SHOES } from '../outfits/shoes.js';
 import { entry } from '../acting.js';
 import { bodyOf } from './bodies.js';
 
@@ -56,14 +57,23 @@ export function buildCharacter(species, { colors = {}, outfit = {}, accessories 
 
   const legMat = toon(col.legs);
   const pants = clothes.pants && toon(clothes.pants.color);
+  const shoeSpec = outfit.shoes ? (typeof outfit.shoes === 'string' ? { id: outfit.shoes } : outfit.shoes) : null;
+  const shoeMake = shoeSpec && entry(SHOES, shoeSpec.id, 'shoes (tools/video/outfits/shoes.js)');
   for (const s of [-1, 1]) {
     const x = s * 0.06 * Math.min(B.W, 1.25);
     const leg = part(new THREE.CylinderGeometry(0.022 * B.legR, 0.022 * B.legR, 0.2 * B.L, 10), legMat, { outline: false });
     leg.position.set(x, 0.1 * B.L, 0);
-    const foot = part(new THREE.SphereGeometry(0.04 * Math.max(1, B.legR * 0.8), 16, 10), legMat, { outline: false });
-    foot.scale.set(1, 0.55, 1.4);
-    foot.position.set(x, 0.02, 0.02);
-    group.add(leg, foot);
+    group.add(leg);
+    if (shoeSpec) { // outfit.shoes: a shoe per foot instead of the bare paw
+      const shoe = shoeMake({ part, toon, o: shoeSpec, f: Math.max(1, B.legR * 0.8) });
+      shoe.position.x = x;
+      group.add(shoe);
+    } else {
+      const foot = part(new THREE.SphereGeometry(0.04 * Math.max(1, B.legR * 0.8), 16, 10), legMat, { outline: false });
+      foot.scale.set(1, 0.55, 1.4);
+      foot.position.set(x, 0.02, 0.02);
+      group.add(foot);
+    }
     if (pants) { // trouser leg from the hip down `height`
       const h = (clothes.pants.height ?? 0.17) * B.L, r = (clothes.pants.radius ?? 0.032) * Math.max(B.legR, 0.9);
       const p = part(new THREE.CylinderGeometry(r * 0.9, r, h, 14), pants);

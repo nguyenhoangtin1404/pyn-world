@@ -7,18 +7,18 @@ import * as THREE from 'three';
 import { canvas2d, canvasTexture, toonRamp } from '../toon/kit.js';
 
 const TAU = Math.PI * 2;
-const darker = (hex, k = 0.75) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
+export const darker = (hex, k = 0.75) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
 
-function rect(c, x, y, w, h, color) { c.fillStyle = color; c.fillRect(x, y, w, h); }
-function dot(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
-function poly(c, color, ...pts) {
+export function rect(c, x, y, w, h, color) { c.fillStyle = color; c.fillRect(x, y, w, h); }
+export function dot(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+export function poly(c, color, ...pts) {
   c.fillStyle = color;
   c.beginPath();
   for (const [i, [x, y]] of pts.entries()) (i ? c.lineTo(x, y) : c.moveTo(x, y));
   c.closePath();
   c.fill();
 }
-function line(c, color, w, ...pts) {
+export function line(c, color, w, ...pts) {
   c.strokeStyle = color;
   c.lineWidth = w;
   c.lineCap = c.lineJoin = 'round';
@@ -26,11 +26,11 @@ function line(c, color, w, ...pts) {
   for (const [i, [x, y]] of pts.entries()) (i ? c.lineTo(x, y) : c.moveTo(x, y));
   c.stroke();
 }
-const collar = (c, color, edge = '#00000033') => { // two collar points under the chin
+export const collar = (c, color, edge = '#00000033') => { // two collar points under the chin
   for (const s of [-1, 1]) { poly(c, color, [256, 6], [256 + s * 44, 0], [256 + s * 36, 30]); line(c, edge, 2, [256, 6], [256 + s * 36, 30]); }
 };
-const buttons = (c, x, ys, color, r = 5) => { for (const y of ys) dot(c, x, y, r, color); };
-const pocket = (c, x, y, color, edge) => { rect(c, x - 18, y, 36, 30, color); line(c, edge, 2, [x - 18, y], [x + 18, y]); };
+export const buttons = (c, x, ys, color, r = 5) => { for (const y of ys) dot(c, x, y, r, color); };
+export const pocket = (c, x, y, color, edge) => { rect(c, x - 18, y, 36, 30, color); line(c, edge, 2, [x - 18, y], [x + 18, y]); };
 
 // The torso: the default tunic's cylinder with the texture's middle on the chest.
 function torso(part, toon, paint, base, o) {
@@ -51,7 +51,7 @@ function coatSkirt(part, color, length = 0.1) {
   return skirt;
 }
 
-const DRESS = {
+export const DRESS = {
   // Áo thun + quần jean (casual): a T-shirt with a fish on it. { color, pants }
   tee: { base: '#ff8a5c', sleeve: true, pants: { color: '#3b5f8f', radius: 0.034 },
     paint(c, o) {
@@ -194,21 +194,23 @@ const DRESS = {
     } },
 };
 
-function outfit(d) {
+export function outfit(d) {
   return ({ part, toon, col, o }) => {
     const base = o.color ?? d.base;
     const body = new THREE.Group();
     body.add(torso(part, toon, d.paint, base, o));
     if (d.skirt) body.add(coatSkirt(part, o.coat ?? d.skirt, o.length ?? 0.1));
-    if (o.skirt) { // a skirt instead of trousers
-      const s = part(new THREE.CylinderGeometry(0.125, 0.155, 0.09, 28), toon(o.skirt));
+    const skirtColor = o.skirt ?? d.skirtDefault;
+    if (skirtColor) { // a skirt instead of trousers
+      const s = part(new THREE.CylinderGeometry(0.125, 0.155, 0.09, 28), toon(skirtColor));
       s.position.y = 0.155;
       body.add(s);
     }
     if (d.extra) body.add(d.extra({ part, toon, col, o }));
-    const pants = o.skirt ? null : { ...d.pants, color: o.pants ?? d.pants.color ?? base };
+    const pants = skirtColor ? null : { ...d.pants, color: o.pants ?? d.pants.color ?? base };
     return { body, sleeve: d.sleeve ? toon(base) : null, pants };
   };
 }
 
-export const WEAR = Object.fromEntries(Object.entries(DRESS).map(([id, d]) => [id, outfit(d)]));
+export const makeWear = (table) => Object.fromEntries(Object.entries(table).map(([id, d]) => [id, outfit(d)]));
+export const WEAR = makeWear(DRESS);

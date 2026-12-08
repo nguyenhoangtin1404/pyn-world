@@ -1,0 +1,158 @@
+{
+ "cols": 4,
+ "cells": [
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "headphones"
+   ],
+   "label": "hoodie+sneakers+cap"
+  },
+  {
+   "species": "dog",
+   "outfit": {
+    "id": "jacket",
+    "shoes": {
+     "id": "boots"
+    }
+   },
+   "accessories": [
+    "beanie",
+    "scarf"
+   ],
+   "label": "jacket+boots+beanie"
+  },
+  {
+   "species": "rabbit",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "sundress+heels"
+  },
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "raincoat",
+    "shoes": "rain-boots"
+   },
+   "accessories": [
+    "bucket-hat",
+    "umbrella"
+   ],
+   "label": "raincoat+rain boots+umbrella"
+  },
+  {
+   "species": "hamster",
+   "outfit": {
+    "id": "pajamas",
+    "shoes": "slippers"
+   },
+   "accessories": [
+    "party-hat"
+   ],
+   "label": "pajamas+slippers"
+  },
+  {
+   "species": "dog",
+   "outfit": {
+    "id": "tuxedo",
+    "shoes": "loafers"
+   },
+   "accessories": [
+    "top-hat",
+    "watch"
+   ],
+   "label": "tuxedo+loafers+top hat"
+  },
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "waiter",
+    "shoes": "loafers"
+   },
+   "accessories": [
+    "bowtie"
+   ],
+   "label": "waiter"
+  },
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "ao-ba-ba",
+    "shoes": "flip-flops"
+   },
+   "accessories": [
+    "straw-hat"
+   ],
+   "label": "ao ba ba+dep tong"
+  },
+  {
+   "species": "trau",
+   "outfit": {
+    "id": "farmer",
+    "shoes": "sandals"
+   },
+   "accessories": [
+    "straw-hat",
+    "khan-ran"
+   ],
+   "label": "farmer+sandals"
+  },
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "hotel",
+    "shoes": "loafers"
+   },
+   "accessories": [
+    "cap"
+   ],
+   "label": "hotel"
+  },
+  {
+   "species": "dog",
+   "outfit": {
+    "id": "swimwear",
+    "shoes": "flip-flops"
+   },
+   "accessories": [
+    "sunglasses"
+   ],
+   "label": "swim"
+  },
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "sweater",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "crown",
+    "cowboy-hat"
+   ],
+   "label": "sweater+crown"
+  },
+  {
+   "species": "rabbit",
+   "outfit": {
+    "id": "apron",
+    "shoes": "sandals"
+   },
+   "accessories": [
+    "sunglasses"
+   ],
+   "label": "apron"
+  }
+ ]
+}
