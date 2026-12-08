@@ -1,0 +1,213 @@
+{
+ "cols": 4,
+ "cells": [
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "cat · hoodie+cap"
+  },
+  {
+   "species": "dog",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "dog · hoodie+cap"
+  },
+  {
+   "species": "trau",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "trau · hoodie+cap"
+  },
+  {
+   "species": "saola",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "saola · hoodie+cap"
+  },
+  {
+   "species": "rabbit",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "rabbit · hoodie+cap"
+  },
+  {
+   "species": "hamster",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "hamster · hoodie+cap"
+  },
+  {
+   "species": "parrot",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "parrot · hoodie+cap"
+  },
+  {
+   "species": "tibetan-fox",
+   "outfit": {
+    "id": "hoodie",
+    "shoes": "sneakers"
+   },
+   "accessories": [
+    "cap",
+    "sunglasses",
+    "watch"
+   ],
+   "label": "tibetan-fox · hoodie+cap"
+  },
+  {
+   "species": "cat",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "cat · sundress"
+  },
+  {
+   "species": "dog",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "dog · sundress"
+  },
+  {
+   "species": "trau",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "trau · sundress"
+  },
+  {
+   "species": "saola",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "saola · sundress"
+  },
+  {
+   "species": "rabbit",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "rabbit · sundress"
+  },
+  {
+   "species": "hamster",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "hamster · sundress"
+  },
+  {
+   "species": "parrot",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "parrot · sundress"
+  },
+  {
+   "species": "tibetan-fox",
+   "outfit": {
+    "id": "sundress",
+    "shoes": "heels"
+   },
+   "accessories": [
+    "flower-crown",
+    "necklace",
+    "shoulder-bag"
+   ],
+   "label": "tibetan-fox · sundress"
+  }
+ ]
+}
