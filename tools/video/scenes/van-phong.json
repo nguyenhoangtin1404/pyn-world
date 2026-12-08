@@ -1,0 +1,27 @@
+{
+  "id": "van-phong",
+  "title": "Mèo Cam nộp báo cáo",
+  "world": "noithat",
+  "anchor": "van-phong",
+  "hour": 11.0,
+  "end": 6.0,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    { "id": "meo", "name": "Mèo Cam", "species": "cat", "outfit": { "shirt": "#f4f4f0" }, "accessories": ["handbag"], "offset": [-0.42, 0], "turn": 0.4 },
+    { "id": "cho", "name": "Chó Vàng", "species": "dog", "outfit": { "shirt": "#2f6fa8" }, "offset": [0.42, 0], "turn": -0.3 }
+  ],
+  "beats": [
+    { "t0": 0.0, "t1": 2.0, "who": "meo", "expr": "happy", "pose": "wave", "line": "Chào sếp Chó Vàng!" },
+    { "t0": 0.0, "t1": 2.0, "who": "cho", "expr": "smug", "pose": "hip", "line": "" },
+    { "t0": 2.0, "t1": 4.0, "who": "cho", "expr": "happy", "pose": "cheer", "line": "Báo cáo xong chưa?" },
+    { "t0": 2.0, "t1": 4.0, "who": "meo", "expr": "love", "pose": "clasp", "line": "" },
+    { "t0": 4.0, "t1": 6.0, "who": "meo", "expr": "happy", "pose": "cheer", "line": "Xong rồi ạ!" },
+    { "t0": 4.0, "t1": 6.0, "who": "cho", "expr": "happy", "pose": "wave", "line": "" }
+  ],
+  "camera": [[0, -0.15, 3.6, 0.6, 0.6], [6.0, 0.15, 3.0, 0.6, 0.6]],
+  "audio": {
+    "music": [{ "chord": "C", "t0": 0, "t1": 2 }, { "chord": "F", "t0": 2, "t1": 4 }, { "chord": "G", "t0": 4, "t1": 5 }, { "chord": "C", "t0": 5, "t1": 6 }],
+    "sfx": [{ "t": 4.05, "name": "cheer" }]
+  }
+}

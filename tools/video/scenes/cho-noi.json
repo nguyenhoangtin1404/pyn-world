@@ -1,0 +1,137 @@
+{
+  "id": "cho-noi",
+  "title": "Mèo Cam và Chó Vàng ở chợ nổi",
+  "world": "mientay",
+  "anchor": "cho-noi",
+  "hour": 8.0,
+  "end": 6.0,
+  "fps": 30,
+  "size": 1.5,
+  "cast": [
+    {
+      "id": "meo",
+      "name": "Mèo Cam",
+      "species": "cat",
+      "outfit": {
+        "shirt": "#d9534f"
+      },
+      "accessories": [
+        "non-la"
+      ],
+      "offset": [
+        -0.42,
+        0
+      ],
+      "turn": 0.4
+    },
+    {
+      "id": "cho",
+      "name": "Chó Vàng",
+      "species": "dog",
+      "outfit": {
+        "shirt": "#3f8fd9"
+      },
+      "offset": [
+        0.42,
+        0
+      ],
+      "turn": -0.3
+    }
+  ],
+  "beats": [
+    {
+      "t0": 0.0,
+      "t1": 2.0,
+      "who": "meo",
+      "expr": "happy",
+      "pose": "wave",
+      "line": "Trái cây tươi đây!"
+    },
+    {
+      "t0": 0.0,
+      "t1": 2.0,
+      "who": "cho",
+      "expr": "smug",
+      "pose": "hip",
+      "line": ""
+    },
+    {
+      "t0": 2.0,
+      "t1": 4.0,
+      "who": "cho",
+      "expr": "happy",
+      "pose": "cheer",
+      "line": "Gâu! Bán sao vậy cô?"
+    },
+    {
+      "t0": 2.0,
+      "t1": 4.0,
+      "who": "meo",
+      "expr": "love",
+      "pose": "clasp",
+      "line": ""
+    },
+    {
+      "t0": 4.0,
+      "t1": 6.0,
+      "who": "meo",
+      "expr": "happy",
+      "pose": "cheer",
+      "line": "Mua nhiều được giảm giá!"
+    },
+    {
+      "t0": 4.0,
+      "t1": 6.0,
+      "who": "cho",
+      "expr": "happy",
+      "pose": "wave",
+      "line": ""
+    }
+  ],
+  "camera": [
+    [
+      0,
+      -0.15,
+      3.6,
+      0.6,
+      0.6
+    ],
+    [
+      6.0,
+      0.15,
+      3.0,
+      0.6,
+      0.6
+    ]
+  ],
+  "audio": {
+    "music": [
+      {
+        "chord": "C",
+        "t0": 0,
+        "t1": 2
+      },
+      {
+        "chord": "F",
+        "t0": 2,
+        "t1": 4
+      },
+      {
+        "chord": "G",
+        "t0": 4,
+        "t1": 5
+      },
+      {
+        "chord": "C",
+        "t0": 5,
+        "t1": 6
+      }
+    ],
+    "sfx": [
+      {
+        "t": 4.05,
+        "name": "cheer"
+      }
+    ]
+  }
+}

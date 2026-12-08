@@ -25,6 +25,12 @@ export const SIZES = {
   lane: 3.0, // one traffic lane
   car: 4.4, // a car's length
   tree: 7, // an orchard-sized tree
+  lamp: 3.6, // a street lamp post (props: world/props/kinds.js)
+  bench: 0.9, // a bench to its backrest's top
+  door: 2.2, // a door's height
+  desk: 0.75, // a desk's top, from the floor
+  chair: 0.5, // a seat, from the floor
+  boat: 4.6, // a sampan's length
   gauge: 1.435, // between the rails
   carriage: 9, // a railway carriage, compressed as on a model railway (real: ~20)
 };
