@@ -449,3 +449,11 @@ export interface Ground {
   canStand(x: number, z: number, fromY?: number): number | null;
   segmentBlocked(a: Vector3, b: Vector3): boolean;
 }
+
+/** A walking direction from the keys or the virtual stick: x to the right, z forward, length ≤ 1. */
+export interface WalkInput {
+  x: number;
+  z: number;
+  /** Shift held, or the stick pushed near its rim. */
+  run: boolean;
+}
