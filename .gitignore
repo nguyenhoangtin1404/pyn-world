@@ -12,3 +12,7 @@ docs/media/raw/
 .wrangler/
 
 __pycache__/
+
+# Keys for tools (VBEE_TOKEN…): never commit them
+.env
+.env.*
