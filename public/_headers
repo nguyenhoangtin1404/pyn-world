@@ -1,0 +1,10 @@
+# Security headers for the Cloudflare deploy (wrangler.jsonc serves dist/, which reads this file).
+# GitHub Pages can't set headers and serves this as a plain file: harmless.
+# The CSP allows only this site's own files: no CDN, no Google Fonts, no analytics script. Inline
+# style attributes stay allowed (index.html's <noscript> page, world/seal.js). Adding a script or a
+# font from another host means adding that host here, or the browser blocks it.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
