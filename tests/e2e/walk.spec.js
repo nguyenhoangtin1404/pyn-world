@@ -15,6 +15,7 @@ for (const { id } of WORLDS) {
       const { walk, rig, W } = window.__pyn;
       const k = W.scale.props;
       const p = walk.avatar.pos.clone();
+      rig.update(0.016); // place the camera now: a frame may not have run since R (slow machine, parallel workers)
       const cam = rig.camera.position.distanceTo(p);
       // 60 steps forward; if blocked at once, turn 90° and try again (4 directions)
       let moved = 0, onGround = true;
@@ -199,11 +200,10 @@ test('the overview keys fly again after strolling', async ({ page }) => {
   await page.keyboard.press('Escape');
   const cam = () => page.evaluate(() => window.__pyn.camera.position.toArray());
   const a = await cam();
+  // Hold W until the camera has moved (not a fixed wait: software GL may run no frame in 300 ms).
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(300);
+  await expect.poll(async () => Math.hypot(...(await cam()).map((v, i) => v - a[i])), { timeout: 10_000 }).toBeGreaterThan(0.05);
   await page.keyboard.up('KeyW');
-  const b = await cam();
-  expect(Math.hypot(...b.map((v, i) => v - a[i]))).toBeGreaterThan(0.05);
   expect(page.errors).toEqual([]);
 });
 
