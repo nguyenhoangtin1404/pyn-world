@@ -364,3 +364,9 @@ test('noithat: walks into a room', async ({ page }) => {
   expect(r.end[1]).toBeLessThan(-3.5); // ...but up to it
   expect(page.errors).toEqual([]);
 });
+
+test('the stick is hidden on a desktop', async ({ page }) => {
+  await openWorld(page, 'nghinhphong', { paused: true });
+  await page.keyboard.press('KeyR');
+  await expect(page.locator('#walk-stick')).toBeHidden();
+});

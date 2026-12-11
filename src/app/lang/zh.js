@@ -32,6 +32,7 @@ export const strings = {
   'hud.walkTitle': '亲自在沙盘里漫步',
   'keys.walk': '漫步：亲自在沙盘里行走（再按一次或按 Esc 结束）',
   'keys.walkMove': '漫步时：WASD / 方向键行走，Shift 奔跑，拖动鼠标环顾四周',
+  'walk.stick': '行走摇杆',
   'toast.walkOn': '🚶 漫步中 — WASD 行走，Esc 结束',
   'toast.walkOff': '漫步结束',
   'toast.noWalk': '暂时无法漫步 — 世界还在构建中',

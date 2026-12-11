@@ -32,6 +32,7 @@ export const strings = {
   'hud.walkTitle': '디오라마 속을 직접 산책하기',
   'keys.walk': '산책: 디오라마 속을 직접 걷기 (다시 누르거나 Esc로 그만두기)',
   'keys.walkMove': '산책 중: WASD / 방향키로 걷기, Shift로 달리기, 마우스를 끌어 둘러보기',
+  'walk.stick': '걷기용 조이스틱',
   'toast.walkOn': '🚶 산책 중 — WASD로 걷고, Esc로 그만두기',
   'toast.walkOff': '산책 끝',
   'toast.noWalk': '아직 산책할 수 없습니다 — 월드를 만드는 중입니다',

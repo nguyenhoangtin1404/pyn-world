@@ -11,6 +11,7 @@ import { createKeyHandler } from './app/keys.js';
 import { createTour } from './app/tour.js';
 import { createHostCard } from './app/host.js';
 import { createWalk } from './app/walk.js';
+import { createWalkPad } from './app/walkpad.js';
 import { QUALITY, createResolutionAdapter, createStats, qualityTier } from './app/perf.js';
 import { showFallback } from './app/fallback.js';
 import { onLangChange, t, tr } from './app/i18n.js';
@@ -99,15 +100,17 @@ function resize() {
 let hud;
 let landmarkIndex = -1;
 // Stroll mode (R): the viewer walks an avatar through the world (app/walk.js).
-const walk = createWalk({ rig, world: () => (state.switchingTo ? null : world) }) // (not while the next world is being built);
+const walkPad = createWalkPad();
+const walk = createWalk({ rig, pad: walkPad, world: () => (state.switchingTo ? null : world) }) // (not while the next world is being built);
 // Out of the stroll, back in the overview (the HUD follows). Whoever flies the camera elsewhere calls this first.
 function leaveWalk() {
   if (!walk.active) return;
   walk.exit();
+  walkPad.show(false);
   state.mode = 'overview';
   hud?.sync();
 }
-if (import.meta.env.DEV) window.__pyn = { get W() { return world; }, renderer, post, rig, camera, state, walk, switchWorld: (id) => switchWorld(id) };
+if (import.meta.env.DEV) window.__pyn = { get W() { return world; }, renderer, post, rig, camera, state, walk, walkPad, switchWorld: (id) => switchWorld(id) };
 const tour = createTour({ rig, camera, muted: () => state.muted, volume: () => state.volume, base: import.meta.env.BASE_URL, duck: (on) => audio.duck(on), onEnd: () => document.getElementById('app').classList.remove('touring') });
 // The GPU took the context away (out of memory, a driver reset): the world can't be drawn again from here —
 // stop the loop and offer a reload instead of a frozen picture.
@@ -258,6 +261,7 @@ actions.toggleWalk = () => {
     return false;
   }
   state.mode = 'walk';
+  walkPad.show(true);
   hud.sync();
   hud.toast(t('toast.walkOn'));
   return true;
