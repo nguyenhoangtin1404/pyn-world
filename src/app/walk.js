@@ -21,8 +21,8 @@ import { authorPerson } from '../features/host.js';
 
 // Stroll mode: the viewer walks an avatar through the world. App code, not a world feature: it adds the
 // avatar to the world on enter and takes it out on exit (a world is never left with it — switchWorld
-// calls exit() before the world is disposed). The avatar's look is fixed (mulberry32(1404)): it must
-// not touch any world's rng.
+// calls exit() before the world is disposed). The avatar is the author (authorPerson(), its own fixed
+// stream): it must not touch any world's rng.
 
 /**
  * @param {{ rig: import('../cameras.js').CameraRig, world: () => import('../World.js').World | null, pad?: { vector: WalkInput } }} app
