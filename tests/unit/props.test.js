@@ -52,6 +52,16 @@ describe('what blocks a walker', () => {
       }
     });
   }
+  it('a park blocks at its fountain, every tree trunk and every bench', () => {
+    const boxes = PROPS.park.walk({ n: 3, length: 0 });
+    const hit = (b) => boxes.some(([x, z, w, d]) => Math.abs((b.min.x + b.max.x) / 2 - x) <= w / 2 && Math.abs((b.min.z + b.max.z) / 2 - z) <= d / 2);
+    const parts = PROPS.park.build({ n: 3, length: 0 }).map((g) => boxOf(g));
+    const trunks = parts.filter((b) => b.max.y - b.min.y > 2 && b.max.x - b.min.x < 1); // (2.4 tall, 0.5 wide)
+    const seats = parts.filter((b) => Math.abs(b.max.y - 0.7) < 0.03 && b.max.y - b.min.y < 0.1); // (the seat planks at 0.66)
+    expect(trunks).toHaveLength(14);
+    expect(seats).toHaveLength(4);
+    for (const b of [...trunks, ...seats]) expect(hit(b), `blocked at (${b.min.x}, ${b.min.z})`).toBe(true);
+  });
   it('a room blocks with its walls, a field with nothing', () => {
     expect(PROPS['room-office'].walk({ length: 3 })).toHaveLength(3);
     expect(PROPS.paddy.walk).toBe('open');

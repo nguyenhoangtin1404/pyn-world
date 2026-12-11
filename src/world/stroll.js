@@ -26,7 +26,7 @@ export function sourceOf(world) {
     walkBlocks: world.walkBlocks,
     landmarks: world.landmarks,
     // `p` is the world [x, z] of the road's centre line where it meets the rails (findLevelCrossings).
-    crossings: world.roads.flatMap((r) => /** @type {{ crossings?: { p: [number, number] }[] }} */ (r).crossings ?? []).map((c) => c.p),
+    crossings: world.roads.flatMap((r) => r.crossings ?? []).map((c) => c.p),
   };
 }
 

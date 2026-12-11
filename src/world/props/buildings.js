@@ -139,6 +139,15 @@ function lots(n, set, tall) {
   });
 }
 
+/** Where a park's 14 trees stand (shared by its drawing and what blocks a walker). @param {number} n */
+const parkTrees = (n) =>
+  Array.from({ length: 14 }, (_, i) => {
+    const a = hash(n, i) * 6.28, r = 12 + hash(n, i + 5) * 10;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+/** A park's four benches: [x, z, ry]. */
+const PARK_BENCHES = [[3.2, 8, 1.57], [-3.2, -8, -1.57], [8, 3.2, 3.14], [-8, -3.2, 0]];
+
 /** @type {Record<string, PropKind>} */
 export const BLOCKS = {
   cityblock: {
@@ -164,15 +173,17 @@ export const BLOCKS = {
   },
   park: {
     name: 'Công viên phố', radius: 30, box: () => [60, 60],
-    walk: () => [[0, 0, 16, 16]], // the fountain pool (a square inside its round rim); the lawn and paths are open
+    // The fountain pool (a square inside its round rim), the tree trunks and the benches; the lawn and paths are open.
+    walk: ({ n = 0 }) => /** @type {[number, number, number, number][]} */ ([
+      [0, 0, 16, 16],
+      ...parkTrees(n).map(([x, z]) => [x, z, 0.7, 0.7]),
+      ...PARK_BENCHES.map(([x, z, ry]) => (Math.abs(Math.sin(ry)) > 0.5 ? [x, z, 0.7, 1.7] : [x, z, 1.7, 0.7])),
+    ]),
     build: ({ n = 0 }) => {
       const parts = [box(60, 0.12, 60, '#4b4e54', [0, 0.06, 0]), box(48, 0.2, 48, '#7fb35a', [0, 0.1, 0]), cyl(9, 9.3, 0.25, '#7fd0e8', [0, 0.2, 0], undefined, 16), cyl(9.8, 9.8, 0.3, '#b8b2a6', [0, 0.15, 0], undefined, 16)];
-      for (let i = 0; i < 14; i++) {
-        const a = hash(n, i) * 6.28, r = 12 + hash(n, i + 5) * 10;
-        parts.push(cyl(0.18, 0.25, 2.4, '#7a5236', [Math.cos(a) * r, 1.4, Math.sin(a) * r], undefined, 5), ball(1.9, pick(['#5f9e4a', '#78ad4d', '#4f8f45', '#e0a64a'], n, i), [Math.cos(a) * r, 3.8, Math.sin(a) * r], undefined, 1));
-      }
+      parkTrees(n).forEach(([x, z], i) => parts.push(cyl(0.18, 0.25, 2.4, '#7a5236', [x, 1.4, z], undefined, 5), ball(1.9, pick(['#5f9e4a', '#78ad4d', '#4f8f45', '#e0a64a'], n, i), [x, 3.8, z], undefined, 1)));
       parts.push(box(2.4, 0.1, 48, '#d9cfb8', [0, 0.22, 0]), box(48, 0.1, 2.4, '#d9cfb8', [0, 0.23, 0]));
-      for (const [x, z, ry] of [[3.2, 8, 1.57], [-3.2, -8, -1.57], [8, 3.2, 3.14], [-8, -3.2, 0]]) parts.push(...put([box(1.6, 0.08, 0.5, '#9a6b43', [0, 0.46, 0]), box(1.6, 0.45, 0.06, '#9a6b43', [0, 0.78, -0.22])], x, 0.2, z, ry));
+      for (const [x, z, ry] of PARK_BENCHES) parts.push(...put([box(1.6, 0.08, 0.5, '#9a6b43', [0, 0.46, 0]), box(1.6, 0.45, 0.06, '#9a6b43', [0, 0.78, -0.22])], x, 0.2, z, ry));
       for (let i = 0; i < 12; i++) for (const sz of [-1, 1]) parts.push(box(2, 0.02, 0.25, '#e9e6dc', [-27.5 + i * 5, 0.13, sz * 30]), box(0.25, 0.02, 2, '#e9e6dc', [sz * 30, 0.13, -27.5 + i * 5]));
       return parts;
     },

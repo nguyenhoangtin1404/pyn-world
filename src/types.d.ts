@@ -280,6 +280,8 @@ export interface Road {
   shared: number;
   signals: SignalCycle[];
   gates: import('./world/roads/signals.js').CrossingGate[];
+  /** Where the road crosses the railway: the world [x, z] of its centre line on the rails (a walker may cross there). */
+  crossings: { p: [number, number] }[];
   junctions: { p: [number, number]; signals: SignalCycle[] }[];
   routes: { id: string; path: LoopPath; stops: StopPoint[]; group: string; start: number }[];
 }

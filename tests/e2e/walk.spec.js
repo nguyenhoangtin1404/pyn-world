@@ -365,6 +365,26 @@ test('noithat: walks into a room', async ({ page }) => {
   expect(page.errors).toEqual([]);
 });
 
+test('maple: crosses the railway only at the level crossing', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'maple', { paused: true });
+  await page.keyboard.press('KeyR');
+  const r = await page.evaluate(() => {
+    const { walk, W } = window.__pyn;
+    const g = walk.ground, frames = W.track.frames;
+    return W.roads.flatMap((road) => road.crossings).map(({ p: [x, z] }) => {
+      // the rails 30 frames along from the crossing: no road there
+      let i = 0;
+      frames.forEach((f, j) => { if (Math.hypot(f.p.x - x, f.p.z - z) < Math.hypot(frames[i].p.x - x, frames[i].p.z - z)) i = j; });
+      const f = frames[(i + 30) % frames.length].p;
+      return { atCrossing: g.canStand(x, z) !== null, onRails: g.canStand(f.x, f.z) !== null };
+    });
+  });
+  expect(r.length).toBeGreaterThan(0);
+  for (const c of r) expect(c).toEqual({ atCrossing: true, onRails: false });
+  expect(page.errors).toEqual([]);
+});
+
 test('the stick is hidden on a desktop', async ({ page }) => {
   await openWorld(page, 'nghinhphong', { paused: true });
   await page.keyboard.press('KeyR');
