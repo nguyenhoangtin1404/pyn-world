@@ -145,19 +145,20 @@ export function stepAvatar(ground, pos, vx, vz, dt) {
 
 /**
  * The first place one can stand: around each candidate in turn (a spiral of step k out to 50k), at
- * last (0, 0).
+ * last around (0, 0) as far as 400k (a city of solid blocks may leave only its edge).
  * @param {import('../types').Ground} ground
  * @param {({ x: number, z: number } | null | undefined)[]} candidates
  */
 export function startPoint(ground, candidates) {
   const { k } = ground;
-  for (const c of [...candidates, { x: 0, z: 0 }]) {
+  const centre = { x: 0, z: 0 };
+  for (const c of [...candidates, centre]) {
     if (!c) continue;
-    for (let ring = 0; ring <= 50; ring++) {
+    const reach = c === centre ? 400 : 50;
+    for (let ring = 0; ring <= reach; ring++) {
       // Walk the square ring of Chebyshev radius `ring` (a spiral outwards).
       for (let i = -ring; i <= ring; i++) {
-        for (let j = -ring; j <= ring; j++) {
-          if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+        for (let j = -ring; j <= ring; j += Math.abs(i) === ring ? 1 : Math.max(1, 2 * ring)) {
           const x = c.x + i * k, z = c.z + j * k;
           const h = ground.canStand(x, z);
           if (h !== null) return new THREE.Vector3(x, h, z);

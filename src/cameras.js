@@ -84,21 +84,22 @@ export class CameraRig {
     let drag = null;
     dom.addEventListener('pointerdown', (e) => {
       if (!this.isLook && this.mode !== 'walk') return;
-      drag = { x: e.clientX, y: e.clientY };
+      drag = { x: e.clientX, y: e.clientY, mode: this.mode };
       dom.setPointerCapture(e.pointerId);
     });
     dom.addEventListener('pointermove', (e) => {
       if (!drag) return;
+      if (drag.mode !== this.mode) return void (drag = null); // the mode changed under the drag (Esc while holding): it ends here
       if (this.mode === 'walk') {
         this.walkYaw -= (e.clientX - drag.x) * 0.005;
         this.walkPitch = clamp(this.walkPitch + (e.clientY - drag.y) * 0.004, -0.2, 1.0);
-        drag = { x: e.clientX, y: e.clientY };
+        drag = { x: e.clientX, y: e.clientY, mode: this.mode };
         return;
       }
       const seat = SEATS[this.mode];
       this.yaw = clamp(this.yaw - (e.clientX - drag.x) * 0.0035, -seat.yawLimit, seat.yawLimit);
       this.pitch = clamp(this.pitch - (e.clientY - drag.y) * 0.0035, -1.1, 1.1);
-      drag = { x: e.clientX, y: e.clientY };
+      drag = { x: e.clientX, y: e.clientY, mode: this.mode };
     });
     const end = () => (drag = null);
     dom.addEventListener('pointerup', end);
@@ -146,6 +147,8 @@ export class CameraRig {
     this.followables = followables || { people: [], birds: [], vehicles: [], tourists: [], balloons: [] };
     this.occludes = occludes || (() => false); // (a, b) → is the view blocked by scenery?
     this.size = size;
+    this.walk = null; // (a stroll in the world before this one ended with it)
+    this.walkBlocked = null;
     this.homePos = HOME_POS.clone().multiplyScalar(size / HOME_SIZE);
     this.followIndex = {}; // mode → index in its list of who is followed
     this.followTarget = null;
