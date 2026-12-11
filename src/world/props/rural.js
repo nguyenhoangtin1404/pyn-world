@@ -108,7 +108,7 @@ export const RURAL = {
     },
   },
   paddy: {
-    name: 'Ruộng lúa', radius: 6, box: ({ w = 12, d = 12 }) => [w, d],
+    name: 'Ruộng lúa', radius: 6, walk: 'open', box: ({ w = 12, d = 12 }) => [w, d],
     build: ({ w = 12, d = 12, color = '#86b94a', accent = '#d9b84a', n = 0 }) => {
       const parts = [box(w, 0.22, d, '#6b5a3c', [0, 0.04, 0]), box(w - 0.7, 0.1, d - 0.7, '#8fb87a', [0, 0.16, 0])];
       const tuft = n % 3 === 0 ? accent : color, nx = Math.round(w / 1.2), nz = Math.round(d / 1.2);
@@ -121,7 +121,7 @@ export const RURAL = {
     build: () => [cyl(0.05, 0.06, 2.0, DARK_WOOD, [0, 1.0, 0], undefined, 5), box(1.4, 0.07, 0.07, DARK_WOOD, [0, 1.55, 0]), box(0.5, 0.7, 0.3, '#3f8fd9', [0, 1.35, 0]), ball(0.22, '#e8c88a', [0, 1.95, 0]), cone(0.45, 0.35, '#c9a24d', [0, 2.25, 0], undefined, 8), cyl(0.5, 0.5, 0.04, '#c9a24d', [0, 2.1, 0], undefined, 8)],
   },
   dirtroad: {
-    name: 'Đường đất', radius: 0.5, along: true, box: () => [0.01, 0.01],
+    name: 'Đường đất', radius: 0.5, along: true, walk: 'open', box: () => [0.01, 0.01],
     build: ({ length, width = 4, color = '#b99b6b' }) => [box(length + 0.2, 0.08, width, color, [0, 0.02, 0]), box(length + 0.2, 0.09, 0.6, '#a58a5c', [0, 0.03, -width * 0.18]), box(length + 0.2, 0.09, 0.6, '#a58a5c', [0, 0.03, width * 0.18])],
   },
   // ---- on the water
@@ -145,7 +145,7 @@ export const RURAL = {
     },
   },
   dock: {
-    name: 'Bến sông', radius: 3.5, box: () => [6, 3],
+    name: 'Bến sông', radius: 3.5, walk: 'open', box: () => [6, 3],
     build: () => {
       const parts = [box(6, 0.18, 2.6, PLANK, [0, 0.9, 0])];
       for (let i = 0; i < 12; i++) parts.push(box(0.04, 0.2, 2.6, DARK_WOOD, [-2.75 + i * 0.5, 0.92, 0]));
@@ -155,7 +155,7 @@ export const RURAL = {
     },
   },
   monkeybridge: {
-    name: 'Cầu khỉ', radius: 0.6, along: true, box: ({ length }) => [length, 0.6],
+    name: 'Cầu khỉ', radius: 0.6, along: true, walk: 'open', box: ({ length }) => [length, 0.6],
     build: ({ length }) => {
       const parts = [cyl(0.1, 0.1, length, '#a8b45a', [0, 0.1, 0], { rz: Math.PI / 2 }, 5), cyl(0.04, 0.04, length, '#a8b45a', [0, 1.1, 0.35], { rz: Math.PI / 2 }, 4)];
       const n = Math.max(2, Math.round(length / 2.2));

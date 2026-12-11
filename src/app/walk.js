@@ -28,7 +28,7 @@ import { mulberry32 } from '../utils.js';
  * @returns {Walk}
  */
 export function createWalk({ rig, world, pad }) {
-  /** @type {WeakMap<object, Ground>} one ground per world, made the first time it is needed */
+  /** @type {WeakMap<object, { ground: Ground, start: import("three").Vector3 }>} one ground and start point per world, made the first time they are needed */
   const grounds = new WeakMap();
   /** @type {import('../World.js').World | null} */
   let host = null;
@@ -54,11 +54,16 @@ export function createWalk({ rig, world, pad }) {
     enter() {
       const w = world();
       if (!w || avatar) return false;
-      let g = grounds.get(w);
-      if (!g) grounds.set(w, (g = createGround(sourceOf(w))));
+      let made = grounds.get(w);
+      if (!made) {
+        const g0 = createGround(sourceOf(w));
+        const lm = w.landmarks[0];
+        const anchor = Object.values(w.anchors)[0];
+        made = { ground: g0, start: startPoint(g0, [lm?.walk?.[0], lm?.spot, anchor, rig.controls.target].filter(Boolean)) };
+        grounds.set(w, made);
+      }
+      const g = made.ground, at = made.start.clone();
       k = g.k;
-      const lm = w.landmarks[0];
-      const at = startPoint(g, [lm?.walk?.[0], lm?.spot, rig.controls.target].filter(Boolean));
       const a = new Walker(mulberry32(1404), g.heightAt, { kind: 'tourist' });
       a.group.scale.multiplyScalar(k);
       a.pos.copy(at);

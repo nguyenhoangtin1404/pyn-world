@@ -127,19 +127,28 @@ const LOT = { office: 14, bank: 16, hotel: 18, restaurant: 11, shop: 8, shophous
 const LOT_D = { office: 14, bank: 12, hotel: 11, restaurant: 9, shop: 7, shophouse: 11, skyscraper: 16 };
 const TOWN = ['shophouse', 'shop', 'office', 'restaurant', 'hotel', 'bank'];
 
+/** The four lots of a city block: what stands in each quarter and where (one place, so `build` and `walk` agree). @param {number} n @param {string[] | undefined} set @param {number} tall */
+function lots(n, set, tall) {
+  /** @type {[number, number][]} */
+  const quarters = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
+  return quarters.map(([qx, qz], q) => {
+    const kind = set?.[q] ?? (hash(n, q) < tall * 0.7 ? pick(['skyscraper', 'office', 'hotel'], n, q + 9) : pick(TOWN, n, q + 3));
+    const w = LOT[kind] ?? 10, d = LOT_D[kind] ?? 10, out = 24 - d / 2 - 1.5;
+    const x = qx * (kind === 'shophouse' ? 8 : 12), z = qz * out, floors = Math.round(kind === 'skyscraper' ? 20 + hash(n, q + 20) * 14 + tall * 10 : kind === 'office' ? 6 + hash(n, q + 30) * 8 + tall * 6 : kind === 'hotel' ? 5 + hash(n, q + 40) * 5 : 3);
+    return { kind, x, z, floors, w, d, qz };
+  });
+}
+
 /** @type {Record<string, PropKind>} */
 export const BLOCKS = {
   cityblock: {
-    name: 'Khối phố', radius: 30, box: () => [60, 60], size: [['storey', 3.4], ['lamp', 3.7], ['door', 2.3]],
+    name: 'Khối phố', radius: 30, box: () => [60, 60],
+    // Only the lots (and the shophouses beside a shophouse) stand in the way: the street ring, the pavement and the lamps are for walking.
+    walk: ({ n = 0, set, tall = 0 }) => lots(n, set, tall).flatMap(({ kind, x, z, w, d }) => /** @type {[number, number, number, number][]} */ ([[x, z, w, d], ...(kind === 'shophouse' ? [-1, 1].map((dx) => [x + dx * 4.7, z, 4.6, 11]) : [])])), size: [['storey', 3.4], ['lamp', 3.7], ['door', 2.3]],
     build: ({ n = 0, set, tall = 0 }) => {
       const parts = [box(60, 0.12, 60, '#4b4e54', [0, 0.06, 0]), box(48, 0.2, 48, '#bdb7a9', [0, 0.1, 0]), box(48.6, 0.16, 48.6, '#8d887c', [0, 0.08, 0])];
       for (let i = 0; i < 12; i++) for (const sz of [-1, 1]) parts.push(box(2, 0.02, 0.25, '#e9e6dc', [-27.5 + i * 5, 0.13, sz * 30]), box(0.25, 0.02, 2, '#e9e6dc', [sz * 30, 0.13, -27.5 + i * 5]));
-      /** @type {[number, number][]} */
-      const quarters = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
-      quarters.forEach(([qx, qz], q) => {
-        const kind = set?.[q] ?? (hash(n, q) < tall * 0.7 ? pick(['skyscraper', 'office', 'hotel'], n, q + 9) : pick(TOWN, n, q + 3));
-        const w = LOT[kind] ?? 10, d = LOT_D[kind] ?? 10, out = 24 - d / 2 - 1.5;
-        const x = qx * (kind === 'shophouse' ? 8 : 12), z = qz * out, floors = Math.round(kind === 'skyscraper' ? 20 + hash(n, q + 20) * 14 + tall * 10 : kind === 'office' ? 6 + hash(n, q + 30) * 8 + tall * 6 : kind === 'hotel' ? 5 + hash(n, q + 40) * 5 : 3);
+      lots(n, set, tall).forEach(({ kind, x, z, floors, w, d, qz }, q) => {
         const o = { floors, n: n * 4 + q, w, d, length: 0 };
         const built = BUILDINGS[kind].build(o);
         parts.push(...put(built, x, 0.2, z, qz > 0 ? 0 : Math.PI));
@@ -155,6 +164,7 @@ export const BLOCKS = {
   },
   park: {
     name: 'Công viên phố', radius: 30, box: () => [60, 60],
+    walk: () => [[0, 0, 16, 16]], // the fountain pool (a square inside its round rim); the lawn and paths are open
     build: ({ n = 0 }) => {
       const parts = [box(60, 0.12, 60, '#4b4e54', [0, 0.06, 0]), box(48, 0.2, 48, '#7fb35a', [0, 0.1, 0]), cyl(9, 9.3, 0.25, '#7fd0e8', [0, 0.2, 0], undefined, 16), cyl(9.8, 9.8, 0.3, '#b8b2a6', [0, 0.15, 0], undefined, 16)];
       for (let i = 0; i < 14; i++) {

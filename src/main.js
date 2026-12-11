@@ -100,6 +100,13 @@ let hud;
 let landmarkIndex = -1;
 // Stroll mode (R): the viewer walks an avatar through the world (app/walk.js).
 const walk = createWalk({ rig, world: () => (state.switchingTo ? null : world) }) // (not while the next world is being built);
+// Out of the stroll, back in the overview (the HUD follows). Whoever flies the camera elsewhere calls this first.
+function leaveWalk() {
+  if (!walk.active) return;
+  walk.exit();
+  state.mode = 'overview';
+  hud?.sync();
+}
 if (import.meta.env.DEV) window.__pyn = { get W() { return world; }, renderer, post, rig, camera, state, walk, switchWorld: (id) => switchWorld(id) };
 const tour = createTour({ rig, camera, muted: () => state.muted, volume: () => state.volume, base: import.meta.env.BASE_URL, duck: (on) => audio.duck(on), onEnd: () => document.getElementById('app').classList.remove('touring') });
 // The GPU took the context away (out of memory, a driver reset): the world can't be drawn again from here —
@@ -117,10 +124,8 @@ const actions = {
   // False when there is nothing to follow in this world (no vehicles, say).
   setMode(id) {
     tour.stop();
-    walk.exit();
-    state.mode = 'overview'; // (a refused follow mode leaves the stroll ended, in the overview)
+    leaveWalk();
     if (!rig.setMode(id)) {
-      hud.sync();
       hud.toast(t('toast.nothingToFollow'));
       return false;
     }
@@ -131,7 +136,7 @@ const actions = {
   // Famous buildings (worlds from map data): fly to the next one.
   flyToLandmark() {
     tour.stop();
-    walk.exit();
+    leaveWalk();
     const list = world?.landmarks ?? [];
     if (!list.length) {
       hud.toast(t('toast.noLandmark'));
@@ -147,7 +152,7 @@ const actions = {
   // The narrated tour of the (first) landmark that has one: I to start, again (or Esc) to stop.
   toggleTour(auto = false) {
     if (tour.active) return actions.stopTour();
-    walk.exit();
+    leaveWalk();
     const lm = world?.landmarks.find((l) => l.tour?.length);
     if (!lm) return hud.toast(t('toast.noTour'));
     if (!auto) audio.init(); // (a page that starts it by itself can't make sound yet)
@@ -232,7 +237,7 @@ const hostCard = createHostCard({
   world: () => world,
   onOpen: () => {
     actions.stopTour(true);
-    walk.exit();
+    leaveWalk();
     if (rig.mode !== 'overview') rig.setMode('overview', { fly: false });
     state.mode = 'overview';
     hud?.sync();
@@ -242,9 +247,7 @@ const hostCard = createHostCard({
 // R: stroll through the world with an avatar of one's own; again (or Esc) to stop. False when it can't start.
 actions.toggleWalk = () => {
   if (walk.active) {
-    walk.exit();
-    state.mode = 'overview';
-    hud.sync();
+    leaveWalk();
     hud.toast(t('toast.walkOff'));
     return false;
   }
@@ -362,8 +365,7 @@ async function switchWorld(id) {
   state.switchingTo = worldId(id); // the world picker shows it pending and waits
   tour.stop();
   hostCard.hide();
-  walk.exit(); // (before the world is disposed: the avatar is taken out of it)
-  state.mode = 'overview';
+  leaveWalk(); // (before the world is disposed: the avatar is taken out of it)
   hud.sync();
   const cfg = await loadWorld(id).catch((err) => console.error(err)); // (a hidden world's config: loaded only now)
   if (!cfg) {

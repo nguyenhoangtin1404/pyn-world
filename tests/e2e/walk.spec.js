@@ -60,6 +60,7 @@ for (const id of ['nghinhphong', 'pyn']) {
         const dx = x - b.x, dz = z - b.z, c = Math.cos(b.rot), s = Math.sin(b.rot);
         return Math.abs(dx * c - dz * s) >= b.w / 2 || Math.abs(dx * s + dz * c) >= b.d / 2;
       };
+      const tries = [];
       for (const b of boxes.slice(0, 40)) {
         const c = Math.cos(b.rot), s = Math.sin(b.rot);
         for (const [sx, sz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -73,14 +74,20 @@ for (const id of ['nghinhphong', 'pyn']) {
           rig.walkYaw = Math.atan2(b.x - x, b.z - z);
           for (let i = 0; i < 100; i++) walk.tick(0.05, { x: 0, z: 1, run: false });
           const a = walk.avatar.pos;
-          return { tried: true, standing: g.canStand(a.x, a.z) !== null, out: outside(b, a.x, a.z) };
+          const gap = Math.max(Math.abs((a.x - b.x) * c - (a.z - b.z) * s) - b.w / 2, Math.abs((a.x - b.x) * s + (a.z - b.z) * c) - b.d / 2);
+          tries.push({ standing: g.canStand(a.x, a.z) !== null, out: outside(b, a.x, a.z), gap: gap / k });
+          if (tries.length >= 8) return tries;
         }
       }
-      return { tried: false };
+      return tries;
     });
-    expect(r.tried).toBe(true);
-    expect(r.standing).toBe(true);
-    expect(r.out).toBe(true);
+    expect(r.length).toBeGreaterThan(0);
+    for (const t of r) {
+      expect(t.standing).toBe(true);
+      expect(t.out).toBe(true);
+    }
+    // ...and it really walked up to one of them (not stuck where it began, 1.5 k away): within 0.8 k of the edge
+    expect(Math.min(...r.map((t) => t.gap))).toBeLessThan(0.8);
     expect(page.errors).toEqual([]);
   });
 }
@@ -94,10 +101,11 @@ for (const id of ['nghinhphong', 'pyn', 'mientay']) {
       const { walk, rig, W } = window.__pyn;
       const k = W.scale.props, g = walk.ground, half = W.cfg.size / 2;
       const WATER_Y = -2;
-      // A shore: somewhere one may stand with water 3k away in some compass direction.
+      // Shores: places one may stand with water 3k away in some compass direction; walk at the water from each.
+      const tries = [];
       const step = 2 * k;
-      for (let x = -half; x < half; x += step) {
-        for (let z = -half; z < half; z += step) {
+      for (let x = -half; x < half && tries.length < 12; x += step) {
+        for (let z = -half; z < half && tries.length < 12; z += step) {
           if (g.canStand(x, z) === null) continue;
           for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             if (g.heightAt(x + dx * 3 * k, z + dz * 3 * k) >= WATER_Y) continue;
@@ -109,14 +117,17 @@ for (const id of ['nghinhphong', 'pyn', 'mientay']) {
               walk.tick(0.05, { x: 0, z: 1, run: false });
               minH = Math.min(minH, g.heightAt(walk.avatar.pos.x, walk.avatar.pos.z));
             }
-            return { found: true, minH, WATER_Y };
+            tries.push({ minH, moved: Math.hypot(walk.avatar.pos.x - x, walk.avatar.pos.z - z) / k });
+            break;
           }
         }
       }
-      return { found: false };
+      return { tries, WATER_Y };
     });
-    expect(r.found).toBe(true);
-    expect(r.minH).toBeGreaterThanOrEqual(r.WATER_Y + 0.05);
+    expect(r.tries.length).toBeGreaterThan(0);
+    for (const t of r.tries) expect(t.minH).toBeGreaterThanOrEqual(r.WATER_Y + 0.05);
+    // ...and it did walk towards the water (at least 1.5 k of the 3 k to it), not stand still at the start
+    expect(Math.max(...r.tries.map((t) => t.moved))).toBeGreaterThanOrEqual(1.5);
     expect(page.errors).toEqual([]);
   });
 }
@@ -155,6 +166,33 @@ test('digits and V leave the stroll', async ({ page }) => {
   expect(page.errors).toEqual([]);
 });
 
+// A world without a landmark or a tour: V and I do nothing but say so — yet the stroll is over, the chip and the mode say so,
+// and Esc then does not start another.
+for (const key of ['KeyV', 'KeyI']) {
+  test(`pyn: ${key} ends the stroll cleanly`, async ({ page }) => {
+    await openWorld(page, 'pyn', { paused: true });
+    await page.keyboard.press('KeyR');
+    expect(await page.evaluate(() => window.__pyn.state.mode)).toBe('walk');
+    await page.keyboard.press(key);
+    expect(await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.walk.active, window.__pyn.state.mode])).toEqual(['overview', false, 'overview']);
+    await expect(page.locator('#walk-btn')).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.walk.active, window.__pyn.state.mode])).toEqual(['overview', false, 'overview']);
+    expect(page.errors).toEqual([]);
+  });
+}
+
+// A camera that is refused (no train here) leaves the mode, and the HUD, as they were.
+test('a refused camera key keeps the current mode', async ({ page }) => {
+  await openWorld(page, 'nghinhphong', { paused: true });
+  await page.keyboard.press('Digit6');
+  const before = await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.state.mode]);
+  expect(before).toEqual(['person', 'person']);
+  await page.keyboard.press('Digit2');
+  expect(await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.state.mode])).toEqual(before);
+  expect(page.errors).toEqual([]);
+});
+
 test('the overview keys fly again after strolling', async ({ page }) => {
   await openWorld(page, 'nghinhphong');
   await page.keyboard.press('KeyR');
@@ -173,16 +211,23 @@ test('still walks while paused', async ({ page }) => {
   await openWorld(page, 'nghinhphong');
   await page.keyboard.press('KeyR');
   await page.keyboard.press('Space');
-  const r = await page.evaluate(() => {
-    const { walk, W, rig } = window.__pyn;
-    const t0 = W.time, p = walk.avatar.pos.clone();
-    for (let i = 0; i < 20; i++) walk.tick(0.05, { x: 0, z: 1, run: false });
-    return { paused: window.__pyn.state.paused, moved: walk.avatar.pos.distanceTo(p), t0, t1: W.time, mode: rig.mode };
+  expect(await page.evaluate(() => window.__pyn.state.paused)).toBe(true);
+  // the way ahead: a yaw with room to walk (of 8), then hold W while the page's own loop runs
+  const start = await page.evaluate(() => {
+    const { walk, rig, W } = window.__pyn;
+    const p = walk.avatar.pos, k = W.scale.props;
+    for (let i = 0; i < 8; i++) {
+      const yaw = (i * Math.PI) / 4;
+      if (walk.ground.canStand(p.x + Math.sin(yaw) * 4 * k, p.z + Math.cos(yaw) * 4 * k) !== null) { rig.walkYaw = yaw; break; }
+    }
+    return { time: W.time, p: p.toArray() };
   });
-  expect(r.paused).toBe(true);
-  expect(r.moved).toBeGreaterThan(0.1);
-  expect(r.t1).toBe(r.t0);
-  expect(r.mode).toBe('walk');
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction((p) => Math.hypot(...window.__pyn.walk.avatar.pos.toArray().map((v, i) => v - p[i])) > 0.3, start.p, { timeout: 30_000 });
+  await page.keyboard.up('KeyW');
+  const after = await page.evaluate(() => ({ time: window.__pyn.W.time, mode: window.__pyn.rig.mode }));
+  expect(after.time).toBe(start.time); // the world stood still
+  expect(after.mode).toBe('walk');
   expect(page.errors).toEqual([]);
 });
 
@@ -263,5 +308,59 @@ test('leaving the stroll mid-drag throws nothing', async ({ page }) => {
   await page.mouse.move(500, 340);
   await page.mouse.up();
   expect(await page.evaluate(() => window.__pyn.rig.mode)).toBe('overview');
+  expect(page.errors).toEqual([]);
+});
+
+test('thanhpho: walks along a city street', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'thanhpho', { paused: true });
+  await page.keyboard.press('KeyR');
+  const r = await page.evaluate(() => {
+    const { walk, rig, W } = window.__pyn;
+    const k = W.scale.props, g = walk.ground, p0 = walk.avatar.pos.clone(), a = W.anchors['ngan-hang'];
+    const start = { fromAnchor: Math.hypot(p0.x - a.x, p0.z - a.z), fromCentre: Math.hypot(p0.x, p0.z) };
+    let moved = 0, onGround = true;
+    for (let turn = 0; turn < 4 && moved < 2 * k; turn++, rig.walkYaw += Math.PI / 2) {
+      const from = walk.avatar.pos.clone();
+      for (let i = 0; i < 60; i++) {
+        walk.tick(0.05, { x: 0, z: 1, run: false });
+        const q = walk.avatar.pos;
+        if (g.canStand(q.x, q.z) === null) onGround = false;
+      }
+      moved = walk.avatar.pos.distanceTo(from);
+    }
+    return { ...start, moved, onGround, k };
+  });
+  expect(r.fromAnchor).toBeLessThanOrEqual(60); // it starts in the city, near the first named place...
+  expect(r.fromCentre).toBeLessThan(150); // ...not out beyond its edge
+  expect(r.moved).toBeGreaterThanOrEqual(2 * r.k);
+  expect(r.onGround).toBe(true);
+  expect(page.errors).toEqual([]);
+});
+
+test('noithat: walks into a room', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'noithat', { paused: true });
+  await page.keyboard.press('KeyR');
+  const r = await page.evaluate(() => {
+    const { walk, rig, W } = window.__pyn;
+    const k = W.scale.props, g = walk.ground;
+    const a = W.anchors['van-phong'];
+    // the room this place is in: its box collider (14 × 10 m) nearest to it, in the room's own frame (front +z)
+    const room = W.site.colliders.filter((c) => c.walk && c.w > 0).sort((p, q) => Math.hypot(p.x - a.x, p.z - a.z) - Math.hypot(q.x - a.x, q.z - a.z))[0];
+    const c = Math.cos(room.rot), s = Math.sin(room.rot);
+    const local = (p) => [(p.x - room.x) * c - (p.z - room.z) * s, (p.x - room.x) * s + (p.z - room.z) * c].map((v) => v / k);
+    const start = local(walk.avatar.pos);
+    rig.walkYaw = Math.atan2(-Math.sin(room.rot), -Math.cos(room.rot)); // into the room: along its −z
+    for (let i = 0; i < 250; i++) walk.tick(0.05, { x: 0, z: 1, run: false });
+    const end = local(walk.avatar.pos);
+    return { start, end, standing: g.canStand(walk.avatar.pos.x, walk.avatar.pos.z) !== null };
+  });
+  expect(Math.abs(r.start[0])).toBeLessThan(7); // it starts in the room
+  expect(r.start[1]).toBeGreaterThan(0);
+  expect(r.standing).toBe(true);
+  expect(Math.abs(r.end[0])).toBeLessThan(7); // still between the side walls
+  expect(r.end[1]).toBeGreaterThan(-5.1); // not through the back wall...
+  expect(r.end[1]).toBeLessThan(-3.5); // ...but up to it
   expect(page.errors).toEqual([]);
 });

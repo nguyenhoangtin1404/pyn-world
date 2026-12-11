@@ -84,3 +84,20 @@ describe('walking ground', () => {
     expect(g.segmentBlocked(at(60, 120), at(100, 120))).toBe(false);
   });
 });
+
+describe('props that are not walls', () => {
+  const make = (colliders, walkBlocks) => createGround({ ...src, site: { ...src.site, colliders }, walkBlocks });
+  it('a collider marked for walking through does not block', () => {
+    const solid = make([{ x: 0, z: 100, w: 20, d: 20, rot: 0 }]);
+    const open = make([{ x: 0, z: 100, w: 20, d: 20, rot: 0, walk: 'open' }, { x: 40, z: 100, w: 20, d: 20, rot: 0, walk: 'hollow' }]);
+    expect(solid.canStand(0, 100)).toBeNull();
+    expect(open.canStand(0, 100)).toBe(1);
+    expect(open.canStand(40, 100)).toBe(1);
+  });
+  it('a walkBlocks box blocks, with a segment test', () => {
+    const wb = make([], [{ x: 0, z: 100, w: 4, d: 4, rot: 0, y0: 1, y1: 30 }]);
+    expect(wb.canStand(0, 100)).toBeNull();
+    expect(wb.canStand(0, 104)).toBe(1);
+    expect(wb.segmentBlocked(at(0, 90), at(0, 110))).toBe(true);
+  });
+});

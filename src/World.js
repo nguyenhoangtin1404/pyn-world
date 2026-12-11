@@ -110,6 +110,8 @@ export class World {
     this.host = null;
     /** @type {Outputs['anchors']} */
     this.anchors = {};
+    /** @type {Outputs['walkBlocks']} */
+    this.walkBlocks = [];
     /** @type {Map<string, any>} shared helpers created by the first feature that needs them */
     this.services = new Map();
     /** @type {{ tick(world: World, f: Frame): void }[]} the services that keep up with the clock: tick() each frame, before the systems */

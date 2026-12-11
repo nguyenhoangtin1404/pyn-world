@@ -406,6 +406,8 @@ export interface WorldOutputs {
   host: Host | null;
   /** Named places on the drawn ground (features/props.js, items with an id): where a film scene sets up. */
   anchors: Record<string, { x: number; y: number; z: number; ry: number }>;
+  /** Boxes a walker may not enter that no collider shows (the lots of a city block, the walls of a room): features/props.js. */
+  walkBlocks: WalkBox[];
 }
 
 // ---------------------------------------------------------------- Walking (world/stroll.js)
@@ -435,6 +437,8 @@ export interface GroundSource {
   };
   track: { distanceTo(x: number, z: number, max?: number): number };
   buildings: BuildingDrawn[];
+  /** Boxes that block a walker besides the buildings (World.walkBlocks). */
+  walkBlocks?: WalkBox[];
   landmarks: { plaza?: { x: number; z: number }[]; walkHeight?: (x: number, z: number) => number }[];
   /** Where a road runs over the rails, world [x, z]. */
   crossings: [number, number][];

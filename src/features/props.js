@@ -118,10 +118,16 @@ export default {
         batch.at(p.x, y, p.z, p.ry, P * s).add(kind.build(o));
         for (const [what, metres] of kind.size ?? []) world.scale.note(what, metres * P * s, 'props');
         site.obstacles.push([p.x, p.z, r + 1]);
+        // `walk` marks a collider a walker may ignore (stroll mode, world/stroll.js): the walls that do stand in the way are walkBlocks.
+        const walk = kind.walk === 'open' ? 'open' : kind.walk ? 'hollow' : undefined;
         if (kind.box) {
           const [w, d] = kind.box(o);
-          site.colliders.push({ x: p.x, z: p.z, w: w * P * s, d: d * P * s, rot: p.ry });
-        } else site.colliders.push({ x: p.x, z: p.z, r });
+          site.colliders.push({ x: p.x, z: p.z, w: w * P * s, d: d * P * s, rot: p.ry, ...(walk && { walk }) });
+        } else site.colliders.push({ x: p.x, z: p.z, r, ...(walk && { walk }) });
+        if (typeof kind.walk === 'function') {
+          const S = P * s, c = Math.cos(p.ry), sn = Math.sin(p.ry);
+          for (const [bx, bz, w, d] of kind.walk(o)) world.walkBlocks.push({ x: p.x + (bx * c + bz * sn) * S, z: p.z + (-bx * sn + bz * c) * S, w: w * S, d: d * S, rot: p.ry, y0: y, y1: y + 30 * S });
+        }
       });
     }
     return undefined;

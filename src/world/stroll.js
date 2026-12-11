@@ -23,6 +23,7 @@ export function sourceOf(world) {
     site: world.site,
     track: world.track,
     buildings: world.buildings,
+    walkBlocks: world.walkBlocks,
     landmarks: world.landmarks,
     // `p` is the world [x, z] of the road's centre line where it meets the rails (findLevelCrossings).
     crossings: world.roads.flatMap((r) => /** @type {{ crossings?: { p: [number, number] }[] }} */ (r).crossings ?? []).map((c) => c.p),
@@ -65,8 +66,9 @@ export function createGround(src) {
       }
     }
   };
-  for (const c of site.colliders) put(c, (c.r !== undefined ? c.r : Math.hypot(c.w, c.d) / 2) + r);
-  for (const b of blocks) put(b, Math.hypot(b.w, b.d) / 2 + r);
+  // (A collider marked `walk` — features/props.js — is not a wall for a walker: its walkBlocks are.)
+  for (const c of site.colliders) if (!c.walk) put(c, (c.r !== undefined ? c.r : Math.hypot(c.w, c.d) / 2) + r);
+  for (const b of [...blocks, ...(src.walkBlocks ?? [])]) put(b, Math.hypot(b.w, b.d) / 2 + r);
 
   // Is (x, z) within `o` grown by the avatar's radius? Boxes: local frame as NavGrid.rasterize.
   const hits = (/** @type {any} */ o, /** @type {number} */ x, /** @type {number} */ z) => {
