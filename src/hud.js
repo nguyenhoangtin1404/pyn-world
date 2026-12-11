@@ -45,6 +45,10 @@ export function initHud(state, actions, worlds) {
     $(m.id === 'overview' ? 'camera-modes' : 'follow-modes').append(b);
     return [m.id, b];
   });
+  // Stroll: walk an avatar through the world (R; again, or Esc, to stop).
+  const walkBtn = chip('', () => actions.toggleWalk());
+  walkBtn.id = 'walk-btn';
+  $('camera-modes').append(walkBtn);
   // The famous building: fly to it (V; again for the next one).
   const landmarkBtn = chip('', () => actions.flyToLandmark());
   $('camera-modes').append(landmarkBtn);
@@ -206,6 +210,8 @@ export function initHud(state, actions, worlds) {
       b.textContent = id === 'overview' ? t('hud.overview') : t(`cam.${id}`);
       keyed(b, camModes[i].key, t(`cam.${id}`));
     }
+    walkBtn.textContent = t('hud.walk');
+    keyed(walkBtn, 'R', t('hud.walkTitle'));
     landmarkBtn.textContent = t('hud.tower');
     keyed(landmarkBtn, 'V', t('hud.towerTitle'));
     tourBtn.textContent = t('hud.tour');
@@ -242,6 +248,8 @@ export function initHud(state, actions, worlds) {
       b.disabled = !!state.switchingTo; // one world at a time
     }
     camBtns.forEach(([id, b]) => b.classList.toggle('active', id === state.mode));
+    walkBtn.classList.toggle('active', state.mode === 'walk');
+    walkBtn.setAttribute('aria-pressed', String(state.mode === 'walk'));
     timeBtns.forEach(([id, b]) => b.classList.toggle('active', id === state.timeOfDay));
     realBtn.classList.toggle('active', state.clock === 'real');
     fastBtn.classList.toggle('active', state.clock === 'fast');
