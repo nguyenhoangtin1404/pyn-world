@@ -40,6 +40,13 @@ xe đẩy 3, ô tô đỗ 7, xe máy đỗ `bikes: 0.5`, 1 dù bay; mặc địn
 đúng chỗ đó, kể cả khi camera thấy) — với ít xe, một chiếc cứ chạy vòng trong khung hình tới 1 h.
 
 
+Đo 2026-12-11 (chế độ đi dạo, NGHINH PHONG, góc mặc định, trình duyệt không giao diện + GPU phần mềm, `renderer.info.render.calls`
+qua `window.__pyn`): trước khi làm (373d0a5) **222** draw call, 753 626 tam giác; sau (HEAD), chưa vào đi dạo, **222** / 753 626 — bằng
+nhau (nhân vật chỉ được tạo lúc vào, world không đổi). Đang đi dạo trên quảng trường tháp (sau 60 bước đầu): **126** draw call,
+531 592 tam giác — ít hơn vì camera sát đất, phần lớn thành phố nằm ngoài khung nhìn. CPU mỗi bước: 1000 lần `walk.tick(0,016)` mất
+8,5 ms (~8,5 µs mỗi bước). **Chưa đo ms/frame trên GPU thật** (GPU phần mềm cho ms/frame vô nghĩa): đo lại trên máy thật với `?stats`.
+
+
 ## Chưa làm (việc tiếp theo nếu cần nhanh hơn)
 
 - Thời gian tải: phần lớn còn lại là biên dịch shader (~0,5 s trên GPU phần mềm) và dựng người

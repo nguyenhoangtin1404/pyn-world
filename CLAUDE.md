@@ -162,6 +162,15 @@ Luật phải nhớ:
 - Vỏ app: `src/boot.js` thử WebGL rồi mới nạp `main.js`; **mức chất lượng quyết định trước `precompile()`** (máy bàn = như cũ).
 - Người (`Person`): bone thu về 0 (ẩn bộ phận) chỉ **sau** `skinFigure`.
 
+## Chế độ đi dạo (phím R, `#walk-btn`, `?walk`)
+
+Người xem tự đi một nhân vật trong world; phase 1: bàn phím + cần gạt ảo trên điện thoại. Thiết kế: **`docs/superpowers/specs/2026-12-11-walk-mode-design.md`**.
+- Mã: `src/app/walk.js` (vào/ra, vòng cập nhật), `src/world/stroll.js` (luật đi: đứng được ở đâu, độ cao, trượt dọc vật cản), `src/app/stick.js` + `walkpad.js` (hướng đi từ phím / cần gạt `#walk-stick`), CameraRig chế độ `walk`.
+- **Nhân vật do app tạo lúc vào và gỡ lúc ra, không thuộc World** — nên golden không đổi; `switchWorld` gọi `exit()` trước khi world bị dispose.
+- Nhà dựng từ dữ liệu bản đồ chặn người qua `world.buildings`, **không** thêm vào `site.colliders` (số và thứ tự collider giữ nguyên cho golden).
+- Đồ vật là nền để đi (khối phố `cityblock`, phòng `room-…`) khai trường `walk`: `'open'` (đi xuyên) hoặc các hộp chặn → `world.walkBlocks`; `colliders` vẫn đúng số lượng và thứ tự.
+- Test lái bằng `__pyn.walk.tick(dt, { x, z, run })` (`walk.spec.js`, `mobile.spec.js`): **đừng giữ phím rồi chờ** — kết quả sẽ theo tốc độ khung hình.
+
 ## Nội dung thuyết minh (Tháp Nghinh Phong)
 
 Lời thuyết minh, JSON-LD, `.seo-copy` và `llms.txt` chỉ nói điều **nhiều nguồn độc lập cùng nêu** (cổng thông tin Sở VHTTDL Phú Yên, báo, Tạp chí Kiến Trúc): HUNI architectes thiết kế, **hoàn thành 30/11/2021** (ý tưởng 2019–2020, đừng viết "thiết kế năm 2021"), hai tháp mỗi tháp 50 cột đá lục giác, Lạc Long Quân 35 m và Âu Cơ 30 m, khe đón gió 2 m × 15 m, phù điêu trên hai vách, quảng trường **hơn 7 000 m²**, đèn nhiều màu ban đêm. **Chưa kiểm chứng nên không đưa vào lời** (dù mô hình 3D vẽ vậy): 7 190 m² chính xác, hình bán nguyệt, đá granite, tháp nào bên trái/phải, đèn đỏ trên đỉnh, cột xếp so le, cờ trước tháp. Đổi lời thì tạo lại bản thu (`node tools/tour/voice-vbee.mjs`); URL mỗi bản thu có đuôi `?v=<hash nội dung>` (`vite.config.js` `define __TOUR_VERSIONS__`, `src/app/tour.js`) nên bản thu mới không bị cache cũ giữ lại — test chặn mp3 dùng `'**/tour/*.mp3*'`.
