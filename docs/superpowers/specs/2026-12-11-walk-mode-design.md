@@ -120,20 +120,20 @@ World nào thiếu feature nào thì thiếu tương tác đó — không lỗi.
   - trong sa bàn (cách mép ≥ r);
   - không phải nước: độ cao đi được ≥ `WATER_Y` + 0,05 (biển và lòng sông đều thấp hơn mực nước; cầu là `surface` nếu có);
   - không trên ray trừ chỗ chắn tàu (`site.crossingAt` / cổng chắn của `road`), không trong hầm (`site.tunnel?.footprint`);
-  - không trong `site.colliders` (tròn, hộp xoay, trụ) **và không trong `site.blocks`** (mới — xem dưới);
+  - không trong `site.colliders` (tròn, hộp xoay, trụ) **và không trong `blocks`** (nhà — xem dưới);
   - bậc lên/xuống ≤ 0,5 m × props so với chỗ đang đứng.
   Bước bị chặn thì thử trượt dọc vật (chỉ thành phần x, rồi chỉ z) trước khi đứng yên.
 - **Độ cao chân**: `site.walkHeight`, và trên quảng trường công trình thì `landmark.walkHeight` (mặt lát nghiêng của tháp
   không phải `site.surface` — `features/landmarks.js` chỉ để nó trong `world.landmarks`).
-- **`site.blocks` (mới)**: nhà trong world từ bản đồ (`features/buildings.js`) hôm nay **không** vào `site.colliders` — chỉ
+- **Nhà làm vật cản (`blocks`)**: nhà trong world từ bản đồ (`features/buildings.js`) **không** vào `site.colliders` — chỉ
   `claimRect` (mà ô `TAKEN` còn gồm cả chỗ đi được) — nên không có gì chặn nhân vật đi xuyên 870 căn nhà của NGHINH PHONG.
   Thêm chúng vào `site.colliders` thì `streetlife` (đọc `colliders` lúc đặt quán) và `NavGrid` của dân làng đổi theo →
-  **đổi golden**. Nên: danh sách riêng `site.blocks` (hộp `{ x, z, w, d, rot, y1 }`) chỉ chế độ đi dạo và camera đi dạo đọc;
-  `buildings` (và các nhà khác chưa có collider: `props` loại tòa nhà của `thanhpho`) đẩy vào đó. Không ai khác đọc nó → golden
-  không đổi. Có thể kèm lưới thô (ô 20 m × map) để dò nhanh — người xây đo trước.
+  **đổi golden**. May là `world.buildings` (`BuildingDrawn`: `x, z, length, width, angle, foot, height`) đã có sẵn: `stroll.js`
+  dựng danh sách hộp `blocks` **từ nó**, phía app, khi vào chế độ — không sửa feature nào, golden không thể đổi. (Nhà của
+  `thanhpho`/`props` và nhà làng `houses` đã có trong `site.colliders`.) Lưới thô (ô 16 đơn vị) để dò nhanh.
 - **Camera**: mode mới `walk` trong `CameraRig` (không vào `CAMERA_MODES` có phím số; chip riêng). Camera sau lưng, cách 4 m ×
   props, cao 1,8 m × props, xoay quanh nhân vật bằng kéo chuột/vuốt (yaw tự do, pitch −0,2…1,0), lăn chuột để gần/xa (2–10 m ×
-  props). Khi `site.occludes(nhân vật, camera)` **hoặc** đoạn thẳng nhân vật → camera cắt một hộp `site.blocks` thì kéo camera
+  props). Khi `site.occludes(nhân vật, camera)` **hoặc** đoạn thẳng nhân vật → camera cắt một hộp `blocks` thì kéo camera
   vào gần (nội suy, không giật). (`site.occludes` không biết nhà từ bản đồ — cùng lý do như trên.) Không xuống dưới đất.
   `OrbitControls` tắt khi đi dạo.
 - **Bóng đổ**: danh sách hình có khớp đổ bóng được `World` gom lúc dựng — nhân vật thêm sau nên phải tự đăng ký vào đó khi
@@ -218,7 +218,7 @@ của nó có trong `npm run check` và xanh. Không retry, không `--update-sna
 | không xuống nước | điểm có độ cao < `WATER_Y` (biển, lòng sông `cfg.rivers`) → false; mép nước +0,1 → true |
 | không ra mép sa bàn | cách mép < r → false |
 | chặn bởi collider tròn / hộp xoay 30° / trụ | điểm trong → false, ngay ngoài (r + ε) → true |
-| chặn bởi `site.blocks` | điểm trong hộp nhà → false; `site.colliders` không đổi số lượng (blocks là danh sách riêng) |
+| chặn bởi nhà (`world.buildings`) | điểm trong hộp nhà (xoay theo `angle`) → false; `site.colliders` không đổi số lượng |
 | ray và chắn tàu | trên ray → false; ở chỗ chắn tàu → true; trong `tunnel.footprint` → false |
 | bậc quá cao | chênh > 0,5 × props → bị chặn; ≤ → đi được (sân ga cao 1,0 phải có dốc/bậc — PYN) |
 | trượt dọc tường | đi chéo 45° vào tường dọc x → vị trí mới chỉ đổi z, không đứng im, không xuyên |
@@ -317,7 +317,7 @@ Tương tác với phần còn lại của app:
 
 | Giai đoạn | Làm | Test phải xanh |
 |---|---|---|
-| 1. Đi lại | mode `walk`, nhân vật, `stroll.js`, `site.blocks`, camera, máy tính + điện thoại, chip/phím/`?walk`, chữ | 9.1 walk/stick, 9.3 #1–6, 15–19, 9.4 (trừ chạm vật), 9.5, golden |
+| 1. Đi lại | mode `walk`, nhân vật, `stroll.js` (cả `blocks` từ `world.buildings`), camera, máy tính + điện thoại, chip/phím/`?walk`, chữ | 9.1 walk/stick, 9.3 #1–6, 15–19, 9.4 (trừ chạm vật), 9.5, golden |
 | 2. Thẻ giới thiệu | `world.interactables`, dò tầm, nút hành động, chạm vật, `info` | 9.1 interact, 9.3 #0, #7, 9.4 chạm vật, golden |
 | 3. Nói chuyện | `talk` cho mọi loại người + tác giả | 9.1 talk, 9.3 #8, #9, #14 |
 | 4. Hành động | `sit` → `buy` → `feed` → `photo` (mỗi cái một PR được) | 9.3 #10–13 |
@@ -328,7 +328,7 @@ Mỗi giai đoạn một PR, `npm run check` xanh, golden và ảnh chuẩn khô
 ## Rà soát (2026-12-11) — điều đã sửa trong bản này
 
 - **Nhà từ bản đồ không chặn gì**: `buildings.js` chỉ `claimRect`, không vào `colliders`; thêm vào `colliders` sẽ đổi golden
-  (`streetlife`, `NavGrid` đọc nó) → thêm `site.blocks` riêng (mục 3). Camera đi dạo cũng phải xét nó (`site.occludes` không biết nhà).
+  (`streetlife`, `NavGrid` đọc nó) → dựng hộp chặn từ `world.buildings` có sẵn, phía app (mục 3). Camera đi dạo cũng phải xét nó (`site.occludes` không biết nhà).
 - **Mặt lát quảng trường tháp** là `landmark.walkHeight`, không phải `site.surface` → nhân vật phải hỏi cả nó.
 - **`tourWords` không chung cho mọi công trình** — chỉ tháp Nghinh Phong có thuyết minh; nút "Nghe" chỉ hiện khi có `tour`.
 - **Bồ câu sợ người trong `world.people`** — nhân vật cũng vậy; cho ăn phải tạm tắt.
