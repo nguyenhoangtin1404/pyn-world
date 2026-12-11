@@ -765,3 +765,32 @@ input[type='range'] {
   content: '✓';
   font-weight: 700;
 }
+
+/* Virtual stick of the stroll (phones only: shown by app/walkpad.js) */
+#walk-stick {
+  position: fixed;
+  left: calc(24px + env(safe-area-inset-left));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  touch-action: none;
+  user-select: none;
+  z-index: 30;
+}
+#walk-stick[hidden] { display: none; }
+/* (an open panel is being used: the stick would sit over its controls) */
+body:has(#panel:not(.collapsed)) #walk-stick { visibility: hidden; }
+#walk-stick .knob {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}

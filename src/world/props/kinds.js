@@ -11,11 +11,12 @@ import { RURAL } from './rural.js';
 // `radius`: metres of ground it takes (trees keep off, people walk round it); `along`: it is a stretch of
 // `o.length` metres that rows (features/props.js) lay end to end; `build(o)`: its parts (the helpers of
 // world/lowpoly.js), `o` being the item's options ({ color, accent, length, … }); `box: [w, d]`: collide as
-// a box (w along x) rather than a circle; `size: [[kind, metres], …]`: what it measures, for the scale audit (world/scale.js SIZES). Everything is static: it all goes into the world's batch.
+// a box (w along x) rather than a circle; `walk`: for a walker (stroll mode) its collider is not a wall: 'open' = nothing blocks, or a function giving the
+// boxes [x, z, w, d] (metres, its own frame) that do (a city block's lots, a room's walls); `size: [[kind, metres], …]`: what it measures, for the scale audit (world/scale.js SIZES). Everything is static: it all goes into the world's batch.
 
 /**
  * @typedef {{ color?: string, accent?: string, length: number, [option: string]: any }} PropOptions
- * @typedef {{ name: string, radius: number, along?: boolean, size?: [kind: import('../scale.js').SizeKind, metres: number][], box?: (o: PropOptions) => [number, number], build(o: PropOptions): any[] }} PropKind
+ * @typedef {{ name: string, radius: number, along?: boolean, size?: [kind: import('../scale.js').SizeKind, metres: number][], box?: (o: PropOptions) => [number, number], walk?: 'open' | ((o: PropOptions) => [x: number, z: number, w: number, d: number][]), deck?: (o: PropOptions) => [x: number, z: number, w: number, d: number, top: number][], build(o: PropOptions): any[] }} PropKind
  */
 
 const WOOD = '#9a6b43', DARK_WOOD = '#6e4a2e', STONE = '#b8b2a6', LEAF = '#5f9e4a';

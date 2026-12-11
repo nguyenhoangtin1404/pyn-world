@@ -111,7 +111,7 @@ export default {
     paveSidewalks(b, { ring: ringLine, circle: net.circle, streets });
 
     const system = b.finish();
-    world.roads.push({ id, width, heightAt: b.h.circle, routes: b.routes, shared, signals: b.signals.map((x) => x.signal), gates: crossings.map((x) => x.gate), junctions: junctionsAt });
+    world.roads.push({ id, width, heightAt: b.h.circle, routes: b.routes, shared, signals: b.signals.map((x) => x.signal), gates: crossings.map((x) => x.gate), crossings: crossings.map((x) => ({ p: x.p })), junctions: junctionsAt });
     return system;
   },
 };

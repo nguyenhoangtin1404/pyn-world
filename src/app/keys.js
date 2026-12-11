@@ -40,6 +40,7 @@ export function createKeyHandler(app) {
     if (spot) {
       // Features put these spots in the world; a world without sheep has no sheep to fly to.
       actions.stopTour(true);
+      if (state.mode === 'walk') actions.toggleWalk(); // (leave the stroll first)
       const p = world.spots[spot.id];
       if (!p) return hud.toast(t('toast.noSpot'));
       rig.flyToSpot(p);
@@ -55,11 +56,16 @@ export function createKeyHandler(app) {
       case 'KeyI':
         actions.toggleTour();
         break;
+      case 'KeyR':
+        actions.toggleWalk();
+        break;
       case 'Escape':
-        actions.stopTour();
+        if (state.mode === 'walk') actions.toggleWalk();
+        else actions.stopTour();
         break;
       case 'KeyB':
         actions.stopTour(true);
+        if (state.mode === 'walk') actions.toggleWalk();
         rig.nextBridge();
         state.mode = 'bridge';
         hud.sync();

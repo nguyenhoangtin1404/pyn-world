@@ -180,3 +180,15 @@ for (const [l, expected] of [
     expect(page.errors).toEqual([]);
   });
 }
+
+// The stroll's button and toast follow the language (?lang=en).
+test('?lang=en: the stroll button and its toast are in English', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.goto('/?world=nghinhphong&clock=fast&lang=en');
+  await waitForWorld(page, 'nghinhphong');
+  await page.locator('#panel-toggle').click();
+  await expect(page.locator('#walk-btn')).toContainText('Stroll');
+  await page.keyboard.press('KeyR');
+  await expect(page.locator('#toast')).toContainText('Strolling');
+  expect(page.errors).toEqual([]);
+});

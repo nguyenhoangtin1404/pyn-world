@@ -78,6 +78,10 @@ const backWindow = (x, d, ww = 1.8) => [box(ww + 0.2, 1.5, 0.08, '#f4efe4', [x, 
 /** Where each piece stands: [piece, x, z, turn]. @param {any[][]} list */
 const furnish = (list) => list.flatMap(([build, x, z, ry = 0, y = FLOOR]) => put(build(), x, y, z, ry));
 
+// The walls of a 14 × 10 room (back and sides; the front is open): the floor is for walking.
+/** @type {() => [number, number, number, number][]} */
+const ROOM_WALLS = () => [[0, -5.1, 14.4, 0.2], [-7.1, 0, 0.2, 10], [7.1, 0, 0.2, 10]];
+
 /** @type {Record<string, PropKind>} */
 export const INTERIOR = {
   desk: piece('Bàn làm việc', 1.0, () => desk(), () => [1.6, 0.8], [['desk', 0.78]]),
@@ -93,7 +97,7 @@ export const INTERIOR = {
   rack: piece('Giá treo quần áo', 1.0, () => rack(), () => [1.9, 0.5]),
 
   'room-office': {
-    name: 'Văn phòng (phim trường)', radius: 8, size: [['storey', 3.6], ['desk', 0.78], ['chair', 0.5]], box: () => [14, 10],
+    name: 'Văn phòng (phim trường)', radius: 8, size: [['storey', 3.6], ['desk', 0.78], ['chair', 0.5]], box: () => [14, 10], walk: ROOM_WALLS,
     build: () => [
       ...room(14, 10, 3.6, '#c9c3b8', '#e8ecef'), ...backWindow(-3.8, 10, 2.6), ...backWindow(3.8, 10, 2.6),
       ...furnish([
@@ -104,7 +108,7 @@ export const INTERIOR = {
     ],
   },
   'room-bank': {
-    name: 'Ngân hàng (phim trường)', radius: 8, size: [['storey', 3.8]], box: () => [14, 10],
+    name: 'Ngân hàng (phim trường)', radius: 8, size: [['storey', 3.8]], box: () => [14, 10], walk: ROOM_WALLS,
     build: () => [
       ...room(14, 10, 3.8, '#d6cdb8', '#efe7d6'), ...backWindow(5.2, 10, 1.6),
       ...furnish([
@@ -115,7 +119,7 @@ export const INTERIOR = {
     ],
   },
   'room-restaurant': {
-    name: 'Nhà hàng (phim trường)', radius: 8, size: [['storey', 3.6]], box: () => [14, 10],
+    name: 'Nhà hàng (phim trường)', radius: 8, size: [['storey', 3.6]], box: () => [14, 10], walk: ROOM_WALLS,
     build: () => {
       const sets = [];
       for (const [x, z] of [[-3.8, 0.8], [0, 0.8], [3.8, 0.8], [-3.8, 3.6], [0, 3.6], [3.8, 3.6]]) {
@@ -131,7 +135,7 @@ export const INTERIOR = {
     },
   },
   'room-hotel': {
-    name: 'Phòng khách sạn (phim trường)', radius: 8, size: [['storey', 3.4]], box: () => [14, 10],
+    name: 'Phòng khách sạn (phim trường)', radius: 8, size: [['storey', 3.4]], box: () => [14, 10], walk: ROOM_WALLS,
     build: () => [
       ...room(14, 10, 3.4, '#8f7b6a', '#efe3d1'), ...backWindow(-4.5, 10, 2.4), ...backWindow(4.5, 10, 1.4),
       ...furnish([
@@ -141,7 +145,7 @@ export const INTERIOR = {
     ],
   },
   'room-shop': {
-    name: 'Cửa hàng (phim trường)', radius: 8, size: [['storey', 3.6]], box: () => [14, 10],
+    name: 'Cửa hàng (phim trường)', radius: 8, size: [['storey', 3.6]], box: () => [14, 10], walk: ROOM_WALLS,
     build: () => [
       ...room(14, 10, 3.6, '#c9bfa6', '#f4ead7'),
       ...furnish([

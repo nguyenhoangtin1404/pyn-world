@@ -10,6 +10,8 @@ import { createLoader } from './app/loader.js';
 import { createKeyHandler } from './app/keys.js';
 import { createTour } from './app/tour.js';
 import { createHostCard } from './app/host.js';
+import { createWalk } from './app/walk.js';
+import { createWalkPad } from './app/walkpad.js';
 import { QUALITY, createResolutionAdapter, createStats, qualityTier } from './app/perf.js';
 import { showFallback } from './app/fallback.js';
 import { onLangChange, t, tr } from './app/i18n.js';
@@ -82,7 +84,6 @@ let sound = null, soundAge = 0; // what the camera hears (world.listen), and how
 const post = new PostFX(renderer);
 const rig = new CameraRig(camera, renderer.domElement);
 let world = null; // the World on screen (null while the next one is being built)
-if (import.meta.env.DEV) window.__pyn = { get W() { return world; }, renderer, post, rig, camera, state, switchWorld: (id) => switchWorld(id) };
 
 const adaptResolution = createResolutionAdapter(renderer, MAX_DPR, resize, Math.min(quality.minDpr, MAX_DPR));
 const stats = createStats(renderer);
@@ -98,6 +99,18 @@ function resize() {
 
 let hud;
 let landmarkIndex = -1;
+// Stroll mode (R): the viewer walks an avatar through the world (app/walk.js).
+const walkPad = createWalkPad();
+const walk = createWalk({ rig, pad: walkPad, world: () => (state.switchingTo ? null : world) }); // (not while the next world is being built)
+// Out of the stroll, back in the overview (the HUD follows). Whoever flies the camera elsewhere calls this first.
+function leaveWalk() {
+  if (!walk.active) return;
+  walk.exit();
+  walkPad.show(false);
+  state.mode = 'overview';
+  hud?.sync();
+}
+if (import.meta.env.DEV) window.__pyn = { get W() { return world; }, renderer, post, rig, camera, state, walk, walkPad, switchWorld: (id) => switchWorld(id) };
 const tour = createTour({ rig, camera, muted: () => state.muted, volume: () => state.volume, base: import.meta.env.BASE_URL, duck: (on) => audio.duck(on), onEnd: () => document.getElementById('app').classList.remove('touring') });
 // The GPU took the context away (out of memory, a driver reset): the world can't be drawn again from here —
 // stop the loop and offer a reload instead of a frozen picture.
@@ -114,6 +127,7 @@ const actions = {
   // False when there is nothing to follow in this world (no vehicles, say).
   setMode(id) {
     tour.stop();
+    if (rig.canSetMode(id)) leaveWalk(); // (a refused key leaves the stroll alone)
     if (!rig.setMode(id)) {
       hud.toast(t('toast.nothingToFollow'));
       return false;
@@ -125,6 +139,7 @@ const actions = {
   // Famous buildings (worlds from map data): fly to the next one.
   flyToLandmark() {
     tour.stop();
+    leaveWalk();
     const list = world?.landmarks ?? [];
     if (!list.length) {
       hud.toast(t('toast.noLandmark'));
@@ -140,6 +155,7 @@ const actions = {
   // The narrated tour of the (first) landmark that has one: I to start, again (or Esc) to stop.
   toggleTour(auto = false) {
     if (tour.active) return actions.stopTour();
+    leaveWalk();
     const lm = world?.landmarks.find((l) => l.tour?.length);
     if (!lm) return hud.toast(t('toast.noTour'));
     if (!auto) audio.init(); // (a page that starts it by itself can't make sound yet)
@@ -224,11 +240,34 @@ const hostCard = createHostCard({
   world: () => world,
   onOpen: () => {
     actions.stopTour(true);
+    leaveWalk();
     if (rig.mode !== 'overview') rig.setMode('overview', { fly: false });
     state.mode = 'overview';
     hud?.sync();
   },
 });
+
+// R: stroll through the world with an avatar of one's own; again (or Esc) to stop. False when it can't start.
+actions.toggleWalk = () => {
+  if (walk.active) {
+    leaveWalk();
+    hud.toast(t('toast.walkOff'));
+    return false;
+  }
+  actions.stopTour(true);
+  hostCard.hide();
+  if (!walk.enter()) {
+    hud.toast(t('toast.noWalk'));
+    return false;
+  }
+  state.mode = 'walk';
+  walkPad.show(true);
+  // On a phone the stick takes the bottom left, where the open panel's controls are: fold the panel away.
+  if (matchMedia('(pointer: coarse)').matches && !document.getElementById('panel').classList.contains('collapsed')) document.getElementById('panel-toggle').click();
+  hud.sync();
+  hud.toast(t(matchMedia('(pointer: coarse)').matches ? 'toast.walkOnTouch' : 'toast.walkOn'));
+  return true;
+};
 
 const onKey = createKeyHandler({ state, actions, rig, audio, worlds: SHOWN, hud: () => hud, world: () => world, switchWorld });
 
@@ -256,6 +295,7 @@ function frame() {
   hud.setClock(state.hour);
 
   world.update({ dt, raw, speed: state.speed, camera });
+  walk.update(raw); // (the viewer's own avatar: moves even while the world is paused)
   tour.update(Math.min(delta, 1)); // (real time: the narrator speaks in it)
   rig.update(raw);
   world.lateUpdate({ raw, camera, focus: rig.focus });
@@ -331,6 +371,7 @@ async function switchWorld(id) {
   state.switchingTo = worldId(id); // the world picker shows it pending and waits
   tour.stop();
   hostCard.hide();
+  leaveWalk(); // (before the world is disposed: the avatar is taken out of it)
   hud.sync();
   const cfg = await loadWorld(id).catch((err) => console.error(err)); // (a hidden world's config: loaded only now)
   if (!cfg) {
@@ -380,7 +421,8 @@ async function boot() {
   // A visitor who just arrives (no ?world=, no ?notour) is given the narrated tour of the landmark — unless
   // they asked their system for less motion: then the camera stays put until they start it.
   const params = new URLSearchParams(location.search);
-  if (!params.has('world') && !params.has('notour') && !reducedMotion()) actions.toggleTour(true);
+  if (params.has('walk')) actions.toggleWalk();
+  else if (!params.has('world') && !params.has('notour') && !reducedMotion()) actions.toggleTour(true);
 }
 
 boot();

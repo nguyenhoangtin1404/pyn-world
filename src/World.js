@@ -110,6 +110,10 @@ export class World {
     this.host = null;
     /** @type {Outputs['anchors']} */
     this.anchors = {};
+    /** @type {Outputs['walkBlocks']} */
+    this.walkBlocks = [];
+    /** @type {Outputs['walkDecks']} */
+    this.walkDecks = [];
     /** @type {Map<string, any>} shared helpers created by the first feature that needs them */
     this.services = new Map();
     /** @type {{ tick(world: World, f: Frame): void }[]} the services that keep up with the clock: tick() each frame, before the systems */
@@ -365,7 +369,7 @@ export class World {
       c.moving = v.v > 0.5;
       vehicles.push(c);
     }
-    for (const p of this.people) people.push(p.pos ?? p.person.group.position);
+    for (const p of this.people) if (!/** @type {any} */ (p).quiet) people.push(p.pos ?? p.person.group.position);
     for (const p of /** @type {any[]} */ (this.pedestrians)) if (p.group.visible) people.push(p.pos ?? p.person.group.position);
     for (const add of this.voices) add(people); // (the beach…)
     return soundLevels(ear, { shore, waterY: WATER_Y, vehicles, people, map: this.scale.map, props: this.scale.props });

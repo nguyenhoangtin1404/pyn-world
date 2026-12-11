@@ -280,6 +280,8 @@ export interface Road {
   shared: number;
   signals: SignalCycle[];
   gates: import('./world/roads/signals.js').CrossingGate[];
+  /** Where the road crosses the railway: the world [x, z] of its centre line on the rails (a walker may cross there). */
+  crossings: { p: [number, number] }[];
   junctions: { p: [number, number]; signals: SignalCycle[] }[];
   routes: { id: string; path: LoopPath; stops: StopPoint[]; group: string; start: number }[];
 }
@@ -406,4 +408,74 @@ export interface WorldOutputs {
   host: Host | null;
   /** Named places on the drawn ground (features/props.js, items with an id): where a film scene sets up. */
   anchors: Record<string, { x: number; y: number; z: number; ry: number }>;
+  /** Boxes a walker may not enter that no collider shows (the lots of a city block, the walls of a room): features/props.js. */
+  walkBlocks: WalkBox[];
+  /** Raised floors a walker may stand on, over water too (a landing stage, a monkey bridge): features/props.js. */
+  walkDecks: WalkDeck[];
+}
+
+// ---------------------------------------------------------------- Walking (world/stroll.js)
+
+/** A raised floor (same frame as colliders): walkable at height `y` inside the box, its two ends (along its
+ *  local x) reached by a slope down to the ground. */
+export interface WalkDeck {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rot: number;
+  /** Height of the floor. */
+  y: number;
+}
+
+/** A building's footprint as a box (same frame as colliders) and the height of its roof. */
+export interface WalkBox {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rot: number;
+  /** Height of the foot of the walls. */
+  y0: number;
+  /** Height of the roof. */
+  y1: number;
+}
+
+/** What a walking avatar needs to know about a world, taken out of the World by `sourceOf`. */
+export interface GroundSource {
+  size: number;
+  /** World.scale.props. */
+  k: number;
+  site: {
+    walkHeight(x: number, z: number): number;
+    colliders: any[];
+    tunnel?: { footprint(x: number, z: number, margin?: number): boolean } | null;
+  };
+  track: { distanceTo(x: number, z: number, max?: number): number };
+  buildings: BuildingDrawn[];
+  /** Boxes that block a walker besides the buildings (World.walkBlocks). */
+  walkBlocks?: WalkBox[];
+  /** Raised floors (World.walkDecks). */
+  walkDecks?: WalkDeck[];
+  landmarks: { plaza?: { x: number; z: number }[]; walkHeight?: (x: number, z: number) => number }[];
+  /** Where a road runs over the rails, world [x, z]. */
+  crossings: [number, number][];
+}
+
+/** The rules of where a walking avatar may stand. */
+export interface Ground {
+  k: number;
+  blocks: WalkBox[];
+  heightAt(x: number, z: number): number;
+  /** The height of the feet at (x, z), or null where one may not stand (or the step up from `fromY` is too high). */
+  canStand(x: number, z: number, fromY?: number): number | null;
+  segmentBlocked(a: Vector3, b: Vector3): boolean;
+}
+
+/** A walking direction from the keys or the virtual stick: x to the right, z forward, length ≤ 1. */
+export interface WalkInput {
+  x: number;
+  z: number;
+  /** Shift held, or the stick pushed near its rim. */
+  run: boolean;
 }

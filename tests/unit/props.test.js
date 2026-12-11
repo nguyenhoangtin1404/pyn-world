@@ -37,3 +37,33 @@ describe('placements', () => {
     expect(() => placements({ kind: 'bench' }, rng, 1)).toThrow(/cần at/);
   });
 });
+
+describe('what blocks a walker', () => {
+  const boxOf = (g) => (g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox));
+  for (const [n, set, tall] of [[1, undefined, 0], [7, undefined, 0.8], [3, ['bank', 'office', 'hotel', 'restaurant'], 0], [5, ['shop', 'restaurant', 'shophouse', 'bank'], 0]]) {
+    it(`the lots of a city block (n ${n}) are where its buildings are drawn`, () => {
+      const o = { n, set, tall, length: 0 };
+      const boxes = PROPS.cityblock.walk(o);
+      expect(boxes.length).toBeGreaterThanOrEqual(4);
+      const tallParts = PROPS.cityblock.build(o).map((g) => boxOf(g)).filter((b) => b.max.y > 3.5 && b.max.y - b.min.y > 2 && b.max.x - b.min.x > 3); // (roofs and walls, not lamps or trees)
+      for (const [x, z, w, d] of boxes) {
+        const inside = tallParts.filter((b) => Math.abs((b.min.x + b.max.x) / 2 - x) < w / 2 && Math.abs((b.min.z + b.max.z) / 2 - z) < d / 2);
+        expect(inside.length, `a building at (${x}, ${z})`).toBeGreaterThan(0);
+      }
+    });
+  }
+  it('a park blocks at its fountain, every tree trunk and every bench', () => {
+    const boxes = PROPS.park.walk({ n: 3, length: 0 });
+    const hit = (b) => boxes.some(([x, z, w, d]) => Math.abs((b.min.x + b.max.x) / 2 - x) <= w / 2 && Math.abs((b.min.z + b.max.z) / 2 - z) <= d / 2);
+    const parts = PROPS.park.build({ n: 3, length: 0 }).map((g) => boxOf(g));
+    const trunks = parts.filter((b) => b.max.y - b.min.y > 2 && b.max.x - b.min.x < 1); // (2.4 tall, 0.5 wide)
+    const seats = parts.filter((b) => Math.abs(b.max.y - 0.7) < 0.03 && b.max.y - b.min.y < 0.1); // (the seat planks at 0.66)
+    expect(trunks).toHaveLength(14);
+    expect(seats).toHaveLength(4);
+    for (const b of [...trunks, ...seats]) expect(hit(b), `blocked at (${b.min.x}, ${b.min.z})`).toBe(true);
+  });
+  it('a room blocks with its walls, a field with nothing', () => {
+    expect(PROPS['room-office'].walk({ length: 3 })).toHaveLength(3);
+    expect(PROPS.paddy.walk).toBe('open');
+  });
+});

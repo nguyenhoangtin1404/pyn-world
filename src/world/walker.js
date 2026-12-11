@@ -62,6 +62,20 @@ export class Walker {
     return d < 0.3;
   }
 
+  // Walk `s` units toward `heading` (the caller moved pos); the legs follow the distance, like step().
+  // s === 0: stand and idle.
+  moveBy(s, heading, dt, t) {
+    if (s > 0) {
+      this.heading = turnToward(this.heading, heading, Math.min(1, dt * 8));
+      this.gait += (s * Math.PI) / (STEP_LENGTH * this.group.scale.x);
+      this.sync();
+      this.person.walk(this.gait + this.person.phase);
+    } else {
+      this.sync();
+      this.person.idle(t);
+    }
+  }
+
   idle(t) {
     if (this.waving) this.person.wave(t);
     else this.person.idle(t);

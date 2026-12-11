@@ -104,3 +104,13 @@ test('quick views: the tower, the tourists, the balloons', async ({ page }) => {
   for (const key of ['B', 'F', 'G', 'K', 'J', 'L', 'N']) await expect(help.locator('div:not([hidden]) > dt', { hasText: new RegExp(`^${key}$`) })).toHaveCount(0);
   expect(page.errors).toEqual([]);
 });
+
+test('the shortcuts list has R on every world', async ({ page }) => {
+  for (const id of ['nghinhphong', 'pyn']) {
+    await openWorld(page, id);
+    const row = page.locator('#help dl > div', { has: page.locator('dt kbd', { hasText: /^R$/ }) });
+    await expect(row).toHaveCount(1);
+    expect(await row.evaluate((el) => el.hidden)).toBe(false);
+  }
+  expect(page.errors).toEqual([]);
+});
