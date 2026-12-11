@@ -407,3 +407,45 @@ export interface WorldOutputs {
   /** Named places on the drawn ground (features/props.js, items with an id): where a film scene sets up. */
   anchors: Record<string, { x: number; y: number; z: number; ry: number }>;
 }
+
+// ---------------------------------------------------------------- Walking (world/stroll.js)
+
+/** A building's footprint as a box (same frame as colliders) and the height of its roof. */
+export interface WalkBox {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rot: number;
+  /** Height of the foot of the walls. */
+  y0: number;
+  /** Height of the roof. */
+  y1: number;
+}
+
+/** What a walking avatar needs to know about a world, taken out of the World by `sourceOf`. */
+export interface GroundSource {
+  size: number;
+  /** World.scale.props. */
+  k: number;
+  site: {
+    walkHeight(x: number, z: number): number;
+    colliders: any[];
+    tunnel?: { footprint(x: number, z: number, margin?: number): boolean } | null;
+  };
+  track: { distanceTo(x: number, z: number, max?: number): number };
+  buildings: BuildingDrawn[];
+  landmarks: { plaza?: { x: number; z: number }[]; walkHeight?: (x: number, z: number) => number }[];
+  /** Where a road runs over the rails, world [x, z]. */
+  crossings: [number, number][];
+}
+
+/** The rules of where a walking avatar may stand. */
+export interface Ground {
+  k: number;
+  blocks: WalkBox[];
+  heightAt(x: number, z: number): number;
+  /** The height of the feet at (x, z), or null where one may not stand (or the step up from `fromY` is too high). */
+  canStand(x: number, z: number, fromY?: number): number | null;
+  segmentBlocked(a: Vector3, b: Vector3): boolean;
+}
