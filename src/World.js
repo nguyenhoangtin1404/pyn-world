@@ -367,7 +367,7 @@ export class World {
       c.moving = v.v > 0.5;
       vehicles.push(c);
     }
-    for (const p of this.people) people.push(p.pos ?? p.person.group.position);
+    for (const p of this.people) if (!/** @type {any} */ (p).quiet) people.push(p.pos ?? p.person.group.position);
     for (const p of /** @type {any[]} */ (this.pedestrians)) if (p.group.visible) people.push(p.pos ?? p.person.group.position);
     for (const add of this.voices) add(people); // (the beach…)
     return soundLevels(ear, { shore, waterY: WATER_Y, vehicles, people, map: this.scale.map, props: this.scale.props });

@@ -370,4 +370,37 @@ test('the stick is hidden on a desktop', async ({ page }) => {
   await page.keyboard.press('KeyR');
   expect(await page.evaluate(() => window.__pyn.walk.active)).toBe(true); // (the stroll did start)
   await expect(page.locator('#walk-stick')).toBeHidden();
+  expect(page.errors).toEqual([]);
+});
+
+// The avatar is in world.people (the doors open for it) but is not a voice: a lone stroller is not a crowd.
+test('the avatar alone adds no crowd noise', async ({ page }) => {
+  await openWorld(page, 'nghinhphong', { paused: true });
+  await page.keyboard.press('KeyR');
+  const r = await page.evaluate(() => {
+    const { walk, W } = window.__pyn;
+    const p = walk.avatar.pos;
+    // a spot far from everyone else: the avatar stands in the middle of nowhere for the ear
+    const at = { x: p.x, y: p.y + 1.8, z: p.z };
+    const withAvatar = W.listen(at).crowd;
+    const i = W.people.indexOf(walk.avatar);
+    W.people.splice(i, 1);
+    const without = W.listen(at).crowd;
+    W.people.splice(i, 0, walk.avatar);
+    return { withAvatar, without, listed: i >= 0 };
+  });
+  expect(r.listed).toBe(true);
+  expect(r.withAvatar).toBe(r.without);
+});
+
+// A camera key with nothing to show (2 = the train, and NGHINH PHONG has none) is refused: the stroll goes on.
+test('a refused camera key keeps the stroll', async ({ page }) => {
+  await openWorld(page, 'nghinhphong', { paused: true });
+  await page.keyboard.press('KeyR');
+  expect(await page.evaluate(() => window.__pyn.rig.canSetMode('train'))).toBe(false);
+  await page.keyboard.press('Digit2');
+  expect(await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.walk.active])).toEqual(['walk', true]);
+  await page.keyboard.press('Digit1'); // an accepted one leaves it
+  expect(await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.walk.active])).toEqual(['overview', false]);
+  expect(page.errors).toEqual([]);
 });

@@ -34,6 +34,7 @@ export const strings = {
   'keys.walkMove': '산책 중: WASD / 방향키로 걷기, Shift로 달리기, 마우스를 끌어 둘러보기',
   'walk.stick': '걷기용 조이스틱',
   'toast.walkOn': '🚶 산책 중 — WASD로 걷고, Esc로 그만두기',
+  'toast.walkOnTouch': '🚶 조이스틱을 끌어 걷고, 🚶를 다시 눌러 그만두기',
   'toast.walkOff': '산책 끝',
   'toast.noWalk': '아직 산책할 수 없습니다 — 월드를 만드는 중입니다',
   'keys.pixel': '픽셀 아트 단계 바꾸기',

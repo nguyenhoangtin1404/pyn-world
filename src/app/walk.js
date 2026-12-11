@@ -67,6 +67,7 @@ export function createWalk({ rig, world, pad }) {
       const a = new Walker(mulberry32(1404), g.heightAt, { kind: 'tourist' });
       a.group.scale.multiplyScalar(k);
       a.pos.copy(at);
+      /** @type {any} */ (a).quiet = true; // (stays in world.people for the doors, but isn't a voice: World.listen skips it)
       a.heading = Math.atan2(at.x - rig.camera.position.x, at.z - rig.camera.position.z); // looking away from where the camera was
       a.sync();
       w.scene.add(a.group);
@@ -112,6 +113,7 @@ export function createWalk({ rig, world, pad }) {
     },
 
     update(raw) {
+      if (!avatar) return;
       const v = pad?.vector;
       walk.tick(raw, v && Math.hypot(v.x, v.z) > 0 ? v : keysVector(rig.keys));
     },

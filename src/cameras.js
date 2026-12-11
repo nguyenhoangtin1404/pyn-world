@@ -85,7 +85,11 @@ export class CameraRig {
     dom.addEventListener('pointerdown', (e) => {
       if (!this.isLook && this.mode !== 'walk') return;
       drag = { x: e.clientX, y: e.clientY, mode: this.mode };
-      dom.setPointerCapture(e.pointerId);
+      try {
+        dom.setPointerCapture(e.pointerId);
+      } catch {
+        /* a pointer that is already gone */
+      }
     });
     dom.addEventListener('pointermove', (e) => {
       if (!drag) return;
@@ -167,15 +171,20 @@ export class CameraRig {
     return FOLLOW[this.mode] && this.followTarget ? this.followTarget.label : null;
   }
 
+  // Would setMode(mode) be accepted? (Nothing to follow, no train, no stroll under way: no.)
+  canSetMode(mode) {
+    if (!this.train && (mode === 'train' || LOOK_MODES.has(mode))) return false;
+    if (mode === 'walk' && !this.walk) return false;
+    return !FOLLOW[mode] || this.followables[FOLLOW[mode].list].length > 0;
+  }
+
   // Returns false (and changes nothing) for a follow mode with nothing to follow in this world, or
   // a train camera in a world without a train.
   setMode(mode, { fly = true } = {}) {
-    if (!this.train && (mode === 'train' || LOOK_MODES.has(mode))) return false;
-    if (mode === 'walk' && !this.walk) return false;
+    if (!this.canSetMode(mode)) return false;
     // Pressing the same follow key again moves on to the next person / bird / vehicle.
     if (FOLLOW[mode]) {
       const list = this.followables[FOLLOW[mode].list];
-      if (!list.length) return false;
       this.followIndex[mode] = ((this.followIndex[mode] ?? -1) + 1) % list.length;
       this.followTarget = list[this.followIndex[mode]];
     }
@@ -321,7 +330,7 @@ export class CameraRig {
       place(this.walkNow);
       const half = this.size / 2;
       const inside = Math.abs(C.x) < half && Math.abs(C.z) < half;
-      const g = inside ? this.heightAt(C.x, C.z) + 1.2 : BASE_Y - 8;
+      const g = inside ? this.heightAt(C.x, C.z) + 1.2 * k : BASE_Y - 8;
       if (C.y < g) C.y = g;
       cam.lookAt(T);
       this.focus.copy(T);

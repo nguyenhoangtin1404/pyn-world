@@ -781,6 +781,8 @@ input[type='range'] {
   z-index: 30;
 }
 #walk-stick[hidden] { display: none; }
+/* (an open panel is being used: the stick would sit over its controls) */
+body:has(#panel:not(.collapsed)) #walk-stick { visibility: hidden; }
 #walk-stick .knob {
   position: absolute;
   left: 40px;

@@ -67,6 +67,8 @@ test('strolling on a phone: the stick walks, a swipe looks around', async ({ pag
   await openWorld(page, 'nghinhphong', { paused: true });
   await page.locator('#panel-toggle').tap();
   await page.locator('#walk-btn').tap();
+  await expect(page.locator('#toast')).toContainText('Kéo cần gạt'); // (not "WASD … Esc": a phone has neither)
+  await expect(page.locator('#panel')).toHaveClass(/collapsed/); // (the stick would sit over the panel's controls)
   const stick = page.locator('#walk-stick');
   await expect(stick).toBeVisible();
   await expect(stick).toHaveAttribute('aria-label', 'Cần gạt để đi');
@@ -123,4 +125,5 @@ test('strolling on a phone: the stick walks, a swipe looks around', async ({ pag
   const after = await page.evaluate(() => window.__pyn.walk.avatar.pos.clone());
   await page.evaluate(() => { for (let i = 0; i < 20; i++) window.__pyn.walk.update(0.05); });
   expect(await moved(after)).toBeLessThan(0.01);
+  expect(page.errors).toEqual([]);
 });

@@ -101,7 +101,7 @@ let hud;
 let landmarkIndex = -1;
 // Stroll mode (R): the viewer walks an avatar through the world (app/walk.js).
 const walkPad = createWalkPad();
-const walk = createWalk({ rig, pad: walkPad, world: () => (state.switchingTo ? null : world) }) // (not while the next world is being built);
+const walk = createWalk({ rig, pad: walkPad, world: () => (state.switchingTo ? null : world) }); // (not while the next world is being built)
 // Out of the stroll, back in the overview (the HUD follows). Whoever flies the camera elsewhere calls this first.
 function leaveWalk() {
   if (!walk.active) return;
@@ -127,7 +127,7 @@ const actions = {
   // False when there is nothing to follow in this world (no vehicles, say).
   setMode(id) {
     tour.stop();
-    leaveWalk();
+    if (rig.canSetMode(id)) leaveWalk(); // (a refused key leaves the stroll alone)
     if (!rig.setMode(id)) {
       hud.toast(t('toast.nothingToFollow'));
       return false;
@@ -262,8 +262,10 @@ actions.toggleWalk = () => {
   }
   state.mode = 'walk';
   walkPad.show(true);
+  // On a phone the stick takes the bottom left, where the open panel's controls are: fold the panel away.
+  if (matchMedia('(pointer: coarse)').matches && !document.getElementById('panel').classList.contains('collapsed')) document.getElementById('panel-toggle').click();
   hud.sync();
-  hud.toast(t('toast.walkOn'));
+  hud.toast(t(matchMedia('(pointer: coarse)').matches ? 'toast.walkOnTouch' : 'toast.walkOn'));
   return true;
 };
 

@@ -34,6 +34,7 @@ export const strings = {
   'keys.walkMove': '漫步时：WASD / 方向键行走，Shift 奔跑，拖动鼠标环顾四周',
   'walk.stick': '行走摇杆',
   'toast.walkOn': '🚶 漫步中 — WASD 行走，Esc 结束',
+  'toast.walkOnTouch': '🚶 拖动摇杆行走，再点一次 🚶 结束',
   'toast.walkOff': '漫步结束',
   'toast.noWalk': '暂时无法漫步 — 世界还在构建中',
   'keys.pixel': '切换像素画等级',

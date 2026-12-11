@@ -190,4 +190,5 @@ test('?lang=en: the stroll button and its toast are in English', async ({ page }
   await expect(page.locator('#walk-btn')).toContainText('Stroll');
   await page.keyboard.press('KeyR');
   await expect(page.locator('#toast')).toContainText('Strolling');
+  expect(page.errors).toEqual([]);
 });
