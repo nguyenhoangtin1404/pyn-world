@@ -42,3 +42,18 @@ test('the panel, the shortcuts and the author\'s card pass axe', async ({ page }
   await check(page, '#host-card');
   expect(page.errors).toEqual([]);
 });
+
+// Strolling (R): the walk button has a readable name, and the panel and the stroll HUD stay free of
+// serious/critical violations while the avatar walks. (The phone's stick is checked in mobile.spec.js.)
+test('strolling passes axe and the walk button has a name', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'nghinhphong', { paused: true });
+  await page.locator('#panel-toggle').click();
+  await expect(page.getByRole('button', { name: /Đi dạo/ })).toBeVisible();
+  await page.keyboard.press('KeyR');
+  await expect.poll(() => page.evaluate(() => window.__pyn.rig.mode)).toBe('walk');
+  await page.evaluate(() => { for (let i = 0; i < 20; i++) window.__pyn.walk.tick(0.05, { x: 0, z: 1, run: false }); });
+  await check(page, '#panel');
+  await check(page, '#toast');
+  expect(page.errors).toEqual([]);
+});

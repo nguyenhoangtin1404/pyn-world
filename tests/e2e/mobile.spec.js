@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect, openWorld } from './helpers.js';
 
 // On a phone (project "mobile" in playwright.config.js: Pixel 7, touch, a coarse pointer): NGHINH PHONG
@@ -74,6 +75,9 @@ test('strolling on a phone: the stick walks, a swipe looks around', async ({ pag
   await page.locator('#lang-list [lang="en"]').evaluate((b) => b.click());
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(stick).toHaveAttribute('aria-label', 'Joystick to walk');
+  // The stick passes axe (serious/critical fail).
+  const { violations } = await new AxeBuilder({ page }).include('#walk-stick').analyze();
+  expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)).toEqual([]);
   const box = await stick.boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeGreaterThanOrEqual(44);
