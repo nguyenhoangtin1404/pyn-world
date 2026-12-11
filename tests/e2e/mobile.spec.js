@@ -68,6 +68,12 @@ test('strolling on a phone: the stick walks, a swipe looks around', async ({ pag
   await page.locator('#walk-btn').tap();
   const stick = page.locator('#walk-stick');
   await expect(stick).toBeVisible();
+  await expect(stick).toHaveAttribute('aria-label', 'Cần gạt để đi');
+  // A language change (no reload) re-labels the stick.
+  await page.locator('#lang-btn').evaluate((b) => b.click());
+  await page.locator('#lang-list [lang="en"]').evaluate((b) => b.click());
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(stick).toHaveAttribute('aria-label', 'Joystick to walk');
   const box = await stick.boundingBox();
   expect(box.width).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeGreaterThanOrEqual(44);

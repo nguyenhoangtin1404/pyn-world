@@ -1,5 +1,5 @@
 // @ts-check
-import { t } from './i18n.js';
+import { onLangChange, t } from './i18n.js';
 import { stickVector } from './stick.js';
 
 /** @typedef {import('../types').WalkInput} WalkInput */
@@ -20,6 +20,7 @@ export function createWalkPad() {
   el.setAttribute('role', 'application');
   el.setAttribute('aria-label', t('walk.stick'));
   el.hidden = true;
+  onLangChange(() => el.setAttribute('aria-label', t('walk.stick'))); // (a language change does not reload the page)
   const knob = document.createElement('div');
   knob.className = 'knob';
   el.append(knob);

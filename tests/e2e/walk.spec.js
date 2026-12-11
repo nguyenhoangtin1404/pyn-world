@@ -368,5 +368,6 @@ test('noithat: walks into a room', async ({ page }) => {
 test('the stick is hidden on a desktop', async ({ page }) => {
   await openWorld(page, 'nghinhphong', { paused: true });
   await page.keyboard.press('KeyR');
+  expect(await page.evaluate(() => window.__pyn.walk.active)).toBe(true); // (the stroll did start)
   await expect(page.locator('#walk-stick')).toBeHidden();
 });
