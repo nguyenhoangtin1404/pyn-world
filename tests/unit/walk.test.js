@@ -101,3 +101,35 @@ describe('props that are not walls', () => {
     expect(wb.segmentBlocked(at(0, 90), at(0, 110))).toBe(true);
   });
 });
+
+describe('raised floors (walkDecks)', () => {
+  // A bank at x < 0 (ground 1), water beyond (bed WATER_Y − 3); a bridge at y 2.5 from x = 2 to x = 12 along x,
+  // a second one ending over open water at x = 40 (from x = 30).
+  const wet = WATER_Y - 3;
+  const src2 = {
+    ...src,
+    site: { ...src.site, walkHeight: (x) => (x < 0 || x > 60 ? 1 : wet), colliders: [] },
+    buildings: [],
+    crossings: [],
+    track: { distanceTo: () => 1e9 },
+    walkDecks: [
+      { x: 7, z: 250, w: 10, d: 0.6, rot: 0, y: 2.5 },
+      { x: 35, z: 250, w: 10, d: 0.6, rot: 0, y: 2.5 },
+    ],
+  };
+  const g2 = createGround(src2);
+  it('stands on the floor over water, not beside it', () => {
+    expect(g2.canStand(7, 250)).toBe(2.5);
+    expect(g2.canStand(7, 251)).toBeNull();
+  });
+  it('reaches the floor up a slope from the bank and walks across it', () => {
+    const p = new THREE.Vector3(-3, 1, 250);
+    for (let i = 0; i < 300; i++) stepAvatar(g2, p, WALK_SPEED, 0, 0.05);
+    expect(p.y).toBe(2.5);
+    expect(p.x).toBeGreaterThan(11); // on the far end of the bridge
+  });
+  it('ends over open water: no slope on into the air', () => {
+    expect(g2.canStand(40.1, 250)).toBeNull();
+    expect(g2.canStand(29.9, 250)).toBeNull();
+  });
+});

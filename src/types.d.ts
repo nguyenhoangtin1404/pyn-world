@@ -410,9 +410,23 @@ export interface WorldOutputs {
   anchors: Record<string, { x: number; y: number; z: number; ry: number }>;
   /** Boxes a walker may not enter that no collider shows (the lots of a city block, the walls of a room): features/props.js. */
   walkBlocks: WalkBox[];
+  /** Raised floors a walker may stand on, over water too (a landing stage, a monkey bridge): features/props.js. */
+  walkDecks: WalkDeck[];
 }
 
 // ---------------------------------------------------------------- Walking (world/stroll.js)
+
+/** A raised floor (same frame as colliders): walkable at height `y` inside the box, its two ends (along its
+ *  local x) reached by a slope down to the ground. */
+export interface WalkDeck {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  rot: number;
+  /** Height of the floor. */
+  y: number;
+}
 
 /** A building's footprint as a box (same frame as colliders) and the height of its roof. */
 export interface WalkBox {
@@ -441,6 +455,8 @@ export interface GroundSource {
   buildings: BuildingDrawn[];
   /** Boxes that block a walker besides the buildings (World.walkBlocks). */
   walkBlocks?: WalkBox[];
+  /** Raised floors (World.walkDecks). */
+  walkDecks?: WalkDeck[];
   landmarks: { plaza?: { x: number; z: number }[]; walkHeight?: (x: number, z: number) => number }[];
   /** Where a road runs over the rails, world [x, z]. */
   crossings: [number, number][];

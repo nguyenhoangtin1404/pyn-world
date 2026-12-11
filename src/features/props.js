@@ -128,6 +128,10 @@ export default {
           const S = P * s, c = Math.cos(p.ry), sn = Math.sin(p.ry);
           for (const [bx, bz, w, d] of kind.walk(o)) world.walkBlocks.push({ x: p.x + (bx * c + bz * sn) * S, z: p.z + (-bx * sn + bz * c) * S, w: w * S, d: d * S, rot: p.ry, y0: y, y1: y + 30 * S });
         }
+        if (kind.deck) {
+          const S = P * s, c = Math.cos(p.ry), sn = Math.sin(p.ry);
+          for (const [bx, bz, w, d, top] of kind.deck(o)) world.walkDecks.push({ x: p.x + (bx * c + bz * sn) * S, z: p.z + (-bx * sn + bz * c) * S, w: w * S, d: d * S, rot: p.ry, y: y + top * S });
+        }
       });
     }
     return undefined;

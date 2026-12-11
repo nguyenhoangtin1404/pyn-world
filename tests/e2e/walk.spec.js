@@ -385,6 +385,48 @@ test('maple: crosses the railway only at the level crossing', async ({ page }) =
   expect(page.errors).toEqual([]);
 });
 
+test('mientay: walks out on the landing stage and over a monkey bridge', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'mientay', { paused: true });
+  await page.keyboard.press('KeyR');
+  const r = await page.evaluate(() => {
+    const { walk, rig, W } = window.__pyn;
+    const a = walk.avatar, g = walk.ground;
+    /** From (x, z) on the bank, walk along `yaw` for `secs`; where it ended and how high. */
+    const go = (x, z, yaw, secs) => {
+      a.pos.set(x, g.heightAt(x, z), z);
+      a.sync();
+      rig.walkYaw = yaw;
+      const start = { dry: g.canStand(x, z) !== null };
+      let top = -Infinity;
+      for (let t = 0; t < secs; t += 0.05) {
+        walk.tick(0.05, { x: 0, z: 1, run: false });
+        top = Math.max(top, g.heightAt(a.pos.x, a.pos.z));
+      }
+      return { ...start, top, x: a.pos.x, y: g.heightAt(a.pos.x, a.pos.z), z: a.pos.z, water: W.site.walkHeight(a.pos.x, a.pos.z) };
+    };
+    const stage = W.walkDecks.find((d) => Math.hypot(d.x - W.anchors['ben-song'].x, d.z - W.anchors['ben-song'].z) < 1);
+    const bridge = W.walkDecks.find((d) => Math.hypot(d.x - 76, d.z - 60) < 1);
+    return {
+      decks: W.walkDecks.length,
+      stageY: stage.y,
+      bridgeY: bridge.y,
+      bridgeWest: bridge.x - bridge.w / 2,
+      stage: go(-30, -34, Math.PI, 8), // north bank, walking south onto the stage
+      bridge: go(88, 60, -Math.PI / 2, 20), // east bank, walking west over Kênh B
+    };
+  });
+  expect(r.decks).toBe(4); // the stage and three monkey bridges
+  expect(r.stage.dry).toBe(true);
+  expect(r.stage.y).toBeCloseTo(r.stageY, 5); // out on the planks …
+  expect(r.stage.water).toBeLessThan(-2); // … over the water
+  expect(r.bridge.dry).toBe(true);
+  expect(r.bridge.top).toBe(r.bridgeY); // up on the pole …
+  expect(r.bridge.x).toBeLessThan(r.bridgeWest - 1); // … over the canal and down the far bank
+  expect(r.bridge.water).toBeGreaterThan(-2);
+  expect(page.errors).toEqual([]);
+});
+
 test('the stick is hidden on a desktop', async ({ page }) => {
   await openWorld(page, 'nghinhphong', { paused: true });
   await page.keyboard.press('KeyR');

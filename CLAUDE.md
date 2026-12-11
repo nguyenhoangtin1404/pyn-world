@@ -169,6 +169,7 @@ Người xem tự đi một nhân vật trong world; phase 1: bàn phím + cần
 - **Nhân vật do app tạo lúc vào và gỡ lúc ra, không thuộc World** — nên golden không đổi; `switchWorld` gọi `exit()` trước khi world bị dispose.
 - Nhà dựng từ dữ liệu bản đồ chặn người qua `world.buildings`, **không** thêm vào `site.colliders` (số và thứ tự collider giữ nguyên cho golden).
 - Đồ vật là nền để đi (khối phố `cityblock`, phòng `room-…`) khai trường `walk`: `'open'` (đi xuyên) hoặc các hộp chặn → `world.walkBlocks`; `colliders` vẫn đúng số lượng và thứ tự.
+- Sàn nâng (bến `dock`, cầu khỉ `monkeybridge`) khai `deck` → `world.walkDecks`: đi ở độ cao sàn, kể cả trên nước; mỗi đầu có dốc (`DECK_GRADE`) xuống tới đất khô nếu chạm được trong `DECK_REACH`, không thì là đường cụt.
 - Phase 1: nhân vật **đi xuyên đồ đạc trong phòng** (bàn ghế…) — chỉ tường và hộp `walk` chặn. Nhân vật có cờ `quiet`: nằm trong `world.people` (cửa nhà vẫn mở) nhưng `World.listen` bỏ qua (không thành tiếng đám đông).
 - Test lái bằng `__pyn.walk.tick(dt, { x, z, run })` (`walk.spec.js`, `mobile.spec.js`): **đừng giữ phím rồi chờ** — kết quả sẽ theo tốc độ khung hình.
 

@@ -146,6 +146,7 @@ export const RURAL = {
   },
   dock: {
     name: 'Bến sông', radius: 3.5, walk: 'open', box: () => [6, 3],
+    deck: () => [[0, 0, 6, 2.6, 1.0]], // the planks (top at 1.0), walked out over the water
     build: () => {
       const parts = [box(6, 0.18, 2.6, PLANK, [0, 0.9, 0])];
       for (let i = 0; i < 12; i++) parts.push(box(0.04, 0.2, 2.6, DARK_WOOD, [-2.75 + i * 0.5, 0.92, 0]));
@@ -156,6 +157,7 @@ export const RURAL = {
   },
   monkeybridge: {
     name: 'Cầu khỉ', radius: 0.6, along: true, walk: 'open', box: ({ length }) => [length, 0.6],
+    deck: ({ length }) => [[0, 0, length, 0.6, 0.2]], // the bamboo pole one walks along (top at 0.2)
     build: ({ length }) => {
       const parts = [cyl(0.1, 0.1, length, '#a8b45a', [0, 0.1, 0], { rz: Math.PI / 2 }, 5), cyl(0.04, 0.04, length, '#a8b45a', [0, 1.1, 0.35], { rz: Math.PI / 2 }, 4)];
       const n = Math.max(2, Math.round(length / 2.2));

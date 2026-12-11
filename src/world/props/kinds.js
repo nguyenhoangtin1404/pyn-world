@@ -16,7 +16,7 @@ import { RURAL } from './rural.js';
 
 /**
  * @typedef {{ color?: string, accent?: string, length: number, [option: string]: any }} PropOptions
- * @typedef {{ name: string, radius: number, along?: boolean, size?: [kind: import('../scale.js').SizeKind, metres: number][], box?: (o: PropOptions) => [number, number], walk?: 'open' | ((o: PropOptions) => [x: number, z: number, w: number, d: number][]), build(o: PropOptions): any[] }} PropKind
+ * @typedef {{ name: string, radius: number, along?: boolean, size?: [kind: import('../scale.js').SizeKind, metres: number][], box?: (o: PropOptions) => [number, number], walk?: 'open' | ((o: PropOptions) => [x: number, z: number, w: number, d: number][]), deck?: (o: PropOptions) => [x: number, z: number, w: number, d: number, top: number][], build(o: PropOptions): any[] }} PropKind
  */
 
 const WOOD = '#9a6b43', DARK_WOOD = '#6e4a2e', STONE = '#b8b2a6', LEAF = '#5f9e4a';

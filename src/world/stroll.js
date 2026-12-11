@@ -8,6 +8,10 @@ import { WATER_Y } from '../config.js';
 export const WALK_SPEED = 1.4;
 export const RUN_SPEED = 3;
 export const RADIUS = 0.3;
+/** Rise per unit of the slope that leads up to the end of a raised floor (world/stroll.js decks). */
+export const DECK_GRADE = 0.8;
+/** How far beyond its end the slope up to a raised floor may run (× k). */
+export const DECK_REACH = 8;
 export const CLIMB = 0.5;
 
 const CELL = 16;
@@ -24,6 +28,7 @@ export function sourceOf(world) {
     track: world.track,
     buildings: world.buildings,
     walkBlocks: world.walkBlocks,
+    walkDecks: world.walkDecks,
     landmarks: world.landmarks,
     // `p` is the world [x, z] of the road's centre line where it meets the rails (findLevelCrossings).
     crossings: world.roads.flatMap((r) => r.crossings ?? []).map((c) => c.p),
@@ -79,10 +84,37 @@ export function createGround(src) {
   };
 
   /** @param {number} x @param {number} z */
-  const heightAt = (x, z) => {
+  const groundAt = (x, z) => {
     let h = site.walkHeight(x, z);
     for (const l of landmarks) {
       if (l.plaza && l.walkHeight && inside(l.plaza, x, z)) h = Math.max(h, l.walkHeight(x, z));
+    }
+    return h;
+  };
+  // A raised floor (landing stage, monkey bridge) is walked at its height, over water too. Beyond each end (its
+  // local x) a slope at DECK_GRADE leads down to dry ground, if it meets dry ground within DECK_REACH: an end left
+  // over the water is the end of the walk. Beside a floor: the ground, so a step too high to take.
+  const decks = (src.walkDecks ?? []).map((o) => {
+    const c = Math.cos(o.rot), s = Math.sin(o.rot);
+    const ramp = [-1, 1].map((side) => {
+      for (let t = 0; t <= DECK_REACH * k; t += 0.25 * k) {
+        const lx = side * (o.w / 2 + t), y = o.y - t * DECK_GRADE;
+        if (y < WATER_Y + 0.05) return 0;
+        if (y <= groundAt(o.x + lx * c, o.z - lx * s)) return t;
+      }
+      return 0;
+    });
+    return { ...o, c, s, ramp };
+  });
+  /** @param {number} x @param {number} z */
+  const heightAt = (x, z) => {
+    let h = groundAt(x, z);
+    for (const o of decks) {
+      const dx = x - o.x, dz = z - o.z, lx = dx * o.c - dz * o.s;
+      if (Math.abs(dx * o.s + dz * o.c) > o.d / 2) continue;
+      const out = Math.abs(lx) - o.w / 2;
+      if (out <= 0) h = Math.max(h, o.y);
+      else if (out <= o.ramp[lx < 0 ? 0 : 1]) h = Math.max(h, o.y - out * DECK_GRADE);
     }
     return h;
   };
