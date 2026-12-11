@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Person, PERSON_HEIGHT } from '../world/people.js';
 import { linkable } from '../app/qr.js';
+import { featureRng } from '../World.js';
 
 // The author of the diorama, standing on the landmark's grounds (world.landmarks[0]) with an open laptop on
 // one arm. Tapping them opens a chat bubble with a QR code of their portfolio and a link to it
@@ -19,11 +20,19 @@ const WAVE_EVERY = 6, WAVE_FOR = 2.2; // seconds: a wave as they turn to the cam
 const NEAR = 14, FAR = 17; // the camera this many times their height away (or nearer) has come to see them; further, it has gone
 const TURN = 3.5; // how quickly they turn (1/s, an easing rate)
 
+/** What the author is made of: a villager's build, an open laptop on the left arm, a smile for the camera. */
+export const AUTHOR_LOOK = /** @type {const} */ ({ kind: 'villager', carry: 'laptop', smile: true });
+/**
+ * The author, the same in every world: the look drawn from NGHINH PHONG's `host` stream (seed 1310), the one
+ * they have always had on its square. Also the stroll avatar (src/app/walk.js).
+ */
+export const authorPerson = () => new Person(featureRng(1310, 'host'), AUTHOR_LOOK);
+
 /** @type {import('../types').Feature} */
 export default {
   label: 'Đang mời tác giả ra quảng trường',
   needs: ['landmarks'],
-  build(world, { rng, url, greeting = 'Xin chào! Quét mã để xem portfolio của mình 👋', corner = 0.56 }) {
+  build(world, { url, greeting = 'Xin chào! Quét mã để xem portfolio của mình 👋', corner = 0.56 }) {
     if (!url || !linkable(url)) throw new Error(`host: url phải là địa chỉ web http(s), không phải ${JSON.stringify(url)}`);
     const lm = world.landmarks.find((l) => l.walk?.length);
     world.need('công trình có đường đi quanh (landmark.walk)', 'host', lm);
@@ -37,7 +46,7 @@ export default {
     at.y = lm.walkHeight ? lm.walkHeight(at.x, at.z) : world.heightAt(at.x, at.z);
     const facing = toIn.clone().negate();
 
-    const person = new Person(rng, { kind: 'villager', carry: 'laptop', smile: true });
+    const person = authorPerson();
     person.group.scale.multiplyScalar(k);
     person.group.position.copy(at);
     const towerYaw = Math.atan2(toIn.x, toIn.z); // (the figure faces local +z)
