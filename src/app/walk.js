@@ -4,6 +4,7 @@ import { isShared } from '../world/lowpoly.js';
 import { RUN_SPEED, WALK_SPEED, createGround, sourceOf, startPoint, stepAvatar } from '../world/stroll.js';
 import { keysVector, toWorld } from './stick.js';
 import { mulberry32 } from '../utils.js';
+import { authorPerson } from '../features/host.js';
 
 /** @typedef {import('../types').WalkInput} WalkInput */
 /** @typedef {import('../types').Ground} Ground */
@@ -20,8 +21,8 @@ import { mulberry32 } from '../utils.js';
 
 // Stroll mode: the viewer walks an avatar through the world. App code, not a world feature: it adds the
 // avatar to the world on enter and takes it out on exit (a world is never left with it — switchWorld
-// calls exit() before the world is disposed). The avatar's look is fixed (mulberry32(1404)): it must
-// not touch any world's rng.
+// calls exit() before the world is disposed). The avatar is the author (authorPerson(), its own fixed
+// stream): it must not touch any world's rng.
 
 /**
  * @param {{ rig: import('../cameras.js').CameraRig, world: () => import('../World.js').World | null, pad?: { vector: WalkInput } }} app
@@ -59,16 +60,18 @@ export function createWalk({ rig, world, pad }) {
         const g0 = createGround(sourceOf(w));
         const lm = w.landmarks[0];
         const anchor = Object.values(w.anchors)[0];
-        made = { ground: g0, start: startPoint(g0, [lm?.walk?.[0], lm?.spot, anchor, rig.controls.target].filter(Boolean)) };
+        made = { ground: g0, start: startPoint(g0, [w.host?.person.group.position, lm?.walk?.[0], lm?.spot, anchor, rig.controls.target].filter(Boolean)) }; // (where the author stands first: they step out to stroll)
         grounds.set(w, made);
       }
       const g = made.ground, at = made.start.clone();
       k = g.k;
-      const a = new Walker(mulberry32(1404), g.heightAt, { kind: 'tourist' });
+      // The author strolls (features/host.js): in a world where they stand, they step out — hidden there till the stroll ends.
+      const a = new Walker(mulberry32(1404), g.heightAt, { person: authorPerson() });
       a.group.scale.multiplyScalar(k);
       a.pos.copy(at);
       /** @type {any} */ (a).quiet = true; // (stays in world.people for the doors, but isn't a voice: World.listen skips it)
-      a.heading = Math.atan2(at.x - rig.camera.position.x, at.z - rig.camera.position.z); // looking away from where the camera was
+      a.heading = w.host ? w.host.person.group.rotation.y : Math.atan2(at.x - rig.camera.position.x, at.z - rig.camera.position.z); // as the author faced, or away from where the camera was
+      if (w.host) w.host.group.visible = false;
       a.sync();
       w.scene.add(a.group);
       w.people.push(a);
@@ -88,6 +91,7 @@ export function createWalk({ rig, world, pad }) {
       const a = avatar, w = host;
       avatar = null;
       host = null;
+      if (w.host) w.host.group.visible = true; // (the author is back on their square)
       ground = null;
       rig.endWalk();
       w.scene.remove(a.group);

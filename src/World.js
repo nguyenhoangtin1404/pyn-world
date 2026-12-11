@@ -11,7 +11,7 @@ import { createRivers } from './world/rivers.js';
 import { createScale } from './world/scale.js';
 import { PERSON_HEIGHT } from './world/people.js';
 import { StaticBatch, isShared } from './world/lowpoly.js';
-import { mulberry32 } from './utils.js';
+import { featureRng, mulberry32 } from './utils.js';
 import { coastOf } from './world/coast.js';
 import { soundLevels } from './world/soundscape.js';
 import { WATER_Y } from './config.js';
@@ -187,11 +187,7 @@ export class World {
    * @returns {() => number}
    */
   rngFor({ id, stream }) {
-    if (stream === undefined) {
-      let h = 0;
-      for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-      return mulberry32(this.cfg.seed ^ h);
-    }
+    if (stream === undefined) return featureRng(this.cfg.seed, id);
     if (!this.streams.has(stream)) this.streams.set(stream, mulberry32(this.cfg.seed + stream));
     return this.streams.get(stream);
   }

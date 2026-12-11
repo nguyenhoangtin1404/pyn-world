@@ -109,7 +109,7 @@ World nào thiếu feature nào thì thiếu tương tác đó — không lỗi.
 
 ### 3. Chế độ đi dạo (`src/app/walk.js` + mode `walk` trong `CameraRig`)
 
-- **Nhân vật**: một `Person` (`kind: 'tourist'` để có máy ảnh) + `Walker`, do **app** tạo khi vào chế độ và hủy khi đổi
+- **Nhân vật**: **tác giả** (`authorPerson()` trong `features/host.js`, xem `2026-12-11-walk-as-author-design.md`) + `Walker`, do **app** tạo khi vào chế độ và hủy khi đổi
   world/thoát (`dispose`) — không nằm trong `World.steps()` nên golden không đổi. Cỡ × `scale.props`. Khi đi dạo, nó được thêm
   vào `world.people` để cửa mở, bồ câu bay khi tới gần; thoát thì gỡ ra.
 - **Chỗ xuất phát**: điểm trên vòng `walk` của landmark đầu tiên → sân ga đầu tiên → anchor đầu tiên → điểm đi được gần
@@ -180,7 +180,7 @@ ngữ). Hết lượt thì họ đi tiếp như cũ. Chọn câu dùng một b�
 - `feed`: nhân vật cúi rắc (tư thế ngắn); chim/cừu trong bán kính kéo lại gần trong ~8 s (`react` của feature đổi đích đến của
   chúng), rồi tản ra. Lưu ý: nhân vật ở trong `world.people` nên bồ câu **bay đi khi nó tới gần** — trong lúc cho ăn, `react`
   phải tắt việc sợ nhân vật đó (rồi bật lại khi xong).
-- `photo`: nhân vật đi tới chỗ đứng, giơ máy (`person.photo`), camera chuyển sang khung nhìn từ sau vai về `look`, có nút
+- `photo`: nhân vật đi tới chỗ đứng, giơ máy (`person.photo`; tác giả là `villager` cầm laptop nên **chưa có máy ảnh** — cần thêm máy (hay điện thoại) cho tác giả và chọn tư thế cho tay đang cầm laptop), camera chuyển sang khung nhìn từ sau vai về `look`, có nút
   "Lưu ảnh" (`canvas.toBlob` → tải về, tên `pyn-<world>-<chỗ>.png`). Không ẩn gì trong world khi chụp.
 
 ### 6. Ban đêm, thời tiết, tạm dừng
@@ -341,7 +341,7 @@ Mỗi giai đoạn một PR, `npm run check` xanh, golden và ảnh chuẩn khô
 ## Quyết định của người viết thiết kế (chủ dự án xem lại)
 
 - Phím vào chế độ là **R** (còn trống); E/Enter tương tác; Esc thoát.
-- Nhân vật là du khách cầm máy ảnh, ngoại hình cố định (không ngẫu nhiên mỗi lần).
+- Nhân vật là tác giả (cầm laptop), ngoại hình cố định (không ngẫu nhiên mỗi lần).
 - Không cho xuống nước, không đi trên ray (trừ chỗ chắn tàu), không vào hầm.
 - Xe đi xuyên nhân vật ở giai đoạn đầu; phanh là giai đoạn 5.
 - Đồ ăn biến mất sau 30 s; chim/cừu kéo lại ~8 s.

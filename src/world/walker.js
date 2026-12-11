@@ -9,10 +9,15 @@ export const STEP_LENGTH = 0.95;
 
 // A person walking along waypoints, pausing at stops. The figure itself lives in people.js.
 export class Walker {
-  constructor(rng, heightAt, { kind = 'villager', speed = 1.4 } = {}) {
+  /**
+   * @param {() => number} rng
+   * @param {(x: number, z: number) => number} heightAt
+   * @param {{ kind?: string, speed?: number, person?: Person }} [o] person: a figure made already (the author: features/host.js)
+   */
+  constructor(rng, heightAt, { kind = 'villager', speed = 1.4, person } = {}) {
     this.rng = rng;
     this.heightAt = heightAt;
-    this.person = new Person(rng, { kind });
+    this.person = person ?? new Person(rng, { kind });
     this.group = this.person.group;
     this.pos = new THREE.Vector3();
     this.heading = 0;
