@@ -83,12 +83,18 @@ export class CameraRig {
 
     let drag = null;
     dom.addEventListener('pointerdown', (e) => {
-      if (!this.isLook) return;
+      if (!this.isLook && this.mode !== 'walk') return;
       drag = { x: e.clientX, y: e.clientY };
       dom.setPointerCapture(e.pointerId);
     });
     dom.addEventListener('pointermove', (e) => {
       if (!drag) return;
+      if (this.mode === 'walk') {
+        this.walkYaw -= (e.clientX - drag.x) * 0.005;
+        this.walkPitch = clamp(this.walkPitch + (e.clientY - drag.y) * 0.004, -0.2, 1.0);
+        drag = { x: e.clientX, y: e.clientY };
+        return;
+      }
       const seat = SEATS[this.mode];
       this.yaw = clamp(this.yaw - (e.clientX - drag.x) * 0.0035, -seat.yawLimit, seat.yawLimit);
       this.pitch = clamp(this.pitch - (e.clientY - drag.y) * 0.0035, -1.1, 1.1);
@@ -97,6 +103,38 @@ export class CameraRig {
     const end = () => (drag = null);
     dom.addEventListener('pointerup', end);
     dom.addEventListener('pointercancel', end);
+    dom.addEventListener(
+      'wheel',
+      (e) => {
+        if (this.mode !== 'walk' || !this.walk) return;
+        e.preventDefault();
+        const k = this.walk.k;
+        this.walkDist = clamp(this.walkDist * (1 + e.deltaY * 0.001), 2 * k, 10 * k);
+      },
+      { passive: false },
+    );
+  }
+
+  // Walk mode: an over-the-shoulder camera behind `subject` ({ pos, heading, k }); pos is followed live.
+  // blocked(a, b): is the straight line between two points blocked by the ground's obstacles?
+  startWalk(subject, blocked) {
+    this.walk = subject;
+    this.walkBlocked = blocked;
+    this.walkYaw = subject.heading;
+    this.walkPitch = 0.35;
+    this.walkDist = 4 * subject.k;
+    this.walkNow = this.walkDist; // distance in use (pulled in when something is in the way)
+  }
+
+  // Back to the overview without flying: the camera stays where it is, looking at the avatar.
+  endWalk() {
+    const target = this.walk ? this.walk.pos.clone().setY(this.walk.pos.y + 1.8 * this.walk.k) : null;
+    this.walk = null;
+    this.walkBlocked = null;
+    const p = this.camera.position.clone();
+    this.setMode('overview', { fly: false });
+    this.camera.position.copy(p);
+    if (target) this.controls.target.copy(target);
   }
 
   // What the rig needs from a world. Starts over in the overview, above the new world.
@@ -130,6 +168,7 @@ export class CameraRig {
   // a train camera in a world without a train.
   setMode(mode, { fly = true } = {}) {
     if (!this.train && (mode === 'train' || LOOK_MODES.has(mode))) return false;
+    if (mode === 'walk' && !this.walk) return false;
     // Pressing the same follow key again moves on to the next person / bird / vehicle.
     if (FOLLOW[mode]) {
       const list = this.followables[FOLLOW[mode].list];
@@ -141,12 +180,14 @@ export class CameraRig {
     this.fly = null;
     this.train?.setPassengerView(mode === 'passenger');
     this.train?.setDriverView(mode === 'driver');
-    this.controls.enabled = !LOOK_MODES.has(mode);
+    this.controls.enabled = !LOOK_MODES.has(mode) && mode !== 'walk';
     this.camera.near = LOOK_MODES.has(mode) ? 0.05 : 0.1;
     this.camera.fov = LOOK_MODES.has(mode) ? 75 : 50; // wider lens inside the cramped cabins
     this.camera.updateProjectionMatrix();
 
-    if (LOOK_MODES.has(mode)) {
+    if (mode === 'walk') {
+      this.walkNow = this.walkDist; // cut straight to the shoulder, no fly
+    } else if (LOOK_MODES.has(mode)) {
       this.yaw = SEATS[mode].startYaw;
       this.pitch = SEATS[mode].pitch;
     } else if (mode === 'overview') {
@@ -254,6 +295,33 @@ export class CameraRig {
       this._e.set(this.pitch, seat.yaw + this.yaw, 0);
       cam.quaternion.copy(this._q).multiply(new THREE.Quaternion().setFromEuler(this._e));
       this.focus.copy(cam.position);
+      return;
+    }
+
+    if (this.mode === 'walk' && this.walk) {
+      const k = this.walk.k;
+      const T = this._v.copy(this.walk.pos);
+      T.y += 1.8 * k;
+      const cp = Math.cos(this.walkPitch);
+      const C = cam.position;
+      const place = (d) =>
+        C.set(
+          T.x - Math.sin(this.walkYaw) * d * cp,
+          T.y + d * Math.sin(this.walkPitch),
+          T.z - Math.cos(this.walkYaw) * d * cp,
+        );
+      // Something in the way at the wanted distance: come closer; clear again: ease back out.
+      place(this.walkDist);
+      const hit = this.walkBlocked(T, C) || this.occludes(T, C);
+      const goal = hit ? 2 * k : this.walkDist;
+      this.walkNow += (goal - this.walkNow) * (1 - Math.exp(-10 * dt));
+      place(this.walkNow);
+      const half = this.size / 2;
+      const inside = Math.abs(C.x) < half && Math.abs(C.z) < half;
+      const g = inside ? this.heightAt(C.x, C.z) + 1.2 : BASE_Y - 8;
+      if (C.y < g) C.y = g;
+      cam.lookAt(T);
+      this.focus.copy(T);
       return;
     }
 
