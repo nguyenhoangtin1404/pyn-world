@@ -466,3 +466,68 @@ test('a refused camera key keeps the stroll', async ({ page }) => {
   expect(await page.evaluate(() => [window.__pyn.rig.mode, window.__pyn.walk.active])).toEqual(['overview', false]);
   expect(page.errors).toEqual([]);
 });
+
+// The stroll avatar is the author (features/host.js authorPerson): where the author stands, they step out.
+const authorLook = (page) => page.evaluate(() => {
+  const p = window.__pyn.walk.avatar.person;
+  return { carry: p.carry, colours: Array.from(p.mesh.geometry.attributes.color.array) };
+});
+
+test('nghinhphong: the author steps out to stroll', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'nghinhphong', { paused: true });
+  const host = await page.evaluate(() => {
+    const { W } = window.__pyn, g = W.host.person.group;
+    return { x: g.position.x, z: g.position.z, yaw: g.rotation.y, k: W.scale.props, colours: Array.from(W.host.person.mesh.geometry.attributes.color.array) };
+  });
+  await page.keyboard.press('KeyR');
+  const r = await page.evaluate(() => {
+    const { W, walk } = window.__pyn;
+    return { visible: W.host.group.visible, x: walk.avatar.pos.x, z: walk.avatar.pos.z, heading: walk.avatar.heading };
+  });
+  expect(r.visible).toBe(false);
+  expect(await authorLook(page)).toEqual({ carry: 'laptop', colours: host.colours });
+  expect(Math.hypot(r.x - host.x, r.z - host.z)).toBeLessThan(2 * host.k);
+  expect(r.heading).toBeCloseTo(host.yaw, 6);
+  // A tap where the author stood opens nothing: they are out strolling.
+  const at = await page.evaluate(() => {
+    const { W, camera } = window.__pyn;
+    const v = W.host.head.clone().lerp(W.host.person.group.position, 0.4).project(camera);
+    return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight };
+  });
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator('#host-card')).toBeHidden();
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => window.__pyn.W.host.group.visible)).toBe(true);
+  await page.keyboard.press('KeyR');
+  expect(await page.evaluate(() => window.__pyn.W.host.group.visible)).toBe(false);
+  await page.keyboard.press('Digit1');
+  expect(await page.evaluate(() => [window.__pyn.walk.active, window.__pyn.W.host.group.visible])).toEqual([false, true]);
+  expect(page.errors).toEqual([]);
+});
+
+test('the author strolls in a world without them', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'nghinhphong', { paused: true });
+  await page.keyboard.press('KeyR');
+  const there = await authorLook(page);
+  await openWorld(page, 'pyn', { paused: true });
+  await page.keyboard.press('KeyR');
+  expect(await page.evaluate(() => window.__pyn.W.host)).toBeNull();
+  expect(await authorLook(page)).toEqual(there);
+  expect(there.carry).toBe('laptop');
+  expect(page.errors).toEqual([]);
+});
+
+test('switching world mid-stroll brings the author back', async ({ page }) => {
+  test.setTimeout(300_000);
+  await openWorld(page, 'nghinhphong');
+  await page.keyboard.press('KeyR');
+  expect(await page.evaluate(() => window.__pyn.W.host.group.visible)).toBe(false);
+  for (const id of ['pyn', 'nghinhphong']) {
+    await page.evaluate((id) => window.__pyn.switchWorld(id), id);
+    await waitForWorld(page, id);
+  }
+  expect(await page.evaluate(() => [window.__pyn.walk.active, window.__pyn.W.host.group.visible])).toEqual([false, true]);
+  expect(page.errors).toEqual([]);
+});

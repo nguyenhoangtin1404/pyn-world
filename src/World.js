@@ -11,7 +11,7 @@ import { createRivers } from './world/rivers.js';
 import { createScale } from './world/scale.js';
 import { PERSON_HEIGHT } from './world/people.js';
 import { StaticBatch, isShared } from './world/lowpoly.js';
-import { mulberry32 } from './utils.js';
+import { featureRng, mulberry32 } from './utils.js';
 import { coastOf } from './world/coast.js';
 import { soundLevels } from './world/soundscape.js';
 import { WATER_Y } from './config.js';
@@ -34,17 +34,6 @@ import { FEATURE_IDS, featureById, loadFeatures } from './features/index.js';
 // - dispose(): anything World.dispose() can't find in the scene
 // `dt` is simulated time (0 while paused), `raw` real time, `t` the world's simulated clock.
 const TMP = { p: new THREE.Vector3(), q: new THREE.Quaternion(), sc: new THREE.Vector3() };
-
-/**
- * A feature's own random stream (World.rngFor without a shared `stream`): the world's seed mixed with a hash of
- * the feature's id. Fresh each call: drawing from one never shifts another.
- * @param {number} seed @param {string} id @returns {() => number}
- */
-export function featureRng(seed, id) {
-  let h = 0;
-  for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
-  return mulberry32(seed ^ h);
-}
 
 export class World {
   /** @param {WorldConfig} cfg */

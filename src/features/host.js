@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Person, PERSON_HEIGHT } from '../world/people.js';
 import { linkable } from '../app/qr.js';
-import { featureRng } from '../World.js';
+import { featureRng } from '../utils.js';
 
 // The author of the diorama, standing on the landmark's grounds (world.landmarks[0]) with an open laptop on
 // one arm. Tapping them opens a chat bubble with a QR code of their portfolio and a link to it

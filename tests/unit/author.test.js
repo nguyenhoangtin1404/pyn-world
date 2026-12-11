@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { World, featureRng } from '../../src/World.js';
+import { World } from '../../src/World.js';
 import { authorPerson } from '../../src/features/host.js';
 import { Walker } from '../../src/world/walker.js';
-import { mulberry32 } from '../../src/utils.js';
+import { featureRng, mulberry32 } from '../../src/utils.js';
 
 // The author (features/host.js): one look, on the NGHINH PHONG square and as the stroll avatar (src/app/walk.js).
 const colours = (p) => Array.from(p.mesh.geometry.attributes.color.array);

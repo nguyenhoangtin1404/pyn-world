@@ -166,6 +166,7 @@ Luật phải nhớ:
 
 Người xem tự đi một nhân vật trong world; phase 1: bàn phím + cần gạt ảo trên điện thoại. Thiết kế: **`docs/superpowers/specs/2026-12-11-walk-mode-design.md`**.
 - Mã: `src/app/walk.js` (vào/ra, vòng cập nhật), `src/world/stroll.js` (luật đi: đứng được ở đâu, độ cao, trượt dọc vật cản), `src/app/stick.js` + `walkpad.js` (hướng đi từ phím / cần gạt `#walk-stick`), CameraRig chế độ `walk`.
+- Nhân vật đi dạo là **tác giả** (`authorPerson()` trong `features/host.js`, cùng vẻ ngoài ở mọi world); world có tác giả (`world.host`) thì họ "bước ra": xuất phát chỗ họ đứng, hình trên quảng trường ẩn (`host.group.visible`) tới khi thoát.
 - **Nhân vật do app tạo lúc vào và gỡ lúc ra, không thuộc World** — nên golden không đổi; `switchWorld` gọi `exit()` trước khi world bị dispose.
 - Nhà dựng từ dữ liệu bản đồ chặn người qua `world.buildings`, **không** thêm vào `site.colliders` (số và thứ tự collider giữ nguyên cho golden).
 - Đồ vật là nền để đi (khối phố `cityblock`, phòng `room-…`) khai trường `walk`: `'open'` (đi xuyên) hoặc các hộp chặn → `world.walkBlocks`; `colliders` vẫn đúng số lượng và thứ tự.

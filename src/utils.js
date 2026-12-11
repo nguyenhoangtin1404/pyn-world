@@ -39,3 +39,14 @@ export const nextFrame = () =>
     requestAnimationFrame(() => r());
     setTimeout(r, 50);
   });
+
+/**
+ * A feature's own random stream (World.rngFor without a shared `stream`): the world's seed mixed with a hash of
+ * the feature's id. Fresh each call: drawing from one never shifts another.
+ * @param {number} seed @param {string} id @returns {() => number}
+ */
+export function featureRng(seed, id) {
+  let h = 0;
+  for (const c of id) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return mulberry32(seed ^ h);
+}
