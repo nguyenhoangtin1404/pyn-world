@@ -138,7 +138,14 @@ export function initHud(state, actions, worlds) {
     if (!langMenu.contains(/** @type {Node} */ (e.target))) closeLangs();
   });
   langMenu.append(langBtn, langList);
-  /** @type {HTMLElement} */ (document.querySelector('#hud-top .top-row')).append(langMenu);
+  const infoBtn = document.createElement('button');
+  infoBtn.type = 'button';
+  infoBtn.id = 'info-btn';
+  infoBtn.className = 'chip round info-btn';
+  infoBtn.textContent = 'i';
+  infoBtn.setAttribute('aria-haspopup', 'dialog');
+  infoBtn.addEventListener('click', () => about.showModal());
+  /** @type {HTMLElement} */ (document.querySelector('#hud-top .top-row')).append(langMenu, infoBtn);
   const clockEl = document.createElement('span');
   clockEl.className = 'clock';
   $('time-of-day').append(clockEl);
@@ -220,6 +227,7 @@ export function initHud(state, actions, worlds) {
     langBtn.textContent = `🌐 ${NATIVE[lang()]}`;
     langBtn.title = langBtn.ariaLabel = t('hud.langTitle');
     langBtn.lang = lang();
+    infoBtn.title = infoBtn.ariaLabel = t('hud.infoTitle');
     for (const [l, item] of langItems) item.setAttribute('aria-checked', String(l === lang()));
         clockEl.setAttribute('aria-label', t('aria.time'));
     for (const [i, [id, b]] of timeBtns.entries()) b.innerHTML = `<span aria-hidden="true">${TIME_PRESETS[i].icon}</span>${t(`time.${id}`)}`;

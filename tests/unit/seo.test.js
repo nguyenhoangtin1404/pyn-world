@@ -2,6 +2,18 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import seo, { englishPage, localizedPage } from '../../tools/seo/plugin.js'
 
+const OFFICIAL_SOURCE_URLS = [
+  'https://tuyhoa.daklak.gov.vn/tin-tuc-thanh-pho/thap-nghinh-phong-cong-trinh-kien-truc-doc-dao-767894',
+  'https://vietnamtourism.gov.vn/post/36714',
+  'https://www.tapchikientruc.com.vn/tac-gia-tac-pham/huni-architectes-ben-bi-va-kien-dinh.html',
+  'https://vanban.chinhphu.vn/?pageid=27160&docid=213930',
+  'https://vanban.chinhphu.vn/?pageid=27160&docid=213993',
+  'https://github.com/nguyenhoangtin1404/pyn-world/issues',
+]
+const OFFICIAL_SOURCE_HREFS = OFFICIAL_SOURCE_URLS.map((u) => u.replaceAll('&', '&amp;'))
+const RESOLUTIONS = ['202/2025/QH15', '1660/NQ-UBTVQH15']
+const VI_ABOUT_LEAK = /Mã nguồn|Bản đồ ©|Lưu ý:|Nguồn đối chiếu|Cục Du lịch|Cổng TTĐT|Nghị quyết|Gửi góp ý/
+
 // What the plugin writes at build: robots.txt, sitemap.xml, llms.txt and the English page (from a built index.html).
 const build = (index = '<html lang="vi"><head><!-- seo:start --><title>x</title><!-- seo:end --></head></html>') => {
   const out = {}
@@ -28,8 +40,10 @@ describe('seo', () => {
   it('phần giới thiệu là hộp thoại người xem mở được, có ghi nguồn dữ liệu', () => {
     const about = html.match(/<dialog id="about"[\s\S]*?<\/dialog>/)
     expect(about).toBeTruthy()
-    for (const s of ['Tháp Nghinh Phong', 'HUNI architectes', 'OpenStreetMap', 'ODbL', 'Overture Maps', 'SRTM', 'AGPL-3.0'])
+    for (const s of ['Tháp Nghinh Phong', 'HUNI architectes', 'OpenStreetMap', 'ODbL', 'Overture Maps', 'SRTM', 'AGPL-3.0', 'phi thương mại', ...RESOLUTIONS])
       expect(about[0]).toContain(s)
+    for (const u of OFFICIAL_SOURCE_HREFS) expect(about[0]).toContain(`href="${u}"`)
+    expect(about[0]).not.toContain('vhttdl.daklak.gov.vn')
     expect(html).not.toMatch(/fonts\.googleapis\.com/) // (the font is served from the site)
   })
 
@@ -41,8 +55,11 @@ describe('seo', () => {
     for (const i of m.icons) expect(() => readFileSync(`public${i.src}`)).not.toThrow()
   })
 
-  it('tháp ở Tuy Hòa, không phải Quy Nhơn', () => {
-    for (const text of [html, ...Object.values(build(html))]) expect(text).not.toMatch(/Quy Nhơn|Bình Định/)
+  it('tháp ở Tuy Hòa, không phải Quy Nhơn, và không còn link vhttdl.daklak.gov.vn', () => {
+    for (const text of [html, ...Object.values(build(html))]) {
+      expect(text).not.toMatch(/Quy Nhơn|Bình Định/)
+      expect(text).not.toContain('vhttdl.daklak.gov.vn')
+    }
     expect(html).toContain('Tuy Hòa')
   })
 
@@ -72,8 +89,9 @@ describe('seo', () => {
     expect(ld['@graph'].map((n) => n['@type'])).toContain('FAQPage')
     // The About copy, for bots, in English.
     const about = en.match(/<dialog id="about"[\s\S]*?<\/dialog>/)[0]
-    for (const s of ['Nghinh Phong Tower', 'HUNI architectes', 'OpenStreetMap', 'ODbL', 'Overture Maps', 'SRTM', 'AGPL-3.0', 'more than 7,000 m²']) expect(about).toContain(s)
-    expect(about).not.toMatch(/Mã nguồn|Bản đồ ©/)
+    for (const s of ['Nghinh Phong Tower', 'HUNI architectes', 'OpenStreetMap', 'ODbL', 'Overture Maps', 'SRTM', 'AGPL-3.0', 'more than 7,000 m²', 'non-commercial', ...RESOLUTIONS]) expect(about).toContain(s)
+    for (const u of OFFICIAL_SOURCE_HREFS) expect(about).toContain(`href="${u}"`)
+    expect(about).not.toMatch(VI_ABOUT_LEAK)
   })
 
   it('trang tiếng Hàn, Trung, Nga: head riêng, cùng số liệu và cùng địa điểm trong JSON-LD, chữ đúng ngôn ngữ', () => {
@@ -98,8 +116,9 @@ describe('seo', () => {
       for (const fact of w.facts) expect(tower.description, `${l} ${fact}`).toContain(fact)
       expect(ld['@graph'].find((n) => n['@type'] === 'FAQPage').mainEntity).toHaveLength(3)
       const about = page.match(/<dialog id="about"[\s\S]*?<\/dialog>/)[0]
-      for (const s of ['HUNI architectes', 'OpenStreetMap', 'ODbL', 'Overture Maps', 'SRTM', 'AGPL-3.0']) expect(about).toContain(s)
-      expect(about).not.toMatch(/Mã nguồn|Bản đồ ©/)
+      for (const s of ['HUNI architectes', 'OpenStreetMap', 'ODbL', 'Overture Maps', 'SRTM', 'AGPL-3.0', ...RESOLUTIONS]) expect(about).toContain(s)
+      for (const u of OFFICIAL_SOURCE_HREFS) expect(about).toContain(`href="${u}"`)
+      expect(about).not.toMatch(VI_ABOUT_LEAK)
     }
   })
 
@@ -113,5 +132,7 @@ describe('seo', () => {
     expect(out['llms.txt']).toMatch(/\/en\/\)/)
     expect(out['llms.txt']).toContain('## In English')
     expect(out['llms.txt']).toContain('more than 7,000 m²')
+    for (const s of ['phi thương mại', 'non-commercial', ...RESOLUTIONS, ...OFFICIAL_SOURCE_URLS])
+      expect(out['llms.txt']).toContain(s)
   })
 })
