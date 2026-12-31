@@ -35,13 +35,28 @@ test('the tower world: About dialog, canvas name, no snow, and a lost GPU contex
   // Desktop: the high tier, as before.
   expect(await page.evaluate(() => [window.__pyn.W.sky.sun.shadow.mapSize.x, window.__pyn.renderer.getContext().getContextAttributes().antialias])).toEqual([2048, true]);
 
+  // Corner info button: visible while the panel is collapsed, opens About with disclaimer & official links,
+  // Esc closes it and returns focus to #info-btn.
+  const infoBtn = page.locator('#info-btn');
+  await expect(infoBtn).toBeVisible();
+  await expect(page.locator('#panel')).toHaveClass(/collapsed/);
+  await infoBtn.click();
+  const about = page.locator('#about');
+  await expect(about).toBeVisible();
+  await expect(about).toContainText('phi thương mại');
+  await expect(about).toContainText('202/2025/QH15');
+  await expect(about).toContainText('1660/NQ-UBTVQH15');
+  await expect(about.locator('a[href^="https://tuyhoa.daklak.gov.vn/"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(about).toBeHidden();
+  await expect(infoBtn).toBeFocused();
+
   await page.locator('#panel-toggle').click();
   // No snow in the tropics.
   await expect(page.locator('#weather button', { hasText: 'Tuyết' })).toBeHidden();
   await expect(page.locator('#weather button', { hasText: 'Mưa' })).toBeVisible();
 
   // About: opens as a modal with the focus inside, Esc closes it and gives the focus back.
-  const about = page.locator('#about');
   await expect(about).toBeHidden();
   const btn = page.locator('#about-btn');
   await btn.focus();

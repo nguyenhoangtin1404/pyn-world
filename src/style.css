@@ -135,6 +135,12 @@ button:focus-visible {
   font-size: 1rem;
 }
 
+.info-btn {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
 /* ---------- Help ---------- */
 #hud-top {
   position: absolute;
