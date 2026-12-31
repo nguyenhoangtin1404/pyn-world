@@ -55,9 +55,20 @@ const llms = (url) => `# PYN World – Tháp Nghinh Phong 3D
 - Mã nguồn: https://github.com/nguyenhoangtin1404/pyn-world
 - Ngôn ngữ: tiếng Việt (mặc định), tiếng Anh (${url}en/), tiếng Hàn (${url}ko/), tiếng Trung giản thể (${url}zh/), tiếng Nga (${url}ru/).
 
+## Lưu ý pháp lý & Nguồn tham khảo
+- Lưu ý: Đây là dự án cá nhân phi thương mại, không thuộc và không đại diện cho cơ quan nhà nước hay đơn vị quản lý Tháp Nghinh Phong. Sa bàn 3D chỉ mang tính minh họa nghệ thuật (low-poly), không phải bản vẽ kỹ thuật hay bản đồ hành chính chính thức. Thiết kế kiến trúc công trình do HUNI architectes thực hiện; dự án không cấp bất kỳ quyền nào đối với thiết kế hay tên gọi công trình thực tế.
+- Nguồn tham khảo chính thống:
+  - Cục Du lịch Quốc gia Việt Nam: https://vietnamtourism.gov.vn/
+  - Sở Văn hóa, Thể thao và Du lịch tỉnh Đắk Lắk: https://vhttdl.daklak.gov.vn/
+  - Cổng Thông tin điện tử tỉnh Đắk Lắk: https://daklak.gov.vn/ (địa giới hành chính theo Nghị quyết 202/2025/QH15 & 1660/NQ-UBTVQH15, chính thức hoạt động từ 01/07/2025)
+  - Tạp chí Kiến Trúc: https://www.tapchikientruc.com.vn/
+- Phát hiện sai sót? Gửi góp ý / đính chính: https://github.com/nguyenhoangtin1404/pyn-world/issues
+
 ## In English
 - Nghinh Phong Tower: a seafront landmark in Tuy Hòa (formerly Phú Yên province, now part of Đắk Lắk), Viet Nam, designed by HUNI architectes (completed in 2021); two towers, each of 50 hexagonal stone columns; spires 35 m (Lạc Long Quân) and 30 m (Âu Cơ) high; a square of more than 7,000 m².
 - PYN World rebuilds a 2 × 2 km area around it as an interactive low-poly 3D diorama in the browser: ${url}en/
+- Disclaimer: PYN World is an independent, non-commercial personal project and is not affiliated with or representing any government agency or the management of Nghinh Phong Tower; the 3D diorama is an artistic low-poly illustration, not an engineering drawing or an official administrative map. The tower was designed by HUNI architectes; this project grants no rights to the real building's design or name.
+- Official reference sources: Viet Nam National Authority of Tourism (https://vietnamtourism.gov.vn/), Đắk Lắk Department of Culture, Sports and Tourism (https://vhttdl.daklak.gov.vn/), Đắk Lắk Provincial Portal (https://daklak.gov.vn/; administrative boundaries under Resolutions 202/2025/QH15 & 1660/NQ-UBTVQH15, operational from 1 July 2025), and Tạp chí Kiến Trúc (https://www.tapchikientruc.com.vn/). Spot an error? Report or request a correction: https://github.com/nguyenhoangtin1404/pyn-world/issues
 
 ## Cách trích dẫn
 Ghi "PYN World – Tháp Nghinh Phong 3D" kèm liên kết ${url}

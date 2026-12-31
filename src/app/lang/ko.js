@@ -70,6 +70,8 @@ export const strings = {
   'about.close': '소개 닫기',
   'about.intro': '응인퐁 타워는 베트남 뚜이호아(구 푸옌성, 현 닥락성) 해안에 있으며 HUNI architectes가 설계해 2021년에 완공되었습니다. 육각형 석주 50개로 이루어진 두 개의 탑이 있고, 첨탑의 높이는 35 m와 30 m이며, 광장은 7,000 m²가 넘습니다. PYN World는 이 일대를 거리, 집, 해변, 방문객, 낮과 밤의 순환이 있는 2 × 2 km 규모의 인터랙티브 로우폴리 디오라마로 다시 만들었습니다.',
   'about.how': '드래그하여 회전하고, 스크롤하거나 두 손가락으로 벌려 확대하세요. 🎙 해설을 누르면 카메라가 타워 주변을 한 바퀴 안내합니다.',
+  'about.disclaimer': '안내: 이 프로젝트는 비상업적 개인 프로젝트이며, 어떤 정부 기관이나 응인퐁 타워 관리 기관에도 소속되거나 이를 대표하지 않습니다. 3D 디오라마는 로우폴리(low-poly) 예술적 표현일 뿐이며 공식 설계 도면이나 공식 행정 지도가 아닙니다. 이 타워는 HUNI architectes가 설계했으며, 본 프로젝트는 실제 건축물의 설계나 명칭에 대한 어떠한 권리도 부여하지 않습니다.',
+  'about.sources': '공식 참고 출처: <a href="https://vietnamtourism.gov.vn/" target="_blank" rel="noopener">베트남 국가관광국</a> · <a href="https://vhttdl.daklak.gov.vn/" target="_blank" rel="noopener">닥락성 문화체육관광청</a> · <a href="https://daklak.gov.vn/" target="_blank" rel="noopener">닥락성 전자정보포털</a> (2025년 7월 1일부터 시행·운영되는 결의안 202/2025/QH15 및 1660/NQ-UBTVQH15에 따른 행정구역) · <a href="https://www.tapchikientruc.com.vn/" target="_blank" rel="noopener">베트남 건축 잡지(Tạp chí Kiến Trúc)</a>. 오류를 발견하셨나요? <a href="https://github.com/nguyenhoangtin1404/pyn-world/issues" target="_blank" rel="noopener">오류 제보 / 정정 요청</a>.',
   'about.credits': '<a href="https://github.com/nguyenhoangtin1404/pyn-world" target="_blank" rel="noopener">소스 코드 (AGPL-3.0)</a> · 지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), 데이터 제공: <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · SRTM 고도',
   'host.label': '제작자의 인사',
   'host.close': '닫기',

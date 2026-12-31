@@ -571,12 +571,29 @@ input[type='range'] {
   margin: 0.7em 0 0;
   line-height: 1.5;
 }
+.about-note {
+  font-size: 0.85rem;
+  padding: 0.6em 0.75em;
+  border-left: 3px solid var(--accent);
+  background: rgba(200, 69, 58, 0.06);
+  border-radius: 0 4px 4px 0;
+  color: var(--ink-soft);
+}
+.about-sources,
 .about-credits {
   font-size: 0.8rem;
   color: var(--ink-soft);
 }
+.about-sources a,
 .about-credits a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.about a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* ---------- No 3D (src/app/fallback.js): a photo and a few words instead of the scene ---------- */

@@ -19,9 +19,8 @@ ODbL. The tools that build them (`tools/import/`) are part of the source code (A
 
 ## Audio and images — `public/`
 
-`public/tour/*.mp3` (the narration, made with Vbee AIVoice) and `public/og.png` are **not** under the
-licenses above: all rights are reserved. Do not reuse them without permission. The narration voice is
-subject to Vbee's own terms.
+`public/tour/*.mp3` (the narration, synthesized locally with VieNeu-TTS v3 Turbo) and `public/og.png` are
+**not** under the licenses above: all rights are reserved. Do not reuse them without permission.
 
 ## The author's link
 
@@ -31,6 +30,15 @@ repository; a fork should put its own link there or leave the feature out.
 
 ## Third parties
 
+- PYN World is an independent, non-commercial personal project and artistic (low-poly) 3D illustration; it
+  is not affiliated with and does not represent any government agency or the management of Tháp Nghinh Phong.
 - The tower itself, Tháp Nghinh Phong, was designed by HUNI architectes. The 3D model in this project is an
   illustration of it; no right to the real building's design or name is given by any license here.
+- Official public reference portals consulted for factual context and administrative boundaries (Resolutions
+  202/2025/QH15 & 1660/NQ-UBTVQH15, operational from 1 July 2025):
+  - Viet Nam National Authority of Tourism: <https://vietnamtourism.gov.vn/>
+  - Đắk Lắk Department of Culture, Sports and Tourism: <https://vhttdl.daklak.gov.vn/>
+  - Đắk Lắk Provincial Portal: <https://daklak.gov.vn/>
+  - Architecture Magazine (Tạp chí Kiến Trúc): <https://www.tapchikientruc.com.vn/>
+- To report errors or request corrections: <https://github.com/nguyenhoangtin1404/pyn-world/issues>.
 - Libraries (such as three.js) keep their own licenses.

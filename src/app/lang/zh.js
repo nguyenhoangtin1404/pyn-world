@@ -70,6 +70,8 @@ export const strings = {
   'about.close': '关闭简介',
   'about.intro': '迎风塔位于越南绥和市海滨（原富安省，现属多乐省），由 HUNI architectes 设计，2021 年落成：两座塔，每座由 50 根六边形石柱组成，塔尖分别高 35 米和 30 米，广场面积超过 7,000 平方米。PYN World 将这一带重建为 2 × 2 公里的交互式低多边形沙盘，有街道、房屋、海滩、游客和昼夜循环。',
   'about.how': '拖动旋转，滚动或双指张开缩放；点击 🎙 讲解，相机将带你绕塔一周。',
+  'about.disclaimer': '声明：这是一个非商业性的个人项目，不隶属于也不代表任何政府机构或迎风塔管理单位。本 3D 沙盘仅为低多边形（low-poly）艺术示意，并非正式工程图纸或官方行政地图。该塔由 HUNI architectes 设计；本项目不授予对实际建筑设计或名称的任何权利。',
+  'about.sources': '官方参考来源：<a href="https://vietnamtourism.gov.vn/" target="_blank" rel="noopener">越南国家旅游局</a> · <a href="https://vhttdl.daklak.gov.vn/" target="_blank" rel="noopener">多乐省文化体育旅游厅</a> · <a href="https://daklak.gov.vn/" target="_blank" rel="noopener">多乐省电子信息门户</a>（依据第 202/2025/QH15 号及第 1660/NQ-UBTVQH15 号决议调整行政区划，自 2025年7月1日 起正式运行） · <a href="https://www.tapchikientruc.com.vn/" target="_blank" rel="noopener">《建筑杂志》(Tạp chí Kiến Trúc)</a>。发现疏漏？<a href="https://github.com/nguyenhoangtin1404/pyn-world/issues" target="_blank" rel="noopener">提交反馈 / 勘误</a>。',
   'about.credits': '<a href="https://github.com/nguyenhoangtin1404/pyn-world" target="_blank" rel="noopener">源代码 (AGPL-3.0)</a> · 地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL)，数据来自 <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps</a> · SRTM 高程',
   'host.label': '作者的问候',
   'host.close': '关闭',
