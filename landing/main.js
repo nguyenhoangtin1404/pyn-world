@@ -352,7 +352,11 @@ let viewportHeight = window.innerHeight || 800;
 function refreshLayoutCache() {
   viewportHeight = window.innerHeight || 800;
   for (const ch of chapters) {
-    layoutCache.set(ch, { top: ch.offsetTop, height: ch.offsetHeight || viewportHeight });
+    layoutCache.set(ch, {
+      top: ch.offsetTop,
+      width: ch.clientWidth,
+      height: ch.offsetHeight || viewportHeight,
+    });
   }
 }
 
@@ -527,8 +531,9 @@ function initArch3DObject(THREE) {
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  const initW = canvas.clientWidth || archSec.clientWidth || 1;
-  const initH = Math.max(1, canvas.clientHeight || archSec.clientHeight);
+  const initBox = layoutCache.get(archSec);
+  const initW = (initBox ? initBox.width : (canvas.clientWidth || archSec.clientWidth)) || 1;
+  const initH = Math.max(1, initBox ? initBox.height : (canvas.clientHeight || archSec.clientHeight));
   renderer.setSize(initW, initH, false);
 
   const scene = new THREE.Scene();
@@ -553,14 +558,16 @@ function initArch3DObject(THREE) {
   scene.add(sculpture);
 
   let baseSculptureY = 0.12;
-  function positionSculpture() {
-    const isDesktop = (archSec.clientWidth || window.innerWidth) >= 900;
+  function positionSculpture(widthOverride) {
+    const box = layoutCache.get(archSec);
+    const secW = widthOverride || (box ? box.width : archSec.clientWidth) || window.innerWidth;
+    const isDesktop = secW >= 900;
     sculpture.position.x = isDesktop ? 2.65 : 0;
     baseSculptureY = isDesktop ? 0.12 : 0.22;
     sculpture.position.y = baseSculptureY;
     sculpture.scale.setScalar(isDesktop ? 1.08 : 0.74);
   }
-  positionSculpture();
+  positionSculpture(initW);
 
   const basaltMat = new THREE.MeshStandardMaterial({
     color: 0x4b5c74,
@@ -721,13 +728,14 @@ function initArch3DObject(THREE) {
   }
 
   function resizeThree() {
-    const w = canvas.clientWidth || archSec.clientWidth;
-    const h = Math.max(1, canvas.clientHeight || archSec.clientHeight);
+    const box = layoutCache.get(archSec);
+    const w = box ? box.width : (canvas.clientWidth || archSec.clientWidth);
+    const h = Math.max(1, box ? box.height : (canvas.clientHeight || archSec.clientHeight));
     if (!w || !h) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    positionSculpture();
+    positionSculpture(w);
   }
 
   function tick(now) {
@@ -799,8 +807,9 @@ function initWindExperience() {
   let H = 0;
 
   function resizeWind() {
-    const nextW = windSec.clientWidth;
-    const nextH = windSec.clientHeight;
+    const box = layoutCache.get(windSec);
+    const nextW = box ? box.width : windSec.clientWidth;
+    const nextH = box ? box.height : windSec.clientHeight;
     if (!nextW || !nextH) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = nextW;
@@ -1066,16 +1075,37 @@ function setupLazyObservers() {
   const sec1 = document.getElementById('sec-1');
   if (sec1 && !prefersReducedMotion) {
     let loaded = false;
-    const preObs = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !loaded) {
-        loaded = true;
-        preObs.disconnect();
-        import('three').then((THREE) => {
-          resizeThreeFn = initArch3DObject(THREE) || null;
-        }).catch(() => {});
-      }
-    }, { rootMargin: '400px 0px' });
-    preObs.observe(sec1);
+    let preObs = null;
+    const loadThree = () => {
+      if (loaded) return;
+      loaded = true;
+      if (preObs) preObs.disconnect();
+      import('three').then((THREE) => {
+        resizeThreeFn = initArch3DObject(THREE) || null;
+      }).catch(() => {});
+    };
+    const attachArchObserver = () => {
+      if (loaded || preObs) return;
+      preObs = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && !loaded) {
+          loadThree();
+        }
+      }, { rootMargin: '120px 0px', threshold: 0.01 });
+      preObs.observe(sec1);
+    };
+
+    const hasSecHash = ['#sec-1', '#sec-2', '#sec-3'].includes(window.location.hash);
+    if (window.scrollY > 30 || hasSecHash) {
+      attachArchObserver();
+    } else {
+      const onScrollStart = () => {
+        if (window.scrollY > 30 || ['#sec-1', '#sec-2', '#sec-3'].includes(window.location.hash)) {
+          window.removeEventListener('scroll', onScrollStart);
+          attachArchObserver();
+        }
+      };
+      window.addEventListener('scroll', onScrollStart, { passive: true });
+    }
   }
 
   const sec2 = document.getElementById('sec-2');
@@ -1110,9 +1140,9 @@ function scheduleResize() {
   resizeRaf = window.requestAnimationFrame(() => {
     resizeRaf = 0;
     refreshLayoutCache();
-    stepParallax();
     if (resizeThreeFn) resizeThreeFn();
     if (resizeWindFn) resizeWindFn();
+    stepParallax();
   });
 }
 
@@ -1125,9 +1155,9 @@ window.addEventListener('scroll', onScroll, { passive: true });
 
 function boot() {
   refreshLayoutCache();
-  stepParallax();
   setupLazyObservers();
   resizeWindFn = initWindExperience();
+  stepParallax();
 }
 
 if (document.readyState === 'loading') {
