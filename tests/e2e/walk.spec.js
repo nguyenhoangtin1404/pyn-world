@@ -134,7 +134,7 @@ for (const id of ['nghinhphong', 'pyn', 'mientay']) {
 }
 
 test('?walk starts strolling and skips the tour', async ({ page }) => {
-  await page.goto('/?walk&clock=fast');
+  await page.goto('/3d/?walk&clock=fast');
   await waitForWorld(page, SHOWN[0].id);
   await expect.poll(() => page.evaluate(() => window.__pyn.rig.mode)).toBe('walk');
   await expect(page.locator('#narration')).toBeHidden();

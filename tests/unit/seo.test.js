@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import seo, { englishPage, localizedPage } from '../../tools/seo/plugin.js'
+import seo, { DEFAULT_URL, englishPage, localizedPage, rootSeoFiles } from '../../tools/seo/plugin.js'
+import { rewriteManifestForSubpath } from '../../vite.config.js'
 
 const OFFICIAL_SOURCE_URLS = [
   'https://tuyhoa.daklak.gov.vn/tin-tuc-thanh-pho/thap-nghinh-phong-cong-trinh-kien-truc-doc-dao-767894',
@@ -14,7 +15,7 @@ const OFFICIAL_SOURCE_HREFS = OFFICIAL_SOURCE_URLS.map((u) => u.replaceAll('&', 
 const RESOLUTIONS = ['202/2025/QH15', '1660/NQ-UBTVQH15']
 const VI_ABOUT_LEAK = /Mã nguồn|Bản đồ ©|Lưu ý:|Nguồn đối chiếu|Cục Du lịch|Cổng TTĐT|Nghị quyết|Gửi góp ý/
 
-// What the plugin writes at build: robots.txt, sitemap.xml, llms.txt and the English page (from a built index.html).
+// What the 3D app plugin writes at build: localized en/, ko/, zh/, ru/index.html.
 const build = (index = '<html lang="vi"><head><!-- seo:start --><title>x</title><!-- seo:end --></head></html>') => {
   const out = {}
   seo().generateBundle.handler.call({ emitFile: (f) => (out[f.fileName] = f.source) }, {}, { 'index.html': { source: index } })
@@ -29,12 +30,12 @@ describe('seo', () => {
       expect(html).toContain(s)
     const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
     expect(ld).toBeTruthy()
-    const data = JSON.parse(ld[1].replaceAll('%SITE_URL%', 'https://x.test/'))
+    const data = JSON.parse(ld[1].replaceAll('%SITE_URL%', 'https://x.test/3d/'))
     expect(data['@graph'].map((n) => n['@type'])).toContain('TouristAttraction')
     expect(data['@graph'].map((n) => n['@type'])).toContain('FAQPage')
     const tower = data['@graph'].find((n) => n['@type'] === 'TouristAttraction')
-    expect(tower.image).toBe('https://x.test/og.png')
-    expect(tower.url).toBe('https://x.test/')
+    expect(tower.image).toBe('https://x.test/3d/og.png')
+    expect(tower.url).toBe('https://x.test/3d/')
   })
 
   it('phần giới thiệu là hộp thoại người xem mở được, có ghi nguồn dữ liệu', () => {
@@ -47,30 +48,41 @@ describe('seo', () => {
     expect(html).not.toMatch(/fonts\.googleapis\.com/) // (the font is served from the site)
   })
 
-  it('manifest.webmanifest hợp lệ', () => {
+  it('manifest.webmanifest hợp lệ và rewriteManifestForSubpath chuyển sang /3d/', () => {
     expect(html).toContain('rel="manifest"')
-    const m = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'))
+    const raw = readFileSync('public/manifest.webmanifest', 'utf8')
+    const m = JSON.parse(raw)
     expect(m).toMatchObject({ lang: 'vi', display: 'standalone' })
     expect(m.icons.some((i) => i.sizes === '512x512')).toBe(true)
     for (const i of m.icons) expect(() => readFileSync(`public${i.src}`)).not.toThrow()
+
+    const rewritten = JSON.parse(rewriteManifestForSubpath(raw, '/3d/'))
+    expect(rewritten.start_url).toBe('/3d/')
+    expect(rewritten.scope).toBe('/3d/')
+    for (const i of rewritten.icons) expect(i.src.startsWith('/3d/')).toBe(true)
+    for (const s of rewritten.screenshots) expect(s.src.startsWith('/3d/')).toBe(true)
   })
 
   it('tháp ở Tuy Hòa, không phải Quy Nhơn, và không còn link vhttdl.daklak.gov.vn', () => {
-    for (const text of [html, ...Object.values(build(html))]) {
+    const rootOut = rootSeoFiles(DEFAULT_URL)
+    for (const text of [html, ...Object.values(build(html)), ...Object.values(rootOut)]) {
       expect(text).not.toMatch(/Quy Nhơn|Bình Định/)
       expect(text).not.toContain('vhttdl.daklak.gov.vn')
     }
     expect(html).toContain('Tuy Hòa')
   })
 
-  it('plugin thay SITE_URL và sinh robots/sitemap/llms', () => {
+  it('plugin thay SITE_URL sang /3d/ và sinh các trang dịch; rootSeoFiles sinh robots/sitemap/llms', () => {
     const p = seo()
-    expect(p.transformIndexHtml('<a href="%SITE_URL%">')).not.toContain('%SITE_URL%')
-    expect(Object.keys(build()).sort()).toEqual(['en/index.html', 'ko/index.html', 'llms.txt', 'robots.txt', 'ru/index.html', 'sitemap.xml', 'zh/index.html'])
+    const replaced = p.transformIndexHtml('<a href="%SITE_URL%">')
+    expect(replaced).not.toContain('%SITE_URL%')
+    expect(replaced).toContain('/3d/')
+    expect(Object.keys(build()).sort()).toEqual(['en/index.html', 'ko/index.html', 'ru/index.html', 'zh/index.html'])
+    expect(Object.keys(rootSeoFiles('https://x.test/')).sort()).toEqual(['llms.txt', 'robots.txt', 'sitemap.xml'])
   })
 
-  it('trang tiếng Anh: head riêng (canonical /en/, hreflang, JSON-LD cùng số liệu), chữ tiếng Anh', () => {
-    const url = 'https://x.test/'
+  it('trang tiếng Anh: head riêng (canonical /3d/en/, hreflang, JSON-LD cùng số liệu), chữ tiếng Anh', () => {
+    const url = 'https://x.test/3d/'
     const vi = html.replaceAll('%SITE_URL%', url)
     const en = englishPage(vi, url)
     expect(en).toContain('<html lang="en"')
@@ -95,7 +107,7 @@ describe('seo', () => {
   })
 
   it('trang tiếng Hàn, Trung, Nga: head riêng, cùng số liệu và cùng địa điểm trong JSON-LD, chữ đúng ngôn ngữ', () => {
-    const url = 'https://x.test/'
+    const url = 'https://x.test/3d/'
     const vi = html.replaceAll('%SITE_URL%', url)
     const viTower = JSON.parse(vi.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'TouristAttraction')
     const want = {
@@ -122,14 +134,17 @@ describe('seo', () => {
     }
   })
 
-  it('sitemap và llms.txt có trang tiếng Anh, Hàn, Trung, Nga', () => {
-    const out = build()
-    expect(out['sitemap.xml']).toMatch(/<loc>https:\/\/[^<]+\/en\/<\/loc>/)
+  it('root sitemap và llms.txt có trang chủ, /3d/, và bản tiếng Anh, Hàn, Trung, Nga', () => {
+    const out = rootSeoFiles('https://x.test/')
+    expect(out['robots.txt']).toContain('Sitemap: https://x.test/sitemap.xml')
+    expect(out['sitemap.xml']).toContain('<loc>https://x.test/</loc>')
+    expect(out['sitemap.xml']).toContain('<loc>https://x.test/3d/</loc>')
+    expect(out['sitemap.xml']).toMatch(/<loc>https:\/\/[^<]+\/3d\/en\/<\/loc>/)
     expect(out['sitemap.xml']).toContain('hreflang="en"')
-    for (const l of ['ko', 'zh', 'ru']) expect(out['sitemap.xml']).toMatch(new RegExp(`<loc>https://[^<]+/${l}/</loc>`))
+    for (const l of ['ko', 'zh', 'ru']) expect(out['sitemap.xml']).toMatch(new RegExp(`<loc>https://[^<]+/3d/${l}/</loc>`))
     expect(out['sitemap.xml']).toContain('hreflang="zh-Hans"')
-    for (const l of ['ko', 'zh', 'ru']) expect(out['llms.txt']).toContain(`/${l}/)`)
-    expect(out['llms.txt']).toMatch(/\/en\/\)/)
+    for (const l of ['ko', 'zh', 'ru']) expect(out['llms.txt']).toContain(`/3d/${l}/)`)
+    expect(out['llms.txt']).toMatch(/\/3d\/en\/\)/)
     expect(out['llms.txt']).toContain('## In English')
     expect(out['llms.txt']).toContain('more than 7,000 m²')
     for (const s of ['phi thương mại', 'non-commercial', ...RESOLUTIONS, ...OFFICIAL_SOURCE_URLS])
