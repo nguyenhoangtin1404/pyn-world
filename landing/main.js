@@ -356,7 +356,7 @@ function refreshLayoutCache() {
   }
 }
 
-const bgItems = Array.from(document.querySelectorAll('img.bg-img')).map((el) => ({
+const bgItems = Array.from(document.querySelectorAll('.bg-img, .night-led-fx')).map((el) => ({
   el,
   sec: el.closest('.chapter'),
   speed: Math.max(-0.18, Math.min(0.18, parseFloat(el.dataset.speed) || -0.15)),
@@ -1087,6 +1087,20 @@ function setupLazyObservers() {
       }
     }, { rootMargin: '600px 0px' });
     weatherObs.observe(sec2);
+  }
+
+  const sec3 = document.getElementById('sec-3');
+  if (sec3 && !prefersReducedMotion) {
+    let isSec3Visible = false;
+    const syncNightLedState = () => {
+      sec3.classList.toggle('is-led-active', isSec3Visible && !document.hidden);
+    };
+    const ledObs = new IntersectionObserver((entries) => {
+      isSec3Visible = entries[0].isIntersecting;
+      syncNightLedState();
+    }, { threshold: 0.05 });
+    ledObs.observe(sec3);
+    document.addEventListener('visibilitychange', syncNightLedState);
   }
 }
 

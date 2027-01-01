@@ -203,6 +203,90 @@ body {
   pointer-events: none;
 }
 
+/* Page 4 Localized CSS LED Color-Cycling Overlay (0% blur, 0% sky tint, compositor-only opacity) */
+.night-led-fx {
+  position: absolute;
+  left: 0;
+  top: -10%;
+  width: 100%;
+  height: 120%;
+  pointer-events: none;
+  mix-blend-mode: color;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0) scale(1.02);
+}
+
+.led-wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  animation-duration: 16s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+}
+
+/* Phase 1: Warm amber-gold & emerald-cyan */
+.led-wash--a {
+  opacity: 1;
+  animation-name: ledFadeA;
+  background:
+    radial-gradient(ellipse 14vh 18% at calc(50% - 13vh) 58%, rgba(255, 184, 56, 0.92) 0%, rgba(255, 184, 56, 0) 72%),
+    radial-gradient(ellipse 12vh 12% at calc(50% - 21vh) 69%, rgba(255, 148, 36, 0.85) 0%, rgba(255, 148, 36, 0) 72%),
+    radial-gradient(ellipse 14vh 18% at calc(50% + 12vh) 59%, rgba(38, 232, 184, 0.9) 0%, rgba(38, 232, 184, 0) 72%),
+    radial-gradient(ellipse 12vh 12% at calc(50% + 20vh) 69%, rgba(255, 190, 64, 0.84) 0%, rgba(255, 190, 64, 0) 72%),
+    radial-gradient(ellipse 9vh 10% at 50% 49%, rgba(255, 204, 92, 0.88) 0%, rgba(255, 204, 92, 0) 72%),
+    radial-gradient(ellipse 14vh 6% at calc(50% - 15vh) 83%, rgba(255, 176, 62, 0.65) 0%, rgba(255, 176, 62, 0) 75%),
+    radial-gradient(ellipse 14vh 6% at calc(50% + 15vh) 83%, rgba(48, 224, 182, 0.62) 0%, rgba(48, 224, 182, 0) 75%);
+}
+
+/* Phase 2: Vivid turquoise-cyan & deep sapphire blue */
+.led-wash--b {
+  animation-name: ledFadeB;
+  background:
+    radial-gradient(ellipse 14vh 18% at calc(50% - 13vh) 58%, rgba(24, 224, 235, 0.92) 0%, rgba(24, 224, 235, 0) 72%),
+    radial-gradient(ellipse 12vh 12% at calc(50% - 21vh) 69%, rgba(48, 128, 255, 0.9) 0%, rgba(48, 128, 255, 0) 72%),
+    radial-gradient(ellipse 14vh 18% at calc(50% + 12vh) 59%, rgba(64, 118, 255, 0.92) 0%, rgba(64, 118, 255, 0) 72%),
+    radial-gradient(ellipse 12vh 12% at calc(50% + 20vh) 69%, rgba(28, 230, 220, 0.88) 0%, rgba(28, 230, 220, 0) 72%),
+    radial-gradient(ellipse 9vh 10% at 50% 49%, rgba(96, 228, 255, 0.88) 0%, rgba(96, 228, 255, 0) 72%),
+    radial-gradient(ellipse 14vh 6% at calc(50% - 15vh) 83%, rgba(32, 212, 235, 0.65) 0%, rgba(32, 212, 235, 0) 75%),
+    radial-gradient(ellipse 14vh 6% at calc(50% + 15vh) 83%, rgba(64, 128, 255, 0.65) 0%, rgba(64, 128, 255, 0) 75%);
+}
+
+/* Phase 3: Royal violet-magenta & warm gold-rose */
+.led-wash--c {
+  animation-name: ledFadeC;
+  background:
+    radial-gradient(ellipse 14vh 18% at calc(50% - 13vh) 58%, rgba(208, 72, 255, 0.92) 0%, rgba(208, 72, 255, 0) 72%),
+    radial-gradient(ellipse 12vh 12% at calc(50% - 21vh) 69%, rgba(255, 118, 136, 0.88) 0%, rgba(255, 118, 136, 0) 72%),
+    radial-gradient(ellipse 14vh 18% at calc(50% + 12vh) 59%, rgba(255, 140, 96, 0.9) 0%, rgba(255, 140, 96, 0) 72%),
+    radial-gradient(ellipse 12vh 12% at calc(50% + 20vh) 69%, rgba(176, 78, 255, 0.9) 0%, rgba(176, 78, 255, 0) 72%),
+    radial-gradient(ellipse 9vh 10% at 50% 49%, rgba(255, 168, 120, 0.88) 0%, rgba(255, 168, 120, 0) 72%),
+    radial-gradient(ellipse 14vh 6% at calc(50% - 15vh) 83%, rgba(198, 86, 248, 0.64) 0%, rgba(198, 86, 248, 0) 75%),
+    radial-gradient(ellipse 14vh 6% at calc(50% + 15vh) 83%, rgba(255, 132, 116, 0.64) 0%, rgba(255, 132, 116, 0) 75%);
+}
+
+#sec-3.is-led-active .led-wash {
+  animation-play-state: running;
+}
+
+@keyframes ledFadeA {
+  0%, 12%, 100% { opacity: 1; }
+  38%, 68% { opacity: 0; }
+}
+
+@keyframes ledFadeB {
+  0%, 10%, 74%, 100% { opacity: 0; }
+  34%, 44% { opacity: 1; }
+}
+
+@keyframes ledFadeC {
+  0%, 42%, 98%, 100% { opacity: 0; }
+  66%, 76% { opacity: 1; }
+}
+
 /* Page 2 Lightweight 3D Stacked-Stones Sculpture Canvas (pauses when offscreen) */
 #arch-3d-canvas {
   position: absolute;
@@ -731,6 +815,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   .scroll-line, .wind-audio-btn.playing .eq-bars span { animation: none; }
+  .led-wash { animation: none; }
 }
 
 @media (max-width: 640px) {
