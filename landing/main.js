@@ -576,13 +576,6 @@ function initArch3DObject(THREE) {
     opacity: 0.52,
   });
 
-  const ring1Mat = new THREE.MeshBasicMaterial({ color: 0xe8be82, transparent: true, opacity: 0 });
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.012, 8, 72), ring1Mat);
-  ring1.rotation.x = Math.PI * 0.43;
-  ring1.rotation.y = 0.22;
-  ring1.position.y = -0.15;
-  sculpture.add(ring1);
-
   const gapGlowTex = createWindGapGlowTexture(THREE);
   const gapGlowMat = new THREE.MeshBasicMaterial({
     map: gapGlowTex || undefined,
@@ -653,10 +646,6 @@ function initArch3DObject(THREE) {
     }
 
     edgeMat.opacity = activeMotion ? 0.66 : 0.52;
-
-    const ringVis = Math.max(0, Math.min(1, (dropTimer - 1.1) / 0.7)) * Math.max(0, 1 - smoothExit * 2.2);
-    ring1Mat.opacity = 0.42 * ringVis;
-    ring1.rotation.z = dropTimer * 0.16;
 
     const glowVis = Math.max(0, Math.min(1, (dropTimer - 0.95) / 0.75)) * Math.max(0, 1 - smoothExit * 2.4);
     gapGlowMat.opacity = 0.52 * glowVis;
