@@ -441,6 +441,8 @@ function parseTowerChunks(THREE, buffer) {
     meta.push({
       towerId: view.getUint8(metaOff),
       tier: view.getUint8(metaOff + 1),
+      colIdx: view.getUint8(metaOff + 2),
+      flags: view.getUint8(metaOff + 3),
       vertCount: view.getUint32(metaOff + 4, true),
       triCount: view.getUint32(metaOff + 8, true),
       cx: view.getFloat32(metaOff + 12, true),
@@ -561,17 +563,17 @@ function initArch3DObject(THREE) {
   positionSculpture();
 
   const basaltMat = new THREE.MeshStandardMaterial({
-    color: 0x2f3a4d,
-    roughness: 0.36,
-    metalness: 0.44,
+    color: 0x4b5c74,
+    roughness: 0.44,
+    metalness: 0.28,
     flatShading: true,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
 
   const edgeMat = new THREE.LineBasicMaterial({
-    color: 0xe8be82,
+    color: 0xf0c98d,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.52,
   });
 
   const ring1Mat = new THREE.MeshBasicMaterial({ color: 0xe8be82, transparent: true, opacity: 0 });
@@ -600,7 +602,7 @@ function initArch3DObject(THREE) {
   sculpture.add(gapLight);
 
   const animatedChunks = [];
-  let maxTier = 5;
+  let maxTier = 11;
   let chunksReady = false;
   let disposed = false;
 
@@ -615,8 +617,9 @@ function initArch3DObject(THREE) {
   const easeInQuad = (x) => x * x;
 
   function applyAnimation() {
-    const dropDuration = 0.72;
-    const flySpan = 0.56;
+    const dropDuration = 0.58;
+    const flySpan = 0.48;
+    let activeMotion = 0;
 
     for (let i = 0; i < animatedChunks.length; i++) {
       const c = animatedChunks[i];
@@ -627,34 +630,40 @@ function initArch3DObject(THREE) {
       const flyRaw = Math.max(0, Math.min(1, (smoothExit - c.flyStart) / flySpan));
       const flyEased = easeInQuad(flyRaw);
 
-      const disperse = introInv * 0.85 + flyEased * 1.45;
-      const dropY = introInv * (4.6 + c.tier * 0.65);
-      const flyY = flyEased * (6.8 + (maxTier - c.tier) * 0.75);
+      if (introInv > 0.01 || flyEased > 0.01) activeMotion = 1;
+
+      const splay = introInv * 0.24 + flyEased * 0.48;
+      const dropY = introInv * (3.1 + c.tier * 0.36);
+      const flyY = flyEased * (5.2 + (maxTier - c.tier) * 0.42);
+      const tilt = introInv * 0.14 + flyEased * 0.26;
 
       c.group.position.set(
-        c.restX + c.outX * disperse,
+        c.restX + c.outX * splay,
         c.restY + dropY + flyY,
-        c.restZ + c.outZ * disperse,
+        c.restZ + c.outZ * splay,
       );
       c.group.rotation.set(
-        c.randRotX * disperse,
-        c.randRotY * disperse,
-        c.randRotZ * disperse,
+        c.randRotX * tilt,
+        c.randRotY * tilt,
+        c.randRotZ * tilt,
       );
-      const s = Math.max(0.01, introEased * (1 - flyEased * 0.22));
+      const s = introRaw > 0.001 ? Math.max(0.72, 0.78 + introEased * 0.22) * (1 - flyEased * 0.1) : 0.001;
       c.group.scale.setScalar(s);
+      c.group.visible = introRaw > 0.001 && flyRaw < 0.999;
     }
 
-    const ringVis = Math.max(0, Math.min(1, (dropTimer - 1.0) / 0.7)) * Math.max(0, 1 - smoothExit * 2.2);
+    edgeMat.opacity = activeMotion ? 0.66 : 0.52;
+
+    const ringVis = Math.max(0, Math.min(1, (dropTimer - 1.1) / 0.7)) * Math.max(0, 1 - smoothExit * 2.2);
     ring1Mat.opacity = 0.42 * ringVis;
     ring1.rotation.z = dropTimer * 0.16;
 
-    const glowVis = Math.max(0, Math.min(1, (dropTimer - 0.85) / 0.75)) * Math.max(0, 1 - smoothExit * 2.4);
+    const glowVis = Math.max(0, Math.min(1, (dropTimer - 0.95) / 0.75)) * Math.max(0, 1 - smoothExit * 2.4);
     gapGlowMat.opacity = 0.52 * glowVis;
     gapLight.intensity = 3.2 * glowVis;
 
-    sculpture.rotation.y = -0.26 + Math.sin(dropTimer * 0.28) * 0.45 + curMX * 0.42;
-    sculpture.rotation.x = 0.05 + curMY * 0.12;
+    sculpture.rotation.y = -0.34 + Math.sin(dropTimer * 0.28) * 0.48 + curMX * 0.42;
+    sculpture.rotation.x = 0.13 + curMY * 0.12;
     sculpture.position.y = baseSculptureY + Math.sin(dropTimer * 1.1) * 0.06 * (1 - smoothExit);
   }
 
@@ -675,32 +684,40 @@ function initArch3DObject(THREE) {
         const ch = parsed[i];
         const group = new THREE.Group();
         const mesh = new THREE.Mesh(ch.geom, basaltMat);
-        const edgesGeo = new THREE.EdgesGeometry(ch.geom, 30);
+        const edgesGeo = new THREE.EdgesGeometry(ch.geom, 24);
         const lines = new THREE.LineSegments(edgesGeo, edgeMat);
         group.add(mesh);
         group.add(lines);
         sculpture.add(group);
 
-        const seed = (i * 13 + ch.tier * 7) % 19;
+        const colIdx = ch.colIdx || 0;
+        const seed = (colIdx * 13 + ch.tier * 7 + ch.towerId * 5) % 19;
         const nSeed = seed / 18 - 0.5;
         const sideSign = ch.towerId === 0 ? -1 : 1;
+        // Base course (tier 0) ripples stone-by-stone from inner peak outward;
+        // upper hexagonal stone courses stack clearly layer-by-layer bottom-to-top.
+        const dropDelay = ch.tier === 0
+          ? colIdx * 0.011
+          : 0.26 + ch.tier * 0.13 + (colIdx % 8) * 0.02;
+        const flyStart = ((maxTier - ch.tier) / (maxTier + 1)) * 0.44 + (colIdx % 6) * 0.014;
         animatedChunks.push({
           group,
           tier: ch.tier,
+          colIdx,
           restX: ch.cx,
           restY: ch.cy,
           restZ: ch.cz,
-          outX: sideSign * (0.48 + Math.abs(ch.cx) * 0.55) + nSeed * 0.3,
-          outZ: ch.cz * 0.65 + (((seed * 5) % 19) / 18 - 0.5) * 0.42,
-          randRotX: nSeed * 0.48,
-          randRotY: sideSign * (0.28 + Math.abs(nSeed) * 0.4),
-          randRotZ: (((seed * 3) % 19) / 18 - 0.5) * 0.42,
-          dropDelay: ch.tier * 0.11 + (i % 6) * 0.032,
-          flyStart: ((maxTier - ch.tier) / (maxTier + 1)) * 0.34 + (i % 5) * 0.024,
+          outX: sideSign * (0.42 + Math.abs(ch.cx) * 0.45),
+          outZ: ch.cz * 0.55,
+          randRotX: nSeed * 0.65,
+          randRotY: sideSign * (0.3 + Math.abs(nSeed) * 0.5),
+          randRotZ: (((seed * 3) % 19) / 18 - 0.5) * 0.55,
+          dropDelay,
+          flyStart,
         });
       }
 
-      dropTimer = 0;
+      dropTimer = prefersReducedMotion ? 3.2 : 0;
       chunksReady = true;
       applyAnimation();
       renderer.render(scene, camera);
@@ -760,7 +777,7 @@ function initArch3DObject(THREE) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       const box = layoutCache.get(archSec);
       const secTop = (box ? box.top : archSec.offsetTop) - window.scrollY;
-      if (secTop > 0 && chunksReady) dropTimer = 0;
+      if (secTop > 0 && chunksReady) dropTimer = prefersReducedMotion ? 3.2 : 0;
       startThree();
     } else if (!entering && isVisible) {
       isVisible = false;
