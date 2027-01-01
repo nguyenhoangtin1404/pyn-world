@@ -35,7 +35,7 @@ export async function openWorld(page, id, { paused = false } = {}) {
       });
     });
   }
-  await page.goto(`/?world=${id}&clock=fast`);
+  await page.goto(`/3d/?world=${id}&clock=fast`);
   await waitForWorld(page, id);
 }
 

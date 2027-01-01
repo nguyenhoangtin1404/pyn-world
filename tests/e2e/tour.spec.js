@@ -98,14 +98,14 @@ test('narrated tour plays its recordings', async ({ page }) => {
 test('the tour starts by itself on arrival', async ({ page }) => {
   test.setTimeout(300_000);
   await page.route('**/tour/*.mp3*', (route) => route.fulfill({ path: 'tests/e2e/fixtures/silence.mp3', contentType: 'audio/mpeg' }));
-  await page.goto('/');
+  await page.goto('/3d/');
   await waitForWorld(page, 'nghinhphong');
   await expect(page.locator('#narration')).toBeVisible();
   await expect(page.locator('#narration-step')).toHaveText(/^1\//);
   await page.keyboard.press('Escape');
   await expect(page.locator('#narration')).toBeHidden();
 
-  await page.goto('/?notour');
+  await page.goto('/3d/?notour');
   await waitForWorld(page, 'nghinhphong');
   await expect(page.locator('#narration')).toBeHidden();
   expect(page.errors).toEqual([]);

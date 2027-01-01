@@ -4,7 +4,7 @@ import { test, expect, waitForWorld } from './helpers.js';
 // fast from there, as it used to; "Giờ thật" (or C again) goes back to the real time.
 test('the clock follows the time in Vietnam until asked to run fast', async ({ page }) => {
   test.setTimeout(300_000);
-  await page.goto('/?world=nghinhphong');
+  await page.goto('/3d/?world=nghinhphong');
   await waitForWorld(page, 'nghinhphong');
   const clock = () => page.evaluate(() => {
     const { state } = window.__pyn, now = new Date(), vn = (((now.getTime() / 3_600_000 + 7) % 24) + 24) % 24;

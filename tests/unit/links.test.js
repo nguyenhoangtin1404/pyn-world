@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { LANGS, STRINGS } from '../../src/app/i18n.js';
-import seo from '../../tools/seo/plugin.js';
+import { DEFAULT_URL, rootSeoFiles } from '../../tools/seo/plugin.js';
 
 const BANNED_DOMAINS = ['vhttdl.daklak.gov.vn'];
 
@@ -10,13 +10,7 @@ const extractHrefUrls = (html) => [...html.matchAll(/href="(https:\/\/[^"]+)"/g)
 const extractTextUrls = (text) => [...text.matchAll(/https:\/\/[^\s)>\]"']+/g)].map((m) => m[0].replace(/[.,;]+$/, ''));
 
 function buildLlmsTxt() {
-  const out = {};
-  seo().generateBundle.handler.call(
-    { emitFile: (f) => (out[f.fileName] = f.source) },
-    {},
-    { 'index.html': { source: '<html lang="vi"><head><!-- seo:start --><title>x</title><!-- seo:end --></head></html>' } },
-  );
-  return out['llms.txt'];
+  return rootSeoFiles(DEFAULT_URL)['llms.txt'];
 }
 
 function section(md, heading) {
@@ -80,7 +74,7 @@ describe('official and reference links', () => {
       expect(extractHrefUrls(STRINGS[l]['about.sources']), `locale ${l}`).toEqual(expected);
     }
     expect(extractTextUrls(llmsLegal)).toEqual(expected);
-    expect(extractTextUrls(llmsEnglish).filter((u) => !u.startsWith('https://thapnghinhphong.vn/'))).toEqual(expected);
+    expect(extractTextUrls(llmsEnglish).filter((u) => !u.startsWith(DEFAULT_URL))).toEqual(expected);
     expect(extractTextUrls(licenseThirdParties)).toEqual(expected);
   });
 

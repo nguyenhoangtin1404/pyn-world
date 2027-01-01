@@ -22,8 +22,8 @@ const cases = {
 test('small worlds build and run; missing pieces are reported', async ({ page }) => {
   await openWorld(page, WORLDS[0].id);
   const results = await page.evaluate(async (cases) => {
-    const { World } = await import('/src/World.js');
-    const { WORLDS } = await import('/src/worlds/all.js');
+    const { World } = await import('/3d/src/World.js');
+    const { WORLDS } = await import('/3d/src/worlds/all.js');
     const { camera, rig } = window.__pyn;
     const out = {};
     for (const [name, { world, features, stops, tunnel, streetlifeFirst }] of Object.entries(cases)) {

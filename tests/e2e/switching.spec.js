@@ -57,7 +57,7 @@ test('the world picker switches worlds', async ({ page }) => {
 
 // The app opens on the first world shown; the picker shows only when there is more than one to pick from.
 test('opens on the world shown', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/3d/');
   await waitForWorld(page, SHOWN[0].id);
   const picker = page.locator('#world-picker');
   if (SHOWN.length < 2) await expect(picker).toBeHidden();

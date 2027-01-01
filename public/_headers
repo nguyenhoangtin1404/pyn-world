@@ -1,10 +1,38 @@
 # Security headers for the Cloudflare deploy (wrangler.jsonc serves dist/, which reads this file).
 # GitHub Pages can't set headers and serves this as a plain file: harmless.
-# The CSP allows only this site's own files: no CDN, no Google Fonts, no analytics script. Inline
-# style attributes stay allowed (index.html's <noscript> page, world/seal.js). Adding a script or a
-# font from another host means adding that host here, or the browser blocks it.
+# IMPORTANT: Cloudflare merges matching rules and browsers intersect multiple CSP headers,
+# so Content-Security-Policy must NOT be placed on /* — only on non-overlapping route rules.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Landing page (bundled main.js + lazy Three.js chunk, Google Fonts, live weather APIs)
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self' https://api.open-meteo.com https://api.openweathermap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob:; connect-src 'self' https://api.open-meteo.com https://api.openweathermap.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# 3D diorama app (zero external origins)
+/3d
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+/3d/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Caching
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/3d/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/3d/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/3d/tour/*
+  Cache-Control: public, max-age=2592000

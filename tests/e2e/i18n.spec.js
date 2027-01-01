@@ -23,7 +23,7 @@ test('?lang=en: English panel, About, shortcuts and tour; the toggle goes back t
     mp3.push(route.request().url());
     return route.fulfill({ status: 404 });
   });
-  await page.goto('/?world=nghinhphong&clock=fast&lang=en');
+  await page.goto('/3d/?world=nghinhphong&clock=fast&lang=en');
   await waitForWorld(page, 'nghinhphong');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#scene canvas')).toHaveAttribute('aria-label', /^Low-poly 3D diorama NGHINH PHONG around Nghinh Phong Tower/);
@@ -93,11 +93,11 @@ test('?lang=en: English panel, About, shortcuts and tour; the toggle goes back t
   await expect(page.locator('#panel-toggle-label')).toHaveText('Mở bảng điều khiển');
   await page.locator('#panel-toggle').click();
   await pickLang(page, 'en');
-  expect(new URL(page.url()).pathname).toBe('/en/');
+  expect(new URL(page.url()).pathname).toBe('/3d/en/');
   await pickLang(page, 'ko'); // (its own address)
-  expect(new URL(page.url()).pathname).toBe('/ko/');
+  expect(new URL(page.url()).pathname).toBe('/3d/ko/');
   await pickLang(page, 'vi');
-  expect(new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).pathname).toBe('/3d/');
   await pickLang(page, 'en');
   await page.reload();
   await waitForWorld(page, 'nghinhphong');
@@ -108,7 +108,7 @@ test('?lang=en: English panel, About, shortcuts and tour; the toggle goes back t
 
 test('the language menu: opens with the current language ticked, arrows and Esc, a tap outside closes it', async ({ page }) => {
   test.setTimeout(300_000);
-  await page.goto('/?world=nghinhphong&clock=fast');
+  await page.goto('/3d/?world=nghinhphong&clock=fast');
   await waitForWorld(page, 'nghinhphong');
   const btn = page.locator('#lang-btn'), list = page.locator('#lang-list');
   await expect(btn).toHaveText('🌐 Tiếng Việt');
@@ -138,7 +138,7 @@ test('the language menu: opens with the current language ticked, arrows and Esc,
 
 test('/en/: the English page (its own head) with the English app', async ({ page }) => {
   test.setTimeout(300_000);
-  await page.goto('/en/?world=nghinhphong&clock=fast');
+  await page.goto('/3d/en/?world=nghinhphong&clock=fast');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page).toHaveTitle(/^Nghinh Phong Tower/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/$/);
@@ -162,7 +162,7 @@ for (const [l, expected] of [
       mp3.push(route.request().url());
       return route.fulfill({ status: 404 });
     });
-    await page.goto(`/${l}/?world=nghinhphong&clock=fast`);
+    await page.goto(`/3d/${l}/?world=nghinhphong&clock=fast`);
     await expect(page.locator('html')).toHaveAttribute('lang', l);
     await expect(page).toHaveTitle(expected.title);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`/${l}/$`));
@@ -184,7 +184,7 @@ for (const [l, expected] of [
 // The stroll's button and toast follow the language (?lang=en).
 test('?lang=en: the stroll button and its toast are in English', async ({ page }) => {
   test.setTimeout(300_000);
-  await page.goto('/?world=nghinhphong&clock=fast&lang=en');
+  await page.goto('/3d/?world=nghinhphong&clock=fast&lang=en');
   await waitForWorld(page, 'nghinhphong');
   await page.locator('#panel-toggle').click();
   await expect(page.locator('#walk-btn')).toContainText('Stroll');

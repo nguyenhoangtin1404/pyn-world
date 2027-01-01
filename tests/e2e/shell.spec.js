@@ -10,7 +10,7 @@ test('without WebGL: a photo of the tower, a few words and a retry button — no
       return /webgl/.test(type) ? null : get.call(this, type, ...rest);
     };
   });
-  await page.goto('/?clock=fast');
+  await page.goto('/3d/?clock=fast');
   const box = page.locator('#fallback');
   await expect(box).toBeVisible();
   await expect(box).toHaveAttribute('data-reason', 'nogl');
@@ -85,7 +85,7 @@ test('the tower world: About dialog, canvas name, no snow, and a lost GPU contex
 
 test('?quality=low: no MSAA, a 1024² shadow map (what a phone gets)', async ({ page }) => {
   test.setTimeout(300_000);
-  await page.goto('/?world=pyn&clock=fast&quality=low');
+  await page.goto('/3d/?world=pyn&clock=fast&quality=low');
   await waitForWorld(page, 'pyn');
   expect(await page.evaluate(() => [window.__pyn.W.sky.sun.shadow.mapSize.x, window.__pyn.renderer.getContext().getContextAttributes().antialias])).toEqual([1024, false]);
   // PYN has snow.
@@ -97,7 +97,7 @@ test('?quality=low: no MSAA, a 1024² shadow map (what a phone gets)', async ({ 
 test('reduced motion: the tour does not start by itself, and flights are cuts', async ({ page }) => {
   test.setTimeout(300_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?clock=fast'); // (no ?world: a first visit, which would otherwise start the tour)
+  await page.goto('/3d/?clock=fast'); // (no ?world: a first visit, which would otherwise start the tour)
   await waitForWorld(page, 'nghinhphong');
   await expect(page.locator('#narration')).toBeHidden();
   await page.keyboard.press('KeyI');

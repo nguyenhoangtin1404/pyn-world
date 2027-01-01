@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tháp Nghinh Phong Tuy Hòa 3D – Kiến trúc, Phù điêu & Sa bàn 3D</title>
+  <meta name="description" content="Khám phá Tháp Nghinh Phong Tuy Hòa (Đắk Lắk, Phú Yên cũ) qua trải nghiệm hình ảnh toàn màn hình, phù điêu khe gió và sa bàn 3D tương tác." />
+  <link rel="canonical" href="%SITE_URL%" />
+  <link rel="alternate" hreflang="vi" href="%SITE_URL%" />
+  <link rel="alternate" hreflang="x-default" href="%SITE_URL%" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="%SITE_URL%og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="%SITE_URL%og.png" />
+  <meta property="og:url" content="%SITE_URL%" />
+  <meta property="og:title" content="Tháp Nghinh Phong Tuy Hòa 3D – Kiến trúc, Phù điêu & Sa bàn 3D" />
+  <meta property="og:description" content="Khám phá Tháp Nghinh Phong Tuy Hòa (Đắk Lắk, Phú Yên cũ) qua trải nghiệm hình ảnh toàn màn hình, phù điêu khe gió và sa bàn 3D tương tác." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TouristAttraction",
+    "name": "Tháp Nghinh Phong",
+    "alternateName": ["Nghinh Phong Tower", "응인퐁 타워"],
+    "description": "Biểu tượng kiến trúc ven biển Tuy Hòa lấy cảm hứng từ Gành Đá Đĩa và truyền thuyết Lạc Long Quân – Âu Cơ, do HUNI architectes thiết kế (hoàn thành 2021).",
+    "url": "%SITE_URL%",
+    "image": "%SITE_URL%og.png",
+    "isAccessibleForFree": true,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Quảng trường Nghinh Phong, giao lộ Nguyễn Hữu Thọ – Độc Lập",
+      "addressLocality": "Phường Tuy Hòa",
+      "addressRegion": "Đắk Lắk",
+      "addressCountry": "VN"
+    }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link id="gfont-css" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Minimal Editorial Top Bar -->
+  <header class="site-header">
+    <nav class="lang-switch" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ko">KO</button>
+    </nav>
+  </header>
+
+  <!-- Minimal Right Hairline Chapter Rail -->
+  <aside class="chapter-rail" aria-label="Chapters">
+    <button type="button" class="rail-btn active" data-target="sec-0" aria-label="Chapter 1"><span class="rail-bar"></span></button>
+    <button type="button" class="rail-btn" data-target="sec-1" aria-label="Chapter 2"><span class="rail-bar"></span></button>
+    <button type="button" class="rail-btn" data-target="sec-2" aria-label="Chapter 3"><span class="rail-bar"></span></button>
+    <button type="button" class="rail-btn" data-target="sec-3" aria-label="Chapter 4"><span class="rail-bar"></span></button>
+  </aside>
+
+  <main>
+    <!-- 01. HERO — FULL-BLEED DAWN + BOLD DISPLAY TITLE -->
+    <section id="sec-0" class="chapter chapter--hero">
+      <div class="bg-wrap">
+        <img
+          fetchpriority="high"
+          decoding="async"
+          width="1100"
+          height="618"
+          src="/media/hero-dawn.jpg"
+          alt="Tháp Nghinh Phong Tuy Hòa lúc bình minh"
+          class="bg-img"
+          data-speed="-0.16"
+        />
+      </div>
+      <div class="scrim scrim--hero"></div>
+
+      <div class="content content--hero reveal in-view">
+        <div id="hero-title-wrap" class="hero-title-wrap">
+          <p id="s0-kicker" class="kicker">Tuy Hòa · Đắk Lắk</p>
+          <h1 id="s0-title" class="hero-title">Tháp Nghinh Phong</h1>
+          <div class="hero-divider" aria-hidden="true"></div>
+          <p id="s0-sub" class="lead" style="margin-top: 0;">Nơi đón gió biển Đông giữa quảng trường ven bờ Tuy Hòa.</p>
+        </div>
+
+        <a href="#sec-1" class="scroll-hint">
+          <span id="s0-scroll">Cuộn xuống</span>
+          <span class="scroll-line"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 02. ARCHITECTURE — FULL-BLEED BASALT COLUMNS + LAZY 3D OBJECT -->
+    <section id="sec-1" class="chapter">
+      <div class="bg-wrap">
+        <img
+          loading="lazy"
+          decoding="async"
+          width="1100"
+          height="618"
+          src="/media/architecture.jpg"
+          alt="Cột đá bazan xếp tầng cảm hứng Gành Đá Đĩa"
+          class="bg-img"
+          data-speed="-0.22"
+        />
+      </div>
+      <div class="scrim scrim--left"></div>
+      <canvas id="arch-3d-canvas" aria-hidden="true"></canvas>
+      <div class="content reveal">
+        <p id="s1-kicker" class="kicker">Kiến trúc — HUNI architectes, 2021</p>
+        <h2 id="s1-title" class="section-title">Đá xếp tầng, chuyện trăm trứng</h2>
+        <p id="s1-body" class="lead">
+          Lấy cảm hứng từ Gành Đá Đĩa và truyền thuyết Lạc Long Quân – Âu Cơ, hai khối tháp đối xứng vươn lên từ mặt quảng trường đá granite hướng thẳng ra biển.
+        </p>
+        <div class="spec-row">
+          <div>
+            <div class="spec-val">35m / 30m</div>
+            <div id="s1-stat1" class="spec-lbl">Đỉnh tháp đôi</div>
+          </div>
+          <div>
+            <div class="spec-val">50 × 2</div>
+            <div id="s1-stat2" class="spec-lbl">Cột đá lục giác</div>
+          </div>
+          <div>
+            <div class="spec-val">7.000+ m²</div>
+            <div id="s1-stat3" class="spec-lbl">Quảng trường</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. WIND GAP & BAS-RELIEF — FULL-BLEED MULTI-LAYER PARALLAX -->
+    <section id="sec-2" class="chapter chapter--tall">
+      <div class="bg-wrap">
+        <img
+          loading="lazy"
+          decoding="async"
+          width="1100"
+          height="618"
+          src="/media/bas-relief.jpg"
+          alt="Phù điêu đá granite chạm khắc giữa khe đón gió Tháp Nghinh Phong"
+          class="bg-img"
+          data-speed="-0.28"
+          data-zoom="0.04"
+        />
+      </div>
+      <div class="light-sweep" data-sweep="90"></div>
+      <div class="scrim scrim--relief"></div>
+      <canvas id="wind-canvas" aria-hidden="true"></canvas>
+      <div class="content reveal">
+        <p id="s2-kicker" class="kicker">Khe đón gió — Rộng 2m · Dài 15m</p>
+        <h2 id="s2-title" class="section-title">Phù điêu đá giữa bản nhạc của gió</h2>
+        <p id="s2-body" class="lead">
+          Khoảng trống hẹp giữa hai khối tháp đón trọn luồng gió biển tự nhiên. Dọc hai vách đá granite bên trong là những mảng phù điêu liên hoàn chạm khắc lịch sử và văn hóa đất Phú trời Yên.
+        </p>
+        <div class="wind-controls-row">
+          <button type="button" id="wind-audio-btn" class="wind-audio-btn" aria-pressed="false">
+            <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+            <span id="wind-audio-label">Nghe tiếng gió khe tháp</span>
+          </button>
+          <div id="weather-strip" class="weather-strip" role="status" aria-label="Thời tiết hiện tại tại Tháp Nghinh Phong" hidden>
+            <span class="weather-item">
+              <span id="w-icon" class="w-ico" title="Thời tiết Tuy Hòa"></span>
+              <strong id="w-temp">--°C</strong>
+            </span>
+            <span class="weather-sep" aria-hidden="true">·</span>
+            <span class="weather-item">
+              <span class="w-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg></span>
+              <span id="w-wind-val">-- km/h</span>
+            </span>
+            <span class="weather-sep" aria-hidden="true">·</span>
+            <a href="https://openweathermap.org/city/1563281" target="_blank" rel="noopener noreferrer" title="Xem thời tiết Tuy Hòa trên OpenWeather">OpenWeather ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. NIGHT LIGHTS (REAL PHOTOGRAPH) + FINALE ACTIONS -->
+    <section id="sec-3" class="chapter">
+      <div class="bg-wrap">
+        <img
+          loading="lazy"
+          decoding="async"
+          width="1344"
+          height="756"
+          src="/media/night-led.jpg"
+          alt="Tháp Nghinh Phong Tuy Hòa rực sáng đèn LED kiến trúc về đêm bên bờ biển Đông"
+          class="bg-img"
+          data-speed="-0.18"
+        />
+        <div class="night-led-fx" data-speed="-0.18" aria-hidden="true">
+          <div class="led-wash led-wash--a"></div>
+          <div class="led-wash led-wash--b"></div>
+          <div class="led-wash led-wash--c"></div>
+        </div>
+      </div>
+      <div class="scrim scrim--night"></div>
+      <div class="content content--center reveal">
+        <p id="s3-kicker" class="kicker">Khi thành phố lên đèn</p>
+        <h2 id="s3-title" class="section-title" style="max-width: 16ch;">Ánh sáng bên bờ biển Tuy Hòa</h2>
+        <p id="s3-body" class="lead">
+          Mỗi tối, hệ thống LED 3D Mapping và laser thắp sáng toàn bộ khối đá giữa nền trời biển đêm. Trải nghiệm sa bàn 3D trực tuyến hoặc mở chỉ đường để ghé thăm trực tiếp.
+        </p>
+
+        <div class="actions">
+          <a
+            id="btn-3d"
+            href="/3d/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18"></path>
+            </svg>
+            <span id="lbl-3d">Khám phá sa bàn 3D 360°</span>
+          </a>
+
+          <a
+            id="btn-dir"
+            href="https://www.google.com/maps/dir/?api=1&destination=Th%C3%A1p+Nghinh+Phong,+Tuy+H%C3%B2a"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline"
+          >
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path>
+              <circle cx="12" cy="11" r="3"></circle>
+            </svg>
+            <span id="lbl-dir">Chỉ đường đến tháp</span>
+          </a>
+        </div>
+
+        <footer class="meta-footer">
+          <div id="footer-loc">Quảng trường Nghinh Phong (Nguyễn Hữu Thọ – Độc Lập), Phường Tuy Hòa, tỉnh Đắk Lắk · Mở cửa tự do</div>
+          <div class="legal-box" role="note" aria-label="Legal Notice">
+            <div class="legal-head">
+              <span id="legal-heading" class="legal-title">Thông báo pháp lý &amp; Miễn trừ trách nhiệm</span>
+              <button type="button" id="legal-open-btn" class="legal-more-btn">Xem chi tiết</button>
+            </div>
+            <div id="footer-credit">
+              <strong>Trang web này</strong> là dự án trải nghiệm kiến trúc 3D độc lập do cá nhân thực hiện, <strong>không phải</strong> cổng thông tin chính thức của UBND Phường Tuy Hòa, UBND tỉnh Đắk Lắk hay bất kỳ cơ quan nhà nước nào. Trang không hoạt động như trang tin điện tử tổng hợp hay báo chí.
+            </div>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Legal Disclaimer & Attribution Modal -->
+  <div id="legal-modal" class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="legal-dialog">
+      <div class="legal-dialog-head">
+        <h3 id="legal-modal-title" class="legal-dialog-title">Thông báo pháp lý &amp; Miễn trừ trách nhiệm</h3>
+        <button type="button" id="legal-close-btn" class="legal-close-btn">Đóng</button>
+      </div>
+      <ul class="legal-list">
+        <li id="legal-p1"><strong>Tư cách chủ thể:</strong> Website này là dự án cá nhân mang tính sáng tạo và giới thiệu trải nghiệm văn hóa – kiến trúc, hoàn toàn độc lập và không đại diện cho cơ quan nhà nước, chính quyền địa phương hay ban quản lý công trình.</li>
+        <li id="legal-p2"><strong>Phạm vi nội dung:</strong> Toàn bộ văn bản giới thiệu và mô hình 3D do tác giả tự biên soạn cho mục đích tham khảo phi thương mại; website không dẫn lại tin tức báo chí và không phải là trang thông tin điện tử tổng hợp.</li>
+        <li id="legal-p3"><strong>Thông số &amp; Bản quyền:</strong> Thông số kiến trúc tham khảo từ hồ sơ công khai của HUNI architectes (2021); dữ liệu bản đồ 3D sử dụng nguồn mở OpenStreetMap (ODbL) và SRTM. Quyền sở hữu trí tuệ đối với hình ảnh, tư liệu thuộc về các tác giả tương ứng.</li>
+        <li id="legal-p4"><strong>Hình ảnh minh họa bằng AI:</strong> Các hình ảnh nền trên trang được tái hiện bằng công nghệ AI nhằm minh họa cảnh quan và ánh sáng Tháp Nghinh Phong cho mục đích phi thương mại; một số chi tiết nhỏ (như hoa văn phù điêu) mang tính ước lệ và có thể khác so với thực tế ngoài đời.</li>
+        <li id="legal-p5"><strong>Hợp tác &amp; Tiếp nhận phản hồi:</strong> Chủ thể sẵn sàng chỉnh sửa, ghi nhận nguồn bổ sung, gỡ bỏ nội dung hoặc phối hợp bàn giao theo đề nghị hợp pháp của cơ quan có thẩm quyền và chủ sở hữu bản quyền. Liên hệ trực tiếp qua trang tác giả <a href="https://nguyenhoangtin.com" target="_blank" rel="noopener noreferrer">nguyenhoangtin.com</a>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
