@@ -17,12 +17,15 @@ test('landing page at / renders media, switches languages, opens legal modal, an
   await page.locator('.lang-btn[data-lang="vi"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 
-  // Scroll through sections to trigger lazy Three.js, Wind 2D canvas, and Night LED video
+  // Scroll through sections to trigger lazy Three.js, Wind 2D canvas, and Night LED image
   for (const id of ['sec-1', 'sec-2', 'sec-3']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
   }
   await expect(page.locator('#sec-3 .reveal')).toHaveClass(/in-view/);
+  const nightImg = page.locator('#sec-3 img.bg-img');
+  await expect(nightImg).toHaveAttribute('src', '/media/night-led.jpg');
+  await expect.poll(async () => nightImg.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
 
   // 3D CTA points to /3d/
   await expect(page.locator('#btn-3d')).toHaveAttribute('href', '/3d/');

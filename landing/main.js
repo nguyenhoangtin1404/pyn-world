@@ -1041,36 +1041,6 @@ function initWindExperience() {
   return resizeWind;
 }
 
-// ---- 9. Night LED Video Lazy Load + Viewport Autoplay / Visibility Pause ----
-function setupNightVideo() {
-  const video = document.getElementById('night-led-video');
-  if (!video || prefersReducedMotion) return;
-
-  let isVideoVisible = false;
-  let srcAttached = false;
-
-  const syncPlayState = () => {
-    if (!isVideoVisible || document.hidden) {
-      video.pause();
-      return;
-    }
-    if (!srcAttached && video.dataset.src) {
-      video.src = video.dataset.src;
-      srcAttached = true;
-    }
-    const p = video.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  };
-
-  const videoObs = new IntersectionObserver((entries) => {
-    isVideoVisible = entries[0].isIntersecting;
-    syncPlayState();
-  }, { rootMargin: '250px 0px', threshold: 0.05 });
-
-  videoObs.observe(video);
-  document.addEventListener('visibilitychange', syncPlayState);
-}
-
 // ---- 10. Legal Notice Modal Controls ----
 const legalModal = document.getElementById('legal-modal');
 const legalOpenBtn = document.getElementById('legal-open-btn');
@@ -1142,7 +1112,6 @@ window.addEventListener('scroll', onScroll, { passive: true });
 function boot() {
   refreshLayoutCache();
   stepParallax();
-  setupNightVideo();
   setupLazyObservers();
   resizeWindFn = initWindExperience();
 }
