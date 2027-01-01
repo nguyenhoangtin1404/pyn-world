@@ -33,7 +33,7 @@ body {
   z-index: 40;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 1.4rem clamp(1.25rem, 4vw, 3.5rem);
   background: linear-gradient(to bottom, rgba(7, 9, 13, 0.72) 0%, rgba(7, 9, 13, 0) 100%);
   pointer-events: none;
@@ -41,21 +41,6 @@ body {
 
 .site-header > * {
   pointer-events: auto;
-}
-
-.brand {
-  color: var(--fg);
-  text-decoration: none;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  opacity: 0.92;
-  transition: opacity 0.2s ease;
-}
-
-.brand:hover {
-  opacity: 1;
 }
 
 .lang-switch {
@@ -800,6 +785,48 @@ body {
 }
 .weather-strip a:hover {
   border-bottom-color: var(--gold);
+}
+
+#sec-3,
+#sec-3 .bg-wrap {
+  background: #060d19;
+}
+
+@media (min-width: 900px) {
+  #sec-3 .bg-img,
+  #sec-3 .night-led-fx {
+    left: 18%;
+    width: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
+  }
+  #sec-3 .night-led-fx {
+    filter: saturate(1.3) contrast(1.06);
+  }
+  #sec-3 .scrim--night {
+    background: linear-gradient(
+      90deg,
+      rgba(6, 13, 25, 0.94) 0%,
+      rgba(6, 13, 25, 0.78) 38%,
+      rgba(6, 13, 25, 0.14) 64%,
+      rgba(6, 13, 25, 0.05) 100%
+    );
+  }
+  #sec-3 .content.content--center {
+    text-align: left;
+    align-items: flex-start;
+    margin: 0;
+    max-width: 560px;
+  }
+  #sec-3 .actions {
+    justify-content: flex-start;
+  }
+  #sec-3 .meta-footer {
+    text-align: left;
+    align-items: flex-start;
+    max-width: 560px;
+    margin-left: 0;
+  }
 }
 
 @media (max-width: 899px) {
