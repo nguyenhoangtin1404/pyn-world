@@ -14,6 +14,7 @@ const MIME = {
   '.mp4': 'video/mp4',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
+  '.bin': 'application/octet-stream',
   '.webmanifest': 'application/manifest+json',
 }
 

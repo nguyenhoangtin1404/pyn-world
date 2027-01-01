@@ -414,7 +414,104 @@ function onScroll() {
   }
 }
 
-// ---- 7. Page 2: Batched Instanced Three.js Stacked-Stones Sculpture ----
+// ---- 7. Page 2: Real Tháp Nghinh Phong Twin-Tower 3D Assembly ----
+function parseTowerChunks(THREE, buffer) {
+  const view = new DataView(buffer);
+  if (view.byteLength < 36) return null;
+  const magic = String.fromCharCode(
+    view.getUint8(0),
+    view.getUint8(1),
+    view.getUint8(2),
+    view.getUint8(3),
+  );
+  if (magic !== 'NPT1' || view.getUint32(4, true) !== 1) return null;
+
+  const chunkCount = view.getUint32(8, true);
+  const minX = view.getFloat32(12, true);
+  const minY = view.getFloat32(16, true);
+  const minZ = view.getFloat32(20, true);
+  const spanX = view.getFloat32(24, true) - minX;
+  const spanY = view.getFloat32(28, true) - minY;
+  const spanZ = view.getFloat32(32, true) - minZ;
+
+  let metaOff = 36;
+  const meta = [];
+  for (let i = 0; i < chunkCount; i++) {
+    if (metaOff + 24 > view.byteLength) return null;
+    meta.push({
+      towerId: view.getUint8(metaOff),
+      tier: view.getUint8(metaOff + 1),
+      vertCount: view.getUint32(metaOff + 4, true),
+      triCount: view.getUint32(metaOff + 8, true),
+      cx: view.getFloat32(metaOff + 12, true),
+      cy: view.getFloat32(metaOff + 16, true),
+      cz: view.getFloat32(metaOff + 20, true),
+    });
+    metaOff += 24;
+  }
+
+  let dataOff = metaOff;
+  const chunks = [];
+  const inv65535 = 1 / 65535;
+  for (let i = 0; i < meta.length; i++) {
+    const m = meta[i];
+    const posCount = m.vertCount * 3;
+    const idxCount = m.triCount * 3;
+    const posBytes = posCount * 2;
+    const idxBytes = idxCount * 2;
+    if (dataOff + posBytes + idxBytes > view.byteLength) return null;
+
+    const positions = new Float32Array(posCount);
+    for (let v = 0; v < m.vertCount; v++) {
+      const base = dataOff + v * 6;
+      const j = v * 3;
+      positions[j] = minX + view.getUint16(base, true) * inv65535 * spanX - m.cx;
+      positions[j + 1] = minY + view.getUint16(base + 2, true) * inv65535 * spanY - m.cy;
+      positions[j + 2] = minZ + view.getUint16(base + 4, true) * inv65535 * spanZ - m.cz;
+    }
+    dataOff += posBytes;
+
+    const indices = new Uint16Array(idxCount);
+    for (let k = 0; k < idxCount; k++) {
+      indices[k] = view.getUint16(dataOff + k * 2, true);
+    }
+    dataOff += idxBytes;
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geom.setIndex(new THREE.BufferAttribute(indices, 1));
+    geom.computeVertexNormals();
+    chunks.push({ ...m, geom });
+  }
+  return chunks;
+}
+
+function createWindGapGlowTexture(THREE) {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+
+  const hGrad = ctx.createLinearGradient(0, 0, c.width, 0);
+  hGrad.addColorStop(0, 'rgba(232, 190, 130, 0)');
+  hGrad.addColorStop(0.5, 'rgba(255, 224, 172, 1)');
+  hGrad.addColorStop(1, 'rgba(232, 190, 130, 0)');
+  ctx.fillStyle = hGrad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.globalCompositeOperation = 'destination-in';
+  const vGrad = ctx.createLinearGradient(0, 0, 0, c.height);
+  vGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  vGrad.addColorStop(0.28, 'rgba(255, 255, 255, 0.72)');
+  vGrad.addColorStop(0.75, 'rgba(255, 255, 255, 0.95)');
+  vGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = vGrad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  return new THREE.CanvasTexture(c);
+}
+
 function initArch3DObject(THREE) {
   const canvas = document.getElementById('arch-3d-canvas');
   const archSec = document.getElementById('sec-1');
@@ -436,147 +533,76 @@ function initArch3DObject(THREE) {
   const camera = new THREE.PerspectiveCamera(38, initW / initH, 0.1, 100);
   camera.position.set(0, 0.35, 11.2);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.58));
-  const keyLight = new THREE.DirectionalLight(0xffd7a8, 1.65);
-  keyLight.position.set(6, 8, 7);
+  scene.add(new THREE.HemisphereLight(0x9ec5f8, 0x3b2c1d, 1.15));
+  scene.add(new THREE.AmbientLight(0xdce7f5, 0.35));
+  const keyLight = new THREE.DirectionalLight(0xffd7a8, 2.75);
+  keyLight.position.set(5, 7, 8);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.95);
-  rimLight.position.set(-7, 3, -5);
+  const rimLight = new THREE.DirectionalLight(0x7dd3fc, 2.1);
+  rimLight.position.set(-7, 4, -5);
   scene.add(rimLight);
+
+  const fillLight = new THREE.DirectionalLight(0xf3d29b, 1.15);
+  fillLight.position.set(-3, -2, 7);
+  scene.add(fillLight);
 
   const sculpture = new THREE.Group();
   scene.add(sculpture);
 
+  let baseSculptureY = 0.12;
   function positionSculpture() {
     const isDesktop = (archSec.clientWidth || window.innerWidth) >= 900;
-    sculpture.position.x = isDesktop ? 2.45 : 0;
-    sculpture.position.y = isDesktop ? 0 : 0.2;
-    sculpture.scale.setScalar(isDesktop ? 1.0 : 0.76);
+    sculpture.position.x = isDesktop ? 2.65 : 0;
+    baseSculptureY = isDesktop ? 0.12 : 0.22;
+    sculpture.position.y = baseSculptureY;
+    sculpture.scale.setScalar(isDesktop ? 1.08 : 0.74);
   }
   positionSculpture();
 
-  const glassStoneMat = new THREE.MeshStandardMaterial({
-    color: 0x161b26,
-    roughness: 0.24,
-    metalness: 0.78,
+  const basaltMat = new THREE.MeshStandardMaterial({
+    color: 0x2f3a4d,
+    roughness: 0.36,
+    metalness: 0.44,
+    flatShading: true,
+    side: THREE.DoubleSide,
   });
 
-  const pillars = [
-    { x: -0.52, z: 0, tiers: 9, r: 0.26 },
-    { x: -0.96, z: 0.16, tiers: 7, r: 0.24 },
-    { x: -0.96, z: -0.18, tiers: 6, r: 0.24 },
-    { x: -1.40, z: 0.0, tiers: 4, r: 0.22 },
-    { x: -1.80, z: 0.0, tiers: 3, r: 0.20 },
-    { x: 0.52, z: 0, tiers: 8, r: 0.26 },
-    { x: 0.96, z: -0.16, tiers: 6, r: 0.24 },
-    { x: 0.96, z: 0.18, tiers: 5, r: 0.24 },
-    { x: 1.40, z: 0.0, tiers: 4, r: 0.22 },
-    { x: 1.80, z: 0.0, tiers: 2, r: 0.20 },
-  ];
-
-  const blockH = 0.44;
-  const blockGap = 0.045;
-  const baseY = -1.95;
-  const maxTiers = 9;
-
-  // Group blocks by radius so each radius renders in 1 InstancedMesh + 1 instanced edge draw call
-  const groupsByRadius = new Map();
-  pillars.forEach((p, colIdx) => {
-    const key = p.r.toFixed(2);
-    if (!groupsByRadius.has(key)) groupsByRadius.set(key, { r: p.r, items: [] });
-    const bucket = groupsByRadius.get(key).items;
-    for (let t = 0; t < p.tiers; t++) {
-      const restY = baseY + t * (blockH + blockGap) + blockH * 0.5;
-      const seed = (colIdx * 13 + t * 7) % 17;
-      bucket.push({
-        restX: p.x,
-        restY,
-        restZ: p.z,
-        randX: ((seed / 16) - 0.5) * 0.95,
-        randZ: (((seed * 5) % 17) / 16 - 0.5) * 0.95,
-        randRotX: ((seed / 16) - 0.5) * 1.25,
-        randRotZ: (((seed * 3) % 17) / 16 - 0.5) * 1.25,
-        dropDelay: t * 0.085 + (colIdx % 5) * 0.04,
-        flyStart: ((maxTiers - 1 - t) / maxTiers) * 0.34 + (colIdx % 5) * 0.025,
-      });
-    }
-  });
-
-  const edgeVertShader = `
-    attribute vec3 aOffset;
-    attribute vec3 aRot;
-    attribute float aScale;
-    mat3 rotXYZ(vec3 r) {
-      float cx = cos(r.x), sx = sin(r.x);
-      float cy = cos(r.y), sy = sin(r.y);
-      float cz = cos(r.z), sz = sin(r.z);
-      mat3 rx = mat3(1.0, 0.0, 0.0, 0.0, cx, sx, 0.0, -sx, cx);
-      mat3 ry = mat3(cy, 0.0, -sy, 0.0, 1.0, 0.0, sy, 0.0, cy);
-      mat3 rz = mat3(cz, sz, 0.0, -sz, cz, 0.0, 0.0, 0.0, 1.0);
-      return ry * rx * rz;
-    }
-    void main() {
-      vec3 local = rotXYZ(aRot) * (position * aScale) + aOffset;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(local, 1.0);
-    }
-  `;
-  const edgeFragShader = `
-    void main() {
-      gl_FragColor = vec4(0.91, 0.745, 0.51, 0.85);
-    }
-  `;
-  const edgeShaderMat = new THREE.ShaderMaterial({
-    vertexShader: edgeVertShader,
-    fragmentShader: edgeFragShader,
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: 0xe8be82,
     transparent: true,
-    depthWrite: false,
+    opacity: 0.46,
   });
-
-  const batches = [];
-  const dummy = new THREE.Object3D();
-
-  for (const { r, items } of groupsByRadius.values()) {
-    const count = items.length;
-    const cylGeo = new THREE.CylinderGeometry(r, r * 1.03, blockH, 6);
-    const mesh = new THREE.InstancedMesh(cylGeo, glassStoneMat, count);
-    mesh.frustumCulled = false;
-    sculpture.add(mesh);
-
-    const edgesGeo = new THREE.EdgesGeometry(cylGeo);
-    const instEdgeGeo = new THREE.InstancedBufferGeometry();
-    instEdgeGeo.index = edgesGeo.index;
-    instEdgeGeo.attributes.position = edgesGeo.attributes.position;
-    instEdgeGeo.instanceCount = count;
-
-    const offsets = new Float32Array(count * 3);
-    const rots = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-
-    const aOffset = new THREE.InstancedBufferAttribute(offsets, 3);
-    const aRot = new THREE.InstancedBufferAttribute(rots, 3);
-    const aScale = new THREE.InstancedBufferAttribute(scales, 1);
-    aOffset.setUsage(THREE.DynamicDrawUsage);
-    aRot.setUsage(THREE.DynamicDrawUsage);
-    aScale.setUsage(THREE.DynamicDrawUsage);
-
-    instEdgeGeo.setAttribute('aOffset', aOffset);
-    instEdgeGeo.setAttribute('aRot', aRot);
-    instEdgeGeo.setAttribute('aScale', aScale);
-
-    const lines = new THREE.LineSegments(instEdgeGeo, edgeShaderMat);
-    lines.frustumCulled = false;
-    sculpture.add(lines);
-
-    batches.push({ items, mesh, offsets, rots, scales, aOffset, aRot, aScale });
-  }
 
   const ring1Mat = new THREE.MeshBasicMaterial({ color: 0xe8be82, transparent: true, opacity: 0 });
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.014, 8, 72), ring1Mat);
-  ring1.rotation.x = Math.PI * 0.42;
-  ring1.rotation.y = 0.25;
-  ring1.position.y = 0.1;
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.012, 8, 72), ring1Mat);
+  ring1.rotation.x = Math.PI * 0.43;
+  ring1.rotation.y = 0.22;
+  ring1.position.y = -0.15;
   sculpture.add(ring1);
+
+  const gapGlowTex = createWindGapGlowTexture(THREE);
+  const gapGlowMat = new THREE.MeshBasicMaterial({
+    map: gapGlowTex || undefined,
+    color: 0xffd596,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const gapGlowPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 4.4), gapGlowMat);
+  gapGlowPlane.position.set(0, -0.05, -0.35);
+  sculpture.add(gapGlowPlane);
+
+  const gapLight = new THREE.PointLight(0xffcf86, 0, 5.8, 1.6);
+  gapLight.position.set(0, -0.3, -0.2);
+  sculpture.add(gapLight);
+
+  const animatedChunks = [];
+  let maxTier = 5;
+  let chunksReady = false;
+  let disposed = false;
 
   let targetMX = 0, targetMY = 0, curMX = 0, curMY = 0;
   let smoothExit = 0;
@@ -584,6 +610,104 @@ function initArch3DObject(THREE) {
   let rafId = null;
   let dropTimer = 0;
   let lastTime = performance.now();
+
+  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInQuad = (x) => x * x;
+
+  function applyAnimation() {
+    const dropDuration = 0.72;
+    const flySpan = 0.56;
+
+    for (let i = 0; i < animatedChunks.length; i++) {
+      const c = animatedChunks[i];
+      const introRaw = Math.max(0, Math.min(1, (dropTimer - c.dropDelay) / dropDuration));
+      const introEased = easeOutCubic(introRaw);
+      const introInv = 1 - introEased;
+
+      const flyRaw = Math.max(0, Math.min(1, (smoothExit - c.flyStart) / flySpan));
+      const flyEased = easeInQuad(flyRaw);
+
+      const disperse = introInv * 0.85 + flyEased * 1.45;
+      const dropY = introInv * (4.6 + c.tier * 0.65);
+      const flyY = flyEased * (6.8 + (maxTier - c.tier) * 0.75);
+
+      c.group.position.set(
+        c.restX + c.outX * disperse,
+        c.restY + dropY + flyY,
+        c.restZ + c.outZ * disperse,
+      );
+      c.group.rotation.set(
+        c.randRotX * disperse,
+        c.randRotY * disperse,
+        c.randRotZ * disperse,
+      );
+      const s = Math.max(0.01, introEased * (1 - flyEased * 0.22));
+      c.group.scale.setScalar(s);
+    }
+
+    const ringVis = Math.max(0, Math.min(1, (dropTimer - 1.0) / 0.7)) * Math.max(0, 1 - smoothExit * 2.2);
+    ring1Mat.opacity = 0.42 * ringVis;
+    ring1.rotation.z = dropTimer * 0.16;
+
+    const glowVis = Math.max(0, Math.min(1, (dropTimer - 0.85) / 0.75)) * Math.max(0, 1 - smoothExit * 2.4);
+    gapGlowMat.opacity = 0.52 * glowVis;
+    gapLight.intensity = 3.2 * glowVis;
+
+    sculpture.rotation.y = -0.26 + Math.sin(dropTimer * 0.28) * 0.45 + curMX * 0.42;
+    sculpture.rotation.x = 0.05 + curMY * 0.12;
+    sculpture.position.y = baseSculptureY + Math.sin(dropTimer * 1.1) * 0.06 * (1 - smoothExit);
+  }
+
+  fetch('/media/nghinh-phong-towers.bin')
+    .then((res) => (res.ok ? res.arrayBuffer() : null))
+    .then((buffer) => {
+      if (disposed || !buffer) return;
+      const parsed = parseTowerChunks(THREE, buffer);
+      if (!parsed || !parsed.length) return;
+
+      let localMaxTier = 1;
+      for (let i = 0; i < parsed.length; i++) {
+        if (parsed[i].tier > localMaxTier) localMaxTier = parsed[i].tier;
+      }
+      maxTier = localMaxTier;
+
+      for (let i = 0; i < parsed.length; i++) {
+        const ch = parsed[i];
+        const group = new THREE.Group();
+        const mesh = new THREE.Mesh(ch.geom, basaltMat);
+        const edgesGeo = new THREE.EdgesGeometry(ch.geom, 30);
+        const lines = new THREE.LineSegments(edgesGeo, edgeMat);
+        group.add(mesh);
+        group.add(lines);
+        sculpture.add(group);
+
+        const seed = (i * 13 + ch.tier * 7) % 19;
+        const nSeed = seed / 18 - 0.5;
+        const sideSign = ch.towerId === 0 ? -1 : 1;
+        animatedChunks.push({
+          group,
+          tier: ch.tier,
+          restX: ch.cx,
+          restY: ch.cy,
+          restZ: ch.cz,
+          outX: sideSign * (0.48 + Math.abs(ch.cx) * 0.55) + nSeed * 0.3,
+          outZ: ch.cz * 0.65 + (((seed * 5) % 19) / 18 - 0.5) * 0.42,
+          randRotX: nSeed * 0.48,
+          randRotY: sideSign * (0.28 + Math.abs(nSeed) * 0.4),
+          randRotZ: (((seed * 3) % 19) / 18 - 0.5) * 0.42,
+          dropDelay: ch.tier * 0.11 + (i % 6) * 0.032,
+          flyStart: ((maxTier - ch.tier) / (maxTier + 1)) * 0.34 + (i % 5) * 0.024,
+        });
+      }
+
+      dropTimer = 0;
+      chunksReady = true;
+      applyAnimation();
+      renderer.render(scene, camera);
+    })
+    .catch(() => {
+      disposed = true;
+    });
 
   function onPointerMove(e) {
     targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -600,9 +724,6 @@ function initArch3DObject(THREE) {
     positionSculpture();
   }
 
-  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
-  const easeInQuad = (x) => x * x;
-
   function tick(now) {
     if (!isVisible || document.hidden) {
       rafId = null;
@@ -611,7 +732,7 @@ function initArch3DObject(THREE) {
     rafId = window.requestAnimationFrame(tick);
     const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    dropTimer += dt;
+    if (chunksReady) dropTimer += dt;
 
     curMX += (targetMX - curMX) * 0.06;
     curMY += (targetMY - curMY) * 0.06;
@@ -622,60 +743,7 @@ function initArch3DObject(THREE) {
     const rawExit = secTop < 0 ? Math.max(0, Math.min(1, (-secTop) / (secHeight * 0.8))) : 0;
     smoothExit += (rawExit - smoothExit) * 0.14;
 
-    const dropDuration = 0.68;
-    const flySpan = 0.56;
-
-    for (let bIdx = 0; bIdx < batches.length; bIdx++) {
-      const batch = batches[bIdx];
-      const { items, mesh, offsets, rots, scales, aOffset, aRot, aScale } = batch;
-      for (let i = 0; i < items.length; i++) {
-        const b = items[i];
-        const introRaw = Math.max(0, Math.min(1, (dropTimer - b.dropDelay) / dropDuration));
-        const introEased = easeOutCubic(introRaw);
-        const dropOffset = (1 - introEased) * 10.5;
-
-        const flyRaw = Math.max(0, Math.min(1, (smoothExit - b.flyStart) / flySpan));
-        const flyEased = easeInQuad(flyRaw);
-        const flyOffset = flyEased * 13.5;
-
-        const disperse = (1 - introEased) * 0.65 + flyEased * 1.65;
-        const px = b.restX + b.randX * disperse;
-        const py = b.restY + dropOffset + flyOffset;
-        const pz = b.restZ + b.randZ * disperse;
-        const rx = b.randRotX * disperse;
-        const ry = (1 - introEased) * 0.8 + flyEased * 1.6;
-        const rz = b.randRotZ * disperse;
-        const s = Math.max(0.01, introEased * (1 - flyEased * 0.25));
-
-        dummy.position.set(px, py, pz);
-        dummy.rotation.set(rx, ry, rz);
-        dummy.scale.setScalar(s);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-
-        const j = i * 3;
-        offsets[j] = px;
-        offsets[j + 1] = py;
-        offsets[j + 2] = pz;
-        rots[j] = rx;
-        rots[j + 1] = ry;
-        rots[j + 2] = rz;
-        scales[i] = s;
-      }
-      mesh.instanceMatrix.needsUpdate = true;
-      aOffset.needsUpdate = true;
-      aRot.needsUpdate = true;
-      aScale.needsUpdate = true;
-    }
-
-    const ringVis = Math.max(0, Math.min(1, (dropTimer - 1.05) / 0.7)) * Math.max(0, 1 - smoothExit * 2.2);
-    ring1Mat.opacity = 0.42 * ringVis;
-    ring1.rotation.z = dropTimer * 0.18;
-
-    sculpture.rotation.y = dropTimer * 0.18 + curMX * 0.4;
-    sculpture.rotation.x = curMY * 0.12;
-    sculpture.position.y = Math.sin(dropTimer * 1.1) * 0.08 * (1 - smoothExit);
-
+    applyAnimation();
     renderer.render(scene, camera);
   }
 
@@ -692,7 +760,7 @@ function initArch3DObject(THREE) {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       const box = layoutCache.get(archSec);
       const secTop = (box ? box.top : archSec.offsetTop) - window.scrollY;
-      if (secTop > 0) dropTimer = 0;
+      if (secTop > 0 && chunksReady) dropTimer = 0;
       startThree();
     } else if (!entering && isVisible) {
       isVisible = false;
